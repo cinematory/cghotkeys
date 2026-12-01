@@ -210,6 +210,37 @@ body.vlist #gwrap,body.vlist #resizer,body.vlist aside,body.vlist #fit,body.vlis
 }
 @media print{.lthead{position:static}}
 
+/* ===== Липкая навигация по категориям ===== */
+.lcatnav{position:sticky;top:var(--lbarh,56px);z-index:2;display:flex;gap:6px;flex-wrap:wrap;padding:6px var(--lside);background:var(--bg);border-bottom:1px solid var(--bd);overflow-x:auto}
+.lcatnav button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;border:1px solid var(--bd);font-size:.82em;color:var(--mut);white-space:nowrap}
+.lcatnav button:hover{border-color:var(--c)}
+.lcatnav button.off{opacity:.4}
+.lcatnav button i{width:7px;height:7px;border-radius:50%;background:var(--c);display:inline-block;flex:none}
+.lcatnav button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lv-table .lthead{top:calc(var(--lbarh,56px) + var(--lcnh,0px))}
+@media print{.lcatnav{display:none!important}}
+
+/* ===== Подсветка найденного фрагмента ===== */
+.lrow mark{background:var(--accent);color:#111;border-radius:3px;padding:0 1px}
+
+/* ===== Режим «Нажми комбинацию» ===== */
+#lPress[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#lPressSt{padding:8px var(--lside) 0;color:var(--mut);font-size:.9em}
+#lPressSt:empty{display:none}
+#lPressSt kbd{font-size:.95em}
+#lPressSt button{all:unset;cursor:pointer;color:var(--accent);text-decoration:underline;margin-left:6px;font-size:.9em}
+@media print{#lPressSt{display:none}}
+
+/* ===== Кнопка «Наверх» ===== */
+#lTop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;border-radius:999px;padding:8px 16px;background:var(--pn);border:1px solid var(--bd);box-shadow:0 2px 10px rgba(0,0,0,.25);font-size:13px;font-weight:600;cursor:pointer;color:var(--fg)}
+#lTop:hover{border-color:var(--accent)}
+#lTop[hidden]{display:none}
+body:not(.vlist) #lTop{display:none}
+@media print{#lTop{display:none!important}}
+
+/* ===== «Показать в списке» из панели графа ===== */
+#toListB{display:block;width:100%;margin:8px 0 0;padding:12px 20px;font-weight:700;font-size:.95em;border-radius:10px;text-align:center;box-sizing:border-box;cursor:pointer}
+
 /* ===== Доступность графа ===== */
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 #g g[role=button]{outline:none}
@@ -243,7 +274,7 @@ body.vlist #gwrap,body.vlist #resizer,body.vlist aside,body.vlist #fit,body.vlis
 <div class="row" id="chips"></div>
 </header>
 <div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
-<main><div id="lwrap" class="lv-cards"><div id="d3warn" role="status" hidden>Граф недоступен: не загрузилась библиотека d3 (обычно из-за сети). Список и тренажёр работают. <button id="d3retry">Обновить страницу</button></div><div class="lbar"><input id="lq" type="search" placeholder="Поиск: название, клавиша, описание ( / )" aria-label="Поиск по сочетаниям"><button id="lPop" aria-pressed="false">★ Популярные</button><button id="lColl">Свернуть все</button><button id="lExp">Развернуть все</button><span id="lCnt" aria-live="polite"></span><span class="vseg" role="group" aria-label="Раскладка списка"><button data-lv="cards" class="on" aria-pressed="true">Карточки</button><button data-lv="compact" aria-pressed="false">Компактно</button><button data-lv="table" aria-pressed="false">Таблица</button></span><span class="lsz"><button id="lMinus" aria-label="Мельче">A−</button><button id="lPlus" aria-label="Крупнее">A+</button></span></div><div id="lbody"></div></div><div id="gwrap"><svg id="g" role="group" aria-label="Граф сочетаний" aria-describedby="gHint"></svg><span id="gHint" class="sr">Tab входит в граф. Стрелки перебирают узлы, PageUp и PageDown переходят между категориями, Home и End к первому и последнему, Enter выбирает узел, I переходит к описанию, Esc снимает выбор.</span><div id="scaleBar">
+<main><div id="lwrap" class="lv-cards"><div id="d3warn" role="status" hidden>Граф недоступен: не загрузилась библиотека d3 (обычно из-за сети). Список и тренажёр работают. <button id="d3retry">Обновить страницу</button></div><div class="lbar"><input id="lq" type="search" placeholder="Поиск: название, клавиша, описание ( / )" aria-label="Поиск по сочетаниям"><button id="lPop" aria-pressed="false">★ Популярные</button><button id="lPress" aria-pressed="false" title="Нажми сочетание клавиш — покажет, что на него назначено">⌨ Нажми</button><button id="lColl">Свернуть все</button><button id="lExp">Развернуть все</button><span id="lCnt" aria-live="polite"></span><span class="vseg" role="group" aria-label="Раскладка списка"><button data-lv="cards" class="on" aria-pressed="true">Карточки</button><button data-lv="compact" aria-pressed="false">Компактно</button><button data-lv="table" aria-pressed="false">Таблица</button></span><span class="lsz"><button id="lMinus" aria-label="Мельче">A−</button><button id="lPlus" aria-label="Крупнее">A+</button></span></div><div class="lcatnav" id="lCatNav" role="navigation" aria-label="Быстрый переход по категориям"></div><div id="lPressSt" aria-live="polite"></div><div id="lbody"></div><button id="lTop" hidden aria-label="Наверх">↑ Наверх</button></div><div id="gwrap"><svg id="g" role="group" aria-label="Граф сочетаний" aria-describedby="gHint"></svg><span id="gHint" class="sr">Tab входит в граф. Стрелки перебирают узлы, PageUp и PageDown переходят между категориями, Home и End к первому и последнему, Enter выбирает узел, I переходит к описанию, Esc снимает выбор.</span><div id="scaleBar">
 <span>Размер подписей</span><input id="scaleR" type="range" min="60" max="220" value="100" step="10">
 <span>Расстояние</span><input id="distR" type="range" min="40" max="220" value="100" step="10">
 <span>Разброс</span><input id="jitR" type="range" min="0" max="100" value="0" step="10">
@@ -327,7 +358,7 @@ body.vlist #gwrap,body.vlist #resizer,body.vlist aside,body.vlist #fit,body.vlis
 <h4>Другие режимы</h4>
 <ul>
 <li><b>Граф</b>: точки и связи между родственными приёмами. Выбранная команда подсвечивается на экранной клавиатуре и мыши, клик по клавише показывает всё, что на ней назначено. Кнопка «Вписать» возвращает вид, «⌨ Клавиатура» прячет раскладку. Граф управляется и с клавиатуры: <kbd>Tab</kbd> входит в граф, стрелки перебирают узлы внутри категории, <kbd>Page Up</kbd> и <kbd>Page Down</kbd> переключают между категориями, <kbd>Home</kbd> и <kbd>End</kbd> переходят к первому и последнему узлу, <kbd>Enter</kbd> выбирает узел, <kbd>I</kbd> переводит фокус к описанию в боковой панели, <kbd>Esc</kbd> снимает выбор.</li>
-<li><b>Список</b>: сочетания по группам с поиском (название, клавиша, описание), фильтром «★ Популярные» и подробной справкой в раскрывающейся строке. Заголовок группы сворачивает её, кнопки «Свернуть все» и «Развернуть все» работают сразу для всех групп; при поиске и фильтре группы раскрываются сами. В раскрытой строке кнопка «Показать в графе» открывает эту команду в графе. Поиск можно открыть клавишей «/». Рядом с кнопками A− и A+ переключатель раскладки: «Карточки» (три колонки с описаниями), «Компактно» (строка «клавиша, название», подробности во всплывающей подсказке) и «Таблица» (колонки «Клавиша, Команда, English, Где» с липкой шапкой). При каждой загрузке по умолчанию включены «Карточки», группы свёрнуты.</li>
+<li><b>Список</b>: сочетания по группам с поиском (название, клавиша, описание), фильтром «★ Популярные» и подробной справкой в раскрывающейся строке. Найденный фрагмент подсвечивается прямо в строке. Заголовок группы сворачивает её, кнопки «Свернуть все» и «Развернуть все» работают сразу для всех групп; при поиске и фильтре группы раскрываются сами. Под строкой поиска — липкая полоса быстрого перехода по категориям. В раскрытой строке кнопки «Показать в графе» и «Потренировать эту клавишу» работают из списка; в боковой панели графа есть обратная кнопка «Показать в списке». Кнопка «⌨ Нажми» включает режим: нажми сочетание клавиш — список покажет, что на него назначено; Esc выходит из режима. Кнопка «Наверх» появляется при прокрутке длинного списка. Поиск можно открыть клавишей «/». Рядом с кнопками A− и A+ переключатель раскладки: «Карточки» (три колонки с описаниями), «Компактно» (строка «клавиша, название», подробности во всплывающей подсказке) и «Таблица» (колонки «Клавиша, Команда, English, Где» с липкой шапкой). При каждой загрузке по умолчанию включены «Карточки», группы свёрнуты.</li>
 </ul>
 
 <div class="fbk">
@@ -499,13 +530,15 @@ function info(){
  else{const r=[...nb.get(d.id)].filter(i=>!i.startsWith("hub:")).map(i=>byId.get(i));
   const cc=C[d.c][1],ct=ink(cc);
   const pr=parseCombo(d.k)?`<button id="prB" style="background:${cc};border-color:${cc};color:${inkOn(cc)}">Потренировать эту клавишу ►</button>`:`<p class="m">Тренировка для этого сочетания недоступна (неоднозначно для клавиатуры или перехватывается браузером).</p>`;
+  const toList=LIST_OK[cur]?`<button id="toListB" class="lgr">Показать в списке</button>`:"";
   const lg=LONG[cur]&&LONG[cur][d.c]&&LONG[cur][d.c][d.k];
   const desc=lg?`<div class="lg" style="--cc:${ct}">${mdh(lg)}</div>`:`<p>${d.d}</p>`;
   const en=EN[cur]&&EN[cur][d.c]&&EN[cur][d.c][d.k];
   const title=en?`${d.n} <span style="opacity:.6;font-weight:400">/ ${en}</span>`:d.n;
-  P.innerHTML=`<p class="m">${PROG[cur].name} · ${C[d.c][0]}</p>${d.ctx?`<p class="m">Где: ${d.ctx}</p>`:""}<kbd>${d.k}</kbd><h2 style="color:${ct}">${title}</h2>${desc}`+pr+(r.length?`<p class="m">Связано</p>`+r.map(btn).join(""):"")}
+  P.innerHTML=`<p class="m">${PROG[cur].name} · ${C[d.c][0]}</p>${d.ctx?`<p class="m">Где: ${d.ctx}</p>`:""}<kbd>${d.k}</kbd><h2 style="color:${ct}">${title}</h2>${desc}`+pr+toList+(r.length?`<p class="m">Связано</p>`+r.map(btn).join(""):"")}
  P.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>selectNode(byId.get(b.dataset.i),true));
  const pb=$("#prB");if(pb)pb.onclick=()=>startTrainer([d]);
+ const tl=$("#toListB");if(tl)tl.onclick=()=>{const id=d.id;setView("list");lGoto(id)};
  updateKB();
 }
 function chips(){
@@ -517,12 +550,34 @@ function chips(){
    info();syncChips();refresh();
    say(active.size===1?`Показана только категория ${C[c][0]}`:"Показаны все категории");
   };box.append(b)});
- syncChips();
+ syncChips();catNav();
 }
 function syncChips(){
  document.querySelectorAll("#chips .chip").forEach(b=>{const on=active.has(b.dataset.c);b.classList.toggle("off",!on);b.classList.toggle("sel",on&&active.size===1);b.setAttribute("aria-pressed",on&&active.size===1)});
+ syncCatNav();
  if(view==="list")renderList();
 }
+/* Липкая навигация по категориям в списке: быстрый переход к разделу, не меняет фильтр категорий */
+function catNav(){
+ const box=$("#lCatNav");if(!box)return;
+ box.innerHTML=Object.entries(C).map(([c,[n,col]])=>`<button data-catnav="${c}" style="--c:${col}"><i></i>${lEsc(n)}</button>`).join("");
+ syncCatNav();
+}
+function syncCatNav(){
+ document.querySelectorAll("#lCatNav [data-catnav]").forEach(b=>b.classList.toggle("off",!active.has(b.dataset.catnav)));
+}
+function catNavGoto(c){
+ if(lst.collapsed.has(c)){lst.collapsed.delete(c);renderList()}
+ const sec=document.querySelector(`.lcat[data-cat="${c}"]`);if(!sec)return;
+ const w=$("#lwrap"),bar=$(".lbar"),cn=$("#lCatNav"),thead=document.querySelector(".lthead");
+ const top=w.getBoundingClientRect().top+(bar?bar.offsetHeight:0)+(cn?cn.offsetHeight:0)+(w.classList.contains("lv-table")&&thead?thead.offsetHeight:0);
+ w.scrollTop+=sec.getBoundingClientRect().top-top-4;
+}
+$("#lCatNav").addEventListener("click",e=>{
+ const b=e.target.closest("[data-catnav]");if(!b)return;
+ catNavGoto(b.dataset.catnav);
+});
+if(window.ResizeObserver)new ResizeObserver(()=>$("#lwrap").style.setProperty("--lcnh",($("#lCatNav").offsetHeight||0)+"px")).observe($("#lCatNav"));
 ORDER.forEach(k=>{const b=document.createElement("button");b.className="prog";b.dataset.p=k;b.textContent=PROG[k].name;
  b.onclick=()=>{if(location.hash.slice(1)===k)return;location.hash=k};$("#progs").append(b)});
 $("#fit").onclick=fitView;
@@ -1670,6 +1725,10 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#pg").classList.contains
 const LIST_OK={ps:1,ai:1,ae:1,bl:1};
 let view=HAS_D3?"graph":"list",graphStale=false;
 const lst={q:"",pop:false,open:new Set(),collapsed:new Set(),scale:1,layout:"cards"};
+let pressMode=false;
+function exitPress(){
+ pressMode=false;$("#lPress").classList.remove("on");$("#lPress").setAttribute("aria-pressed","false");$("#lPressSt").innerHTML="";
+}
 const LK="cgh_list_layout",LAYOUTS={cards:"Карточки",compact:"Компактно",table:"Таблица"};
 function applyLayout(){
  const w=$("#lwrap");Object.keys(LAYOUTS).forEach(k=>w.classList.toggle("lv-"+k,lst.layout===k));
@@ -1677,6 +1736,18 @@ function applyLayout(){
 }
 applyLayout();
 const lEsc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+/* Режим запроса, как в lMatch: "atom" — одна буква/цифра ищет саму клавишу, "exact" — знак препинания, "text" — полнотекстовый поиск (подсвечиваем только этот режим) */
+function qMode(q){
+ if(/^[a-z0-9]$/.test(q))return"atom";
+ if(q.length===1&&!/[а-яё]/.test(q)&&!/[a-z0-9]/.test(q))return"exact";
+ return"text";
+}
+function reEsc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+function lMark(text,q){
+ const esc=lEsc(text);
+ if(!q||qMode(q)!=="text")return esc;
+ return esc.replace(new RegExp("("+reEsc(q)+")","ig"),"<mark>$1</mark>");
+}
 function viewSync(){
  const ok=!!LIST_OK[cur];
  $("#vL").disabled=!ok;$("#vL").title=ok?"":"Список для этой программы ещё готовится";
@@ -1696,6 +1767,7 @@ function setView(v){
 function resetList(){
  lst.q="";lst.pop=false;lst.open.clear();lst.collapsed=new Set(Object.keys(C));
  const q=$("#lq");if(q)q.value="";const b=$("#lPop");if(b)b.setAttribute("aria-pressed","false");
+ if(pressMode)exitPress();
 }
 function lKeys(k){
  const m=k.match(/^((?:(?:Ctrl|Shift|Alt)\+)*)(.*)$/);
@@ -1751,10 +1823,11 @@ function renderList(){
      (rel.length?`<div class="lrel">Связано: ${rel.map(y=>`<button data-go="${lEsc(y.id)}">${lEsc(y.n)} <kbd>${lEsc(y.k)}</kbd></button>`).join("")}</div>`:"")+`</div>`;
    }
    const star=x.pop?'<span class="lpop" title="Популярное">★</span>':"",L=lst.layout;
+   const mn=lMark(x.n,lst.q),men=lMark(en,lst.q),mclue=lMark(clue,lst.q),mctx=lMark(x.ctx||"",lst.q);
    let inner,tt="";
-   if(L==="table")inner=`<span class="lkeys">${lKeys(x.k)}</span><span class="lnm">${lEsc(x.n)}${star}</span><span class="len">${lEsc(en)}</span><span class="lwh">${lEsc(x.ctx||"")}</span>`;
-   else if(L==="compact"){inner=`<span class="l1"><span class="lkeys">${lKeys(x.k)}</span><span class="lnm">${lEsc(x.n)}${star}</span></span>`;const t=[x.ctx,en,clue].filter(Boolean).join(" · ");if(t)tt=` title="${lEsc(t)}"`}
-   else inner=`<span class="l1"><span class="lnm">${lEsc(x.n)}${star}</span><span class="lkeys">${lKeys(x.k)}</span></span>${(en||clue||x.ctx)?`<span class="lds">${lEsc([x.ctx,en,clue].filter(Boolean).join(" · "))}</span>`:""}`;
+   if(L==="table")inner=`<span class="lkeys">${lKeys(x.k)}</span><span class="lnm">${mn}${star}</span><span class="len">${men}</span><span class="lwh">${mctx}</span>`;
+   else if(L==="compact"){inner=`<span class="l1"><span class="lkeys">${lKeys(x.k)}</span><span class="lnm">${mn}${star}</span></span>`;const t=[x.ctx,en,clue].filter(Boolean).join(" · ");if(t)tt=` title="${lEsc(t)}"`}
+   else inner=`<span class="l1"><span class="lnm">${mn}${star}</span><span class="lkeys">${lKeys(x.k)}</span></span>${(en||clue||x.ctx)?`<span class="lds">${[mctx,men,mclue].filter(Boolean).join(" · ")}</span>`:""}`;
    return `<div class="lit${o?" open":""}"><button class="lrow" data-id="${lEsc(x.id)}" aria-expanded="${o}"${tt}>${inner}</button>${more}</div>`;
   }).join("")+`</section>`);
  });
@@ -1776,6 +1849,45 @@ $("#lq").addEventListener("keydown",e=>{if(e.key==="Escape"){e.target.value="";l
 $("#lPop").onclick=()=>{lst.pop=!lst.pop;$("#lPop").setAttribute("aria-pressed",lst.pop);renderList()};
 const lSz=d=>{lst.scale=Math.max(.8,Math.min(1.6,lst.scale+d));$("#lwrap").style.setProperty("--ls",lst.scale)};
 $("#lMinus").onclick=()=>lSz(-.1);$("#lPlus").onclick=()=>lSz(.1);
+/* ---- Режим «Нажми комбинацию»: физическое нажатие клавиш ищет, что на них назначено в текущем списке ---- */
+function comboLabelFromPress(press){
+ const parts=[];if(press.ctrl)parts.push("Ctrl");if(press.shift)parts.push("Shift");if(press.alt)parts.push("Alt");
+ parts.push(CODE2LABEL.get(press.code)||press.code);
+ return parts.join("+");
+}
+function showPressMatches(press){
+ const matches=D.filter(d=>{
+  if(!active.has(d.c))return false;
+  const rk=resolveKeys(d.k);
+  return!!rk.ctrl===press.ctrl&&!!rk.shift===press.shift&&!!rk.alt===press.alt&&rk.keys.includes(press.code);
+ });
+ $("#lPressSt").innerHTML=`Нажато: <kbd>${lEsc(comboLabelFromPress(press))}</kbd> — найдено ${matches.length}. <button id="lPressClear">Esc — выйти</button>`;
+ $("#lbody").innerHTML=matches.length?matches.map(x=>{
+  const en=(EN[cur]&&EN[cur][x.c]&&EN[cur][x.c][x.k])||"";
+  return`<div class="lit open"><button class="lrow" data-id="${lEsc(x.id)}" aria-expanded="true" style="--c:${C[x.c][1]};--ct:${ink(C[x.c][1])}"><span class="l1"><span class="lnm">${lEsc(x.n)}${x.pop?'<span class="lpop">★</span>':""}</span><span class="lkeys">${lKeys(x.k)}</span></span>${(en||x.ctx)?`<span class="lds">${lEsc([x.ctx,en].filter(Boolean).join(" · "))}</span>`:""}</button></div>`;
+ }).join(""):`<div class="lempty">На это сочетание в ${PROG[cur].name} ничего не назначено.</div>`;
+ $("#lCnt").textContent="";
+}
+$("#lPress").onclick=()=>{
+ pressMode=!pressMode;
+ $("#lPress").classList.toggle("on",pressMode);
+ $("#lPress").setAttribute("aria-pressed",pressMode);
+ $("#lPressSt").innerHTML=pressMode?"Нажми сочетание клавиш…":"";
+ if(!pressMode)renderList();
+};
+$("#lPressSt").addEventListener("click",e=>{if(e.target.id==="lPressClear"){exitPress();renderList()}});
+addEventListener("keydown",e=>{
+ if(!pressMode||view!=="list")return;
+ if(!$("#tr").classList.contains("off")||!$("#pg").classList.contains("off")||!$("#hp").classList.contains("off"))return;
+ if(e.key==="Escape"){e.preventDefault();exitPress();renderList();return}
+ const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;
+ if(MODC.has(e.code)||e.repeat)return;
+ e.preventDefault();
+ showPressMatches({ctrl:e.ctrlKey,shift:e.shiftKey,alt:e.altKey,code:e.code});
+},true);
+/* ---- Кнопка «Наверх» ---- */
+$("#lwrap").addEventListener("scroll",()=>{$("#lTop").hidden=$("#lwrap").scrollTop<=400},{passive:true});
+$("#lTop").onclick=()=>$("#lwrap").scrollTo({top:0,behavior:"smooth"});
 /* Смена раскладки: запоминаем верхнюю видимую строку и возвращаем её на то же место */
 function setLayout(n){
  if(!LAYOUTS[n]||lst.layout===n)return;
@@ -1806,6 +1918,11 @@ function lToggleCat(btn){
 $("#lColl").onclick=()=>{lst.collapsed=new Set(Object.keys(C));renderList()};
 $("#lExp").onclick=()=>{lst.collapsed.clear();renderList()};
 $("#lbody").addEventListener("click",e=>{
+ if(pressMode){
+  const pr=e.target.closest(".lrow[data-id]");
+  if(pr){const id=pr.dataset.id;exitPress();lGoto(id)}
+  return;
+ }
  const ch=e.target.closest(".lch");if(ch){lToggleCat(ch);return}
  const gr=e.target.closest("[data-graph]");if(gr){showInGraph(gr.dataset.graph);return}
  const g=e.target.closest("[data-go]");if(g){lGoto(g.dataset.go);return}
