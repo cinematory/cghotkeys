@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CG Hotkeys 1.0: горячие клавиши Photoshop, Illustrator, After Effects, Blender</title>
+<title>CG Hotkeys: горячие клавиши Photoshop, Illustrator, After Effects, Blender</title>
 <script>document.documentElement.dataset.theme="dark"</script>
 <style>
 :root{--bg:#f5f5f2;--fg:#1c1d1f;--mut:#6a6c70;--pn:#fff;--bd:#d6d6d0;--accent:#e8934c;--ok:#17795a;--bad:#c2334d;--ns:var(--mut);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -176,6 +176,8 @@ body.vlist #gwrap,body.vlist #resizer,body.vlist aside,body.vlist #fit,body.vlis
 .lrel button{border-radius:8px;padding:2px 8px;color:var(--fg)}
 .lact{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .ltr,.lgr{color:var(--fg);border-radius:10px;padding:6px 14px;font-weight:600}
+.lgr{background:var(--accent);border-color:var(--accent);color:#111}
+.lgr:hover{filter:brightness(1.08)}
 .lgr:focus-visible,.ltr:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .lflash{animation:lfl 1.6s}
 @keyframes lfl{from{background:rgba(255,200,0,.28)}to{background:transparent}}
@@ -230,7 +232,7 @@ body.vlist #gwrap,body.vlist #resizer,body.vlist aside,body.vlist #fit,body.vlis
 .hpc .fbk p{margin:4px 0}
 </style></head><body>
 <header>
-<h1>CG Hotkeys 1.0</h1>
+<h1>CG Hotkeys</h1>
 <span id="progs" style="display:flex;gap:6px;flex-wrap:wrap;margin-right:40px"></span>
 <span class="vseg" role="group" aria-label="Вид"><button id="vL" aria-pressed="false">Список</button><button id="vG" class="on" aria-pressed="true">Граф</button></span>
 <button id="fit">Вписать</button>
@@ -275,7 +277,7 @@ body.vlist #gwrap,body.vlist #resizer,body.vlist aside,body.vlist #fit,body.vlis
 <div class="tr off" id="pg" role="dialog" aria-modal="true" aria-labelledby="pgT"><div class="tc pgc" tabindex="-1"><div id="pgB"></div></div></div>
 <div class="tr off" id="hp" role="dialog" aria-modal="true" aria-labelledby="hpT"><div class="tc hpc" tabindex="-1">
 <div class="top"><h3 id="hpT">Справка</h3><button class="close" id="hpX" aria-label="Закрыть справку">✕</button></div>
-<p class="lead">CG Hotkeys 1.0: справочник горячих клавиш Photoshop, Illustrator, After Effects и Blender 5.3 для Windows. Три режима: граф связей, список по группам и тренажёр.</p>
+<p class="lead">CG Hotkeys: справочник горячих клавиш Photoshop, Illustrator, After Effects и Blender 5.3 для Windows. Три режима: граф связей, список по группам и тренажёр.</p>
 
 <h4>Тренажёр: для чего и для кого</h4>
 <p>Тренажёр помогает запомнить сочетания так, чтобы пальцы нажимали их сами, без поиска в меню. Он рассчитан на тех, кто изучает компьютерную графику, и на тех, кто её преподаёт: можно дать ученикам задание «пройди тренировку по Blender» или освежить клавиши после перерыва.</p>
@@ -325,7 +327,7 @@ body.vlist #gwrap,body.vlist #resizer,body.vlist aside,body.vlist #fit,body.vlis
 <h4>Другие режимы</h4>
 <ul>
 <li><b>Граф</b>: точки и связи между родственными приёмами. Выбранная команда подсвечивается на экранной клавиатуре и мыши, клик по клавише показывает всё, что на ней назначено. Кнопка «Вписать» возвращает вид, «⌨ Клавиатура» прячет раскладку. Граф управляется и с клавиатуры: <kbd>Tab</kbd> входит в граф, стрелки перебирают узлы внутри категории, <kbd>Page Up</kbd> и <kbd>Page Down</kbd> переключают между категориями, <kbd>Home</kbd> и <kbd>End</kbd> переходят к первому и последнему узлу, <kbd>Enter</kbd> выбирает узел, <kbd>I</kbd> переводит фокус к описанию в боковой панели, <kbd>Esc</kbd> снимает выбор.</li>
-<li><b>Список</b>: сочетания по группам с поиском (название, клавиша, описание), фильтром «★ Популярные» и подробной справкой в раскрывающейся строке. Заголовок группы сворачивает её, кнопки «Свернуть все» и «Развернуть все» работают сразу для всех групп; при поиске и фильтре группы раскрываются сами. В раскрытой строке кнопка «Показать в графе» открывает эту команду в графе. Поиск можно открыть клавишей «/». Рядом с кнопками A− и A+ переключатель раскладки: «Карточки» (три колонки с описаниями), «Компактно» (строка «клавиша, название», подробности во всплывающей подсказке) и «Таблица» (колонки «Клавиша, Команда, English, Где» с липкой шапкой). Выбор запоминается в этом браузере.</li>
+<li><b>Список</b>: сочетания по группам с поиском (название, клавиша, описание), фильтром «★ Популярные» и подробной справкой в раскрывающейся строке. Заголовок группы сворачивает её, кнопки «Свернуть все» и «Развернуть все» работают сразу для всех групп; при поиске и фильтре группы раскрываются сами. В раскрытой строке кнопка «Показать в графе» открывает эту команду в графе. Поиск можно открыть клавишей «/». Рядом с кнопками A− и A+ переключатель раскладки: «Карточки» (три колонки с описаниями), «Компактно» (строка «клавиша, название», подробности во всплывающей подсказке) и «Таблица» (колонки «Клавиша, Команда, English, Где» с липкой шапкой). При каждой загрузке по умолчанию включены «Карточки», группы свёрнуты.</li>
 </ul>
 
 <div class="fbk">
@@ -1669,7 +1671,6 @@ const LIST_OK={ps:1,ai:1,ae:1,bl:1};
 let view=HAS_D3?"graph":"list",graphStale=false;
 const lst={q:"",pop:false,open:new Set(),collapsed:new Set(),scale:1,layout:"cards"};
 const LK="cgh_list_layout",LAYOUTS={cards:"Карточки",compact:"Компактно",table:"Таблица"};
-try{const sv=localStorage.getItem(LK);if(LAYOUTS[sv])lst.layout=sv}catch(e){}
 function applyLayout(){
  const w=$("#lwrap");Object.keys(LAYOUTS).forEach(k=>w.classList.toggle("lv-"+k,lst.layout===k));
  document.querySelectorAll("[data-lv]").forEach(b=>{const on=b.dataset.lv===lst.layout;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
@@ -1693,7 +1694,7 @@ function setView(v){
  applyView(v);
 }
 function resetList(){
- lst.q="";lst.pop=false;lst.open.clear();lst.collapsed.clear();
+ lst.q="";lst.pop=false;lst.open.clear();lst.collapsed=new Set(Object.keys(C));
  const q=$("#lq");if(q)q.value="";const b=$("#lPop");if(b)b.setAttribute("aria-pressed","false");
 }
 function lKeys(k){
@@ -1783,7 +1784,6 @@ function setLayout(n){
  const id=a&&a.dataset.id,off=a?a.getBoundingClientRect().top-top:0;
  lst.layout=n;applyLayout();renderList();
  if(id){const r=[...document.querySelectorAll(".lrow")].find(z=>z.dataset.id===id);if(r)w.scrollTop+=r.getBoundingClientRect().top-top-off}
- try{localStorage.setItem(LK,n)}catch(e){}
  say("Раскладка списка: "+LAYOUTS[n]);
 }
 document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>setLayout(b.dataset.lv));
