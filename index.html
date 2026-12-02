@@ -812,17 +812,20 @@ function btnHit(x){const c=C[x.c][1];return`<button class="r hit" data-i="${x.id
 function kbLookup(code,mouseZone){
  if(kbSel&&kbSel.code===code&&kbSel.mouse===mouseZone){info();refresh();autoView();say("Выбор клавиши снят");return}
  gClear();
- const matches=D.filter(d=>{const rk=resolveKeys(d.k);return code?rk.keys.includes(code):rk.mouse.includes(mouseZone)});
+ const all=D.filter(d=>{const rk=resolveKeys(d.k);return code?rk.keys.includes(code):rk.mouse.includes(mouseZone)});
+ const matches=all.filter(d=>active.has(d.c)),hidden=all.length-matches.length;
  const label=code?(CODE2LABEL.get(code)||code):({lclick:"ЛКМ",rclick:"ПКМ",wheel:"Колесо/СКМ"})[mouseZone];
  const bare=x=>{const r=resolveKeys(x.k);return!r.ctrl&&!r.shift&&!r.alt};
  P.innerHTML=`<p class="m">${PROG[cur].name} · на клавише ${label}</p><h2>Команды на этой клавише</h2>`+
-  (matches.length?matches.map(x=>bare(x)?btnHit(x):btn(x)).join(""):`<p class="m">На эту клавишу в ${PROG[cur].name} ничего не назначено.</p>`);
+  (matches.length?matches.map(x=>bare(x)?btnHit(x):btn(x)).join(""):
+   `<p class="m">${hidden?"На эту клавишу ничего не назначено среди выбранных категорий.":"На эту клавишу в "+PROG[cur].name+" ничего не назначено."}</p>`)+
+  (hidden?`<button class="r" id="kbShowAll">Показать во всех категориях (${all.length})</button>`:"");
  P.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>selectNode(byId.get(b.dataset.i),true));
+ const sa=$("#kbShowAll");if(sa)sa.onclick=()=>{active=new Set(Object.keys(C));syncChips();kbSel=null;kbLookup(code,mouseZone)};
  sel=null;kbHits=new Set(matches.map(x=>x.id));
- if(matches.length&&active.size<Object.keys(C).length){active=new Set(Object.keys(C));syncChips()}
  refresh();
  kbSel={code,mouse:mouseZone,label,n:matches.length};
- say(`Клавиша ${label}: команд ${matches.length}`);
+ say(`Клавиша ${label}: команд ${matches.length}${hidden?" (вне фильтра: "+hidden+")":""}`);
  updateKB();autoView();
 }
 function updateKB(){
@@ -2086,13 +2089,16 @@ function gMatch(d,q){
  const al=(d.k.includes("СКМ")?" mmb":"")+(d.k.includes("ПКМ")?" rmb":"")+(d.k.includes("ЛКМ")?" lmb":"");
  return(d.n+" "+en+" "+d.k+" "+d.d+" "+(d.ctx||"")+al).toLowerCase().includes(q);
 }
-function gApply(m,title){
+function gApply(all,title){
+ const m=all.filter(d=>active.has(d.c)),hidden=all.length-m.length;
  sel=null;kbSel=null;kbHits=null;
- if(active.size<Object.keys(C).length){active=new Set(Object.keys(C));syncChips()}
  gHits=new Set(m.map(d=>d.id));
- P.innerHTML=`<p class="m">${PROG[cur].name} · ${lEsc(title)}</p><h2>Найдено: ${m.length}</h2>`+(m.length?m.map(btn).join(""):`<p class="m">Ничего не найдено.</p>`);
+ P.innerHTML=`<p class="m">${PROG[cur].name} · ${lEsc(title)}</p><h2>Найдено: ${m.length}</h2>`+
+  (m.length?m.map(btn).join(""):`<p class="m">${hidden?"Ничего не найдено среди выбранных категорий.":"Ничего не найдено."}</p>`)+
+  (hidden?`<button class="r" id="gShowAll">Показать во всех категориях (${all.length})</button>`:"");
  P.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>selectNode(byId.get(b.dataset.i),true));
- refresh();autoView();say(`${title}: найдено ${m.length}`);
+ const sa=$("#gShowAll");if(sa)sa.onclick=()=>{active=new Set(Object.keys(C));syncChips();gApply(all,title)};
+ refresh();autoView();say(`${title}: найдено ${m.length}${hidden?" (вне фильтра: "+hidden+")":""}`);
 }
 $("#gq").addEventListener("input",e=>{
  const q=e.target.value.trim().toLowerCase();
