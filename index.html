@@ -853,9 +853,12 @@ function updateKB(){
  if(kbSel){
   const col=(getComputedStyle(document.documentElement).getPropertyValue("--accent")||"#e0586f").trim();
   const wh=1;
+  if(kbSel.ctrl){light(kmap,"ControlLeft",col,1,wh);light(kmap,"ControlRight",col,1,wh)}
+  if(kbSel.alt){light(kmap,"AltLeft",col,1,wh);light(kmap,"AltRight",col,1,wh)}
+  if(kbSel.shift){light(kmap,"ShiftLeft",col,1,wh);light(kmap,"ShiftRight",col,1,wh)}
   if(kbSel.code)light(kmap,kbSel.code,col,1,wh);
   if(kbSel.mouse)light(mmap,kbSel.mouse,col,1,wh);
-  caption=`Клавиша <kbd>${kbSel.label}</kbd> — команд: ${kbSel.n}. Нажми ещё раз, чтобы снять выделение`;
+  caption=kbSel.press?`Нажато: <kbd>${kbSel.label}</kbd> — команд: ${kbSel.n}`:`Клавиша <kbd>${kbSel.label}</kbd> — команд: ${kbSel.n}. Нажми ещё раз, чтобы снять выделение`;
  }
  root.querySelectorAll(".kbkey[data-code]").forEach(el=>{
   const hit=kmap.get(el.dataset.code);
@@ -2108,7 +2111,7 @@ $("#gq").addEventListener("input",e=>{
 $("#gq").addEventListener("keydown",e=>{if(e.key==="Escape"){e.target.value="";e.target.dispatchEvent(new Event("input"));e.target.blur()}});
 function gPressSet(on){
  gPress=on;$("#gPress").setAttribute("aria-pressed",on);
- if(on){P.innerHTML='<h2>Нажми сочетание</h2><p class="m">Нажми клавиши на клавиатуре: граф приблизит команды с этим сочетанием. Esc — выйти из режима.</p>'}
+ if(on){kbSel=null;updateKB();P.innerHTML='<h2>Нажми сочетание</h2><p class="m">Нажми клавиши на клавиатуре: граф приблизит команды с этим сочетанием. Esc — выйти из режима.</p>'}
  else{gHits=null;sel=null;info();refresh();autoView()}
 }
 $("#gPress").onclick=()=>gPressSet(!gPress);
@@ -2120,7 +2123,10 @@ addEventListener("keydown",e=>{
  if(MODC.has(e.code)||e.repeat)return;
  e.preventDefault();e.stopPropagation();
  const p={ctrl:e.ctrlKey,shift:e.shiftKey,alt:e.altKey,code:e.code};
- gApply(D.filter(d=>{const r=resolveKeys(d.k);return!!r.ctrl===p.ctrl&&!!r.shift===p.shift&&!!r.alt===p.alt&&r.keys.includes(p.code)}),"Нажато "+comboLabelFromPress(p));
+ const found=D.filter(d=>{const r=resolveKeys(d.k);return!!r.ctrl===p.ctrl&&!!r.shift===p.shift&&!!r.alt===p.alt&&r.keys.includes(p.code)});
+ gApply(found,"Нажато "+comboLabelFromPress(p));
+ kbSel={code:p.code,ctrl:p.ctrl,shift:p.shift,alt:p.alt,mouse:null,label:comboLabelFromPress(p),n:found.filter(d=>active.has(d.c)).length,press:true};
+ updateKB();
 },true);
 function setLab(m){
  if(labMode===m)return;labMode=m;
