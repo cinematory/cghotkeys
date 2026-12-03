@@ -140,7 +140,7 @@ body.vlist #gwrap,body.vlist #resizer,body.vlist aside,body.vlist #fit,body.vlis
 #lwrap{--lpad:clamp(16px,3vw,48px);--lside:max(var(--lpad),calc((100% - 1500px)/2 + var(--lpad)))}
 .lbar{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px var(--lside);border-bottom:1px solid var(--bd)}
 #lq{width:min(380px,100%);font:inherit;padding:7px 11px;border-radius:10px;background:var(--pn);color:var(--fg);border:1px solid var(--bd)}
-#lPop[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#lPop[aria-pressed="true"],#lTopics[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 #lCnt{color:var(--mut);font-size:.85em;margin-left:auto}
 .lsz{display:inline-flex;gap:4px}
 #lbody{columns:3 340px;column-gap:24px;padding:20px var(--lside) 32px}
@@ -257,6 +257,17 @@ body:not(.vlist) #lTop{display:none}
 .gtools{display:contents}.gtools[hidden]{display:none}body.vlist .gtools{display:none}
 #gq{width:170px}#gPress[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .r.hit{font-weight:700}
+
+/* ===== Темы (инструмент целиком) ===== */
+#lbody.ltopics{columns:auto}
+#lbody.ltopics .lcat{max-width:900px}
+.topic .lcc{margin-left:6px}
+.topic .lg ul{margin:8px 0}
+.lex{margin-top:12px;padding:10px 14px;border:1px solid var(--bd);border-left:4px solid var(--accent);border-radius:8px;background:var(--pn)}
+.lex p{margin:0 0 8px}
+.lex button{border-radius:8px;padding:4px 12px;font-weight:600}
+.lex button[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#111}
+.lex button:focus-visible,.topic .lrel button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style></head><body>
 <header>
 <h1>CG Hotkeys</h1>
@@ -270,7 +281,7 @@ body:not(.vlist) #lTop{display:none}
 <div class="row" id="chips"></div>
 </header>
 <div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
-<main><div id="lwrap" class="lv-cards"><div id="d3warn" role="status" hidden>Граф недоступен: не загрузилась библиотека d3 (обычно из-за сети). Список и тренажёр работают. <button id="d3retry">Обновить страницу</button></div><div class="lbar"><input id="lq" type="search" placeholder="Поиск: название, клавиша, описание ( / )" aria-label="Поиск по сочетаниям"><button id="lPop" aria-pressed="false">★ Популярные</button><button id="lPress" aria-pressed="false" title="Нажми сочетание клавиш — покажет, что на него назначено">⌨ Нажми</button><button id="lColl">Свернуть все</button><button id="lExp">Развернуть все</button><span id="lCnt" aria-live="polite"></span><span class="vseg" role="group" aria-label="Раскладка списка"><button data-lv="cards" class="on" aria-pressed="true">Карточки</button><button data-lv="compact" aria-pressed="false">Компактно</button><button data-lv="table" aria-pressed="false">Таблица</button></span><span class="lsz"><button id="lMinus" aria-label="Мельче">A−</button><button id="lPlus" aria-label="Крупнее">A+</button></span></div><div id="lPressSt" aria-live="polite"></div><div id="lbody"></div><button id="lTop" hidden aria-label="Наверх">↑ Наверх</button></div><div id="gwrap"><svg id="g" role="group" aria-label="Граф сочетаний" aria-describedby="gHint"></svg><span id="gHint" class="sr">Tab входит в граф. Стрелки перебирают узлы, PageUp и PageDown переходят между категориями, Home и End к первому и последнему, Enter выбирает узел, I переходит к описанию, Esc снимает выбор.</span><div id="scaleBar">
+<main><div id="lwrap" class="lv-cards"><div id="d3warn" role="status" hidden>Граф недоступен: не загрузилась библиотека d3 (обычно из-за сети). Список и тренажёр работают. <button id="d3retry">Обновить страницу</button></div><div class="lbar"><input id="lq" type="search" placeholder="Поиск: название, клавиша, описание ( / )" aria-label="Поиск по сочетаниям"><button id="lPop" aria-pressed="false">★ Популярные</button><button id="lTopics" aria-pressed="false" hidden title="Темы: инструмент целиком — клавиши, модификаторы, пример и упражнение">Темы</button><button id="lPress" aria-pressed="false" title="Нажми сочетание клавиш — покажет, что на него назначено">⌨ Нажми</button><button id="lColl">Свернуть все</button><button id="lExp">Развернуть все</button><span id="lCnt" aria-live="polite"></span><span class="vseg" role="group" aria-label="Раскладка списка"><button data-lv="cards" class="on" aria-pressed="true">Карточки</button><button data-lv="compact" aria-pressed="false">Компактно</button><button data-lv="table" aria-pressed="false">Таблица</button></span><span class="lsz"><button id="lMinus" aria-label="Мельче">A−</button><button id="lPlus" aria-label="Крупнее">A+</button></span></div><div id="lPressSt" aria-live="polite"></div><div id="lbody"></div><button id="lTop" hidden aria-label="Наверх">↑ Наверх</button></div><div id="gwrap"><svg id="g" role="group" aria-label="Граф сочетаний" aria-describedby="gHint"></svg><span id="gHint" class="sr">Tab входит в граф. Стрелки перебирают узлы, PageUp и PageDown переходят между категориями, Home и End к первому и последнему, Enter выбирает узел, I переходит к описанию, Esc снимает выбор.</span><div id="scaleBar">
 <span>Размер подписей</span><input id="scaleR" type="range" min="60" max="220" value="100" step="10">
 <span>Расстояние</span><input id="distR" type="range" min="40" max="220" value="100" step="10">
 <span>Разброс</span><input id="jitR" type="range" min="0" max="100" value="0" step="10">
@@ -355,6 +366,7 @@ body:not(.vlist) #lTop{display:none}
 <ul>
 <li><b>Граф</b>: точки и связи между родственными приёмами. Выбранная команда подсвечивается на экранной клавиатуре и мыши, клик по клавише показывает всё, что на ней назначено. Кнопка «Вписать» возвращает вид, «⌨ Клавиатура» прячет раскладку. Граф управляется и с клавиатуры: <kbd>Tab</kbd> входит в граф, стрелки перебирают узлы внутри категории, <kbd>Page Up</kbd> и <kbd>Page Down</kbd> переключают между категориями, <kbd>Home</kbd> и <kbd>End</kbd> переходят к первому и последнему узлу, <kbd>Enter</kbd> выбирает узел, <kbd>I</kbd> переводит фокус к описанию в боковой панели, <kbd>Esc</kbd> снимает выбор. Выбранный узел или группа сами приближаются, при снятии выбора вид возвращается. Поиск в шапке работает как в списке (название, English, клавиша, описание), «⌨ Нажми» находит команду по физически нажатому сочетанию, переключатель «Клавиши / Названия» меняет подпись узлов.</li>
 <li><b>Список</b>: сочетания по группам с поиском (название, клавиша, описание), фильтром «★ Популярные» и подробной справкой в раскрывающейся строке. Найденный фрагмент подсвечивается прямо в строке. Заголовок группы сворачивает её, кнопки «Свернуть все» и «Развернуть все» работают сразу для всех групп; при поиске и фильтре группы раскрываются сами. В раскрытой строке кнопки «Показать в графе» и «Потренировать эту клавишу» работают из списка; в боковой панели графа есть обратная кнопка «Показать в списке». Кнопка «⌨ Нажми» включает режим: нажми сочетание клавиш — список покажет, что на него назначено; Esc выходит из режима. Кнопка «Наверх» появляется при прокрутке длинного списка. Поиск можно открыть клавишей «/». Рядом с кнопками A− и A+ переключатель раскладки: «Карточки» (три колонки с описаниями), «Компактно» (строка «клавиша, название», подробности во всплывающей подсказке) и «Таблица» (колонки «Клавиша, Команда, English, Где» с липкой шапкой). При каждой загрузке по умолчанию включены «Карточки», группы свёрнуты.</li>
+<li><b>Темы</b> (кнопка «Темы» в списке, пока для Blender): один инструмент целиком — все его сочетания, приёмы без горячей клавиши, пример из работы и упражнение. Отметка «Выполнено» хранится в этом браузере отдельно от прогресса тренажёра. У команды, которая входит в тему, есть кнопка «Входит в тему» в панели графа и в раскрытой строке списка.</li>
 </ul>
 
 <div class="fbk">
@@ -603,9 +615,10 @@ function info(){
   const desc=lg?`<div class="lg" style="--cc:${ct}">${mdh(lg)}</div>`:`<p>${d.d}</p>`;
   const en=EN[cur]&&EN[cur][d.c]&&EN[cur][d.c][d.k];
   const title=en?`${d.n} <span style="opacity:.6;font-weight:400">/ ${en}</span>`:d.n;
-  P.innerHTML=`<p class="m">${PROG[cur].name} · ${C[d.c][0]}</p>${d.ctx?`<p class="m">Где: ${d.ctx}</p>`:""}<kbd>${d.k}</kbd><h2 style="color:${ct}">${title}</h2>${desc}`+pr+toList+(r.length?`<p class="m">Связано</p>`+r.map(btn).join(""):"")}
+  P.innerHTML=`<p class="m">${PROG[cur].name} · ${C[d.c][0]}</p>${d.ctx?`<p class="m">Где: ${d.ctx}</p>`:""}<kbd>${d.k}</kbd><h2 style="color:${ct}">${title}</h2>${desc}`+pr+toList+(topicsOf(d.id).length?`<p class="m">Входит в тему</p>`+topicsOf(d.id).map(t=>`<button class="r" data-totopic="${t.id}">${t.name} →</button>`).join(""):"")+(r.length?`<p class="m">Связано</p>`+r.map(btn).join(""):"")}
  P.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>selectNode(byId.get(b.dataset.i),true));
  const pb=$("#prB");if(pb)pb.onclick=()=>startTrainer([d]);
+ P.querySelectorAll("[data-totopic]").forEach(b=>b.onclick=()=>showTopic(b.dataset.totopic));
  const tl=$("#toListB");if(tl)tl.onclick=()=>{const id=d.id;setView("list");lGoto(id)};
  updateKB();
 }
@@ -1760,6 +1773,137 @@ V:{
 }
 }};
 
+const TOPICS={bl:[{
+ id:"bevel",name:"Фаска",en:"Bevel",
+ ids:["M:Ctrl+B","M:Ctrl+Shift+B","V:Ctrl+B"],
+ extra:[{n:"Модификатор Bevel",where:"Properties → Modifiers → Generate → Bevel",d:"Неразрушающая фаска: Width, Segments и Limit Method (какие рёбра скругляются) можно менять в любой момент."}],
+ text:`**Фаска** (Bevel) — замена острого ребра узкой полосой граней: скос или скругление. Нужна почти любой «твёрдой» модели: у реальных предметов нет идеально острых рёбер, и именно фаска ловит блик на краю.
+
+## Три способа
+- **Ctrl+B** в Edit Mode — фаска выделенных рёбер.
+- **Ctrl+Shift+B** в Edit Mode — фаска вершин: каждая вершина превращается в небольшую грань.
+- **Модификатор Bevel** — неразрушающая фаска, параметры можно менять позже.
+
+## Во время операции
+- Движение мыши задаёт ширину, колесо мыши добавляет сегменты, число с клавиатуры задаёт ширину точно.
+- **F9** открывает панель параметров сразу после операции: Width, Segments, Profile, Affect (Edges или Vertices).
+- Segments = 1 даёт плоский скос, 2 и больше — скругление.
+
+## Что выбрать
+| Задача | Выбор |
+|---|---|
+| Быстро скруглить несколько рёбер | Ctrl+B |
+| Скруглить угловые вершины | Ctrl+Shift+B |
+| Менять фаску позже или на всей модели | Модификатор Bevel |
+
+## Не путать
+**Ctrl+B** во вьюпорте вне Edit Mode — это граница рендера (Render Border), а не фаска.`,
+ example:"Корпус изделия (блок питания, ящик): после жёсткого моделирования скруглить внешние рёбра с 3 сегментами. На рендере по краям появятся блики, и модель перестанет выглядеть сделанной из примитивов.",
+ exercise:"Создай куб (Shift+A), войди в Edit Mode (Tab), выдели все рёбра (A, затем 2) и сделай Ctrl+B с тремя сегментами. Отмени (Ctrl+Z) и получи тот же результат модификатором Bevel. Что из этого можно поменять после выхода из Edit Mode?"
+},{
+ id:"extrude",name:"Выдавливание",en:"Extrude",
+ ids:["M:E","M:Alt+E","M:I","M:I, I","T:X / Y / Z"],
+ extra:[{n:"Инструмент Extrude Region",where:"Toolbar (T) → Extrude Region",d:"Тянешь стрелку-манипулятор мышью. Клавиши E он не заменяет, но удобен, когда клавиатура не под рукой."}],
+ text:`**Выдавливание** (Extrude) — вытягивает из выделенных вершин, рёбер или граней новую связанную геометрию. Это базовый способ наращивать объём: плоскость превращается в коробку, грань в выступ, ребро в стену.
+
+## Основной приём
+- **E** в Edit Mode — выдавить выделенное. Новая геометрия сразу «подхватывается» мышью вдоль нормали, **ЛКМ** или **Enter** подтверждает.
+- Ось можно задать сразу: **E**, затем **Z** — выдавить строго вверх. Число с клавиатуры задаёт длину точно.
+- Что именно выдавится, зависит от режима выбора (**1 / 2 / 3**): вершины, рёбра или грани.
+
+## Варианты через Alt+E
+Меню открывает разные способы для граней:
+- **Extrude Faces** — выдавить область целиком.
+- **Extrude Individual Faces** — каждая грань выдавливается отдельно.
+- **Extrude Faces Along Normals** — вдоль нормалей, без искажения формы по сторонам.
+- **Extrude Manifold** — убирает лишние внутренние грани, удобно для углублений.
+
+## Inset + Extrude
+- **I** вставляет внутрь выделенной грани уменьшенную копию. Это заготовка под панель, кнопку, углубление.
+- Повторное **I** во время операции делает вставку для каждой грани отдельно.
+- Дальше **E** вперёд или назад даёт выступ или впадину.
+
+## Подводный камень
+**ПКМ** или **Esc** во время выдавливания отменяют только движение. Копия геометрии остаётся на месте, на нулевой высоте. Если передумал, жми **Ctrl+Z**.`,
+ example:"Корпус устройства: на лицевой панели выделить грань, сделать Inset (I) для рамки, затем выдавить внутрь (E, отрицательное значение) под экран или кнопку.",
+ exercise:"Создай плоскость (Shift+A → Mesh → Plane), войди в Edit Mode (Tab), режим граней (3). Нажми E и подними грань вверх (E, затем Z, число 1, Enter). Затем сделай Inset (I), чуть уменьши грань и выдави её вниз. В конце нажми E и сразу Esc: что осталось в модели? Исправь через Ctrl+Z."
+},{
+ id:"loopcut",name:"Петля разреза",en:"Loop Cut",
+ ids:["M:Ctrl+R","M:Alt+клик","M:Ctrl+Alt+клик","T:G, G"],
+ extra:[{n:"Инструмент Loop Cut",where:"Toolbar (T) → Loop Cut",d:"То же действие через панель инструментов, без клавиши. Параметры (число разрезов) задаются в панели настроек инструмента."}],
+ text:`**Петля разреза** (Loop Cut) — добавляет новую петлю рёбер поперёк модели. Нужна, чтобы добавить деталь там, где геометрии не хватает, и чтобы управлять сглаживанием модели.
+
+## Основной приём
+1. Наведи курсор на ребро в Edit Mode и нажми **Ctrl+R**: жёлтая линия показывает будущий разрез.
+2. Колесо мыши добавляет несколько петель сразу.
+3. **ЛКМ** фиксирует разрез и переходит к скольжению петли: двигай мышь, чтобы сместить её.
+4. Второй **ЛКМ** фиксирует положение. **ПКМ** оставляет петлю ровно по центру.
+
+## Параметры
+- **F9** сразу после операции открывает панель: Number of Cuts, Smoothness, Falloff.
+- Петля идёт вдоль четырёхугольных граней и останавливается на треугольниках, многоугольниках и полюсах. Если жёлтая линия не появляется, проверь топологию.
+
+## Связанные приёмы выделения
+- **Alt+клик** по ребру выделяет петлю рёбер (вдоль).
+- **Ctrl+Alt+клик** выделяет кольцо рёбер (поперёк): именно оно показывает, где пройдёт разрез Loop Cut.
+- **G, G** (Edge Slide) двигает уже существующую петлю вдоль соседних граней, форма поверхности сохраняется.`,
+ example:"Подготовка модели к сглаживанию: поставить две петли по бокам плоской грани корпуса, чтобы после Subdivision край остался чётким, а грань не превратилась в «подушку».",
+ exercise:"Создай куб, войди в Edit Mode, нажми Ctrl+R над боковым ребром, прокрути колесо до трёх петель, зафиксируй ЛКМ и сразу нажми ПКМ. Затем Alt+клик по одной из новых петель и сдвинь её (G, Z). Открой F9 и посмотри, какие параметры доступны."
+},{
+ id:"subsurf",name:"Subdivision",en:"Subdivision Surface",
+ ids:["O:Ctrl+1…5","M:Ctrl+R","M:Ctrl+E","O:Ctrl+A"],
+ extra:[
+  {n:"Модификатор Subdivision Surface",where:"Properties → Modifiers → Generate",d:"Сглаживает меш подразбиением. Levels Viewport влияет на вид во вьюпорте, Render — на финальный рендер."},
+  {n:"Edge Crease",where:"Edit Mode, Shift+E или меню Edge",d:"Числовая «жёсткость» ребра: чем выше, тем резче углы под Subdivision."},
+  {n:"Shade Smooth",where:"Object → Shade Smooth",d:"Сглаживает затенение граней. Не меняет геометрию, поэтому с Subdivision часто нужны оба."}
+ ],
+ text:`**Subdivision Surface** — модификатор, который делит каждую грань на меньшие и сглаживает форму. Из грубого каркаса получается плавная органическая поверхность без ручной детализации.
+
+## Быстрый старт
+- **Ctrl+1 … Ctrl+5** добавляет модификатор и сразу задаёт уровень от 1 до 5 для вьюпорта. Без похода в панель модификаторов.
+- Уровень 2–3 обычно достаточно. Уровни 4–5 тяжёлые для плотных мешей.
+- Работает в Object Mode.
+
+## Как управлять формой
+- Чем ближе рёбра друг к другу, тем жёстче угол после сглаживания. Для этого ставят «поддерживающие» петли (**Ctrl+R**).
+- Ребру можно задать жёсткость через Edge Crease. Он есть в меню рёбер (**Ctrl+E** → Crease).
+- Лучше всего работает на четырёхугольных гранях. Треугольники и многоугольники дают заметные «защипы».
+
+## Подводные камни
+- Перед включением стоит применить масштаб объекта (**Ctrl+A** в Object Mode → Scale), иначе сглаживание и фаски на неравномерном масштабе искажаются.
+- Не путай: **Ctrl+A** вне панели модификаторов — это меню Apply для трансформаций объекта, а не применение модификатора.
+- Применить Subdivision (Apply в меню модификатора) стоит только в конце работы: после этого уровень поменять уже нельзя.`,
+ example:"Корпус с мягкими краями: низкополигональный каркас, три петли поддержки по краям плоских граней, модификатор на уровне 2 и Shade Smooth. Вместо ручного моделирования каждой кривизны.",
+ exercise:"Создай куб и нажми Ctrl+3: куб станет похож на сферу. Войди в Edit Mode, добавь две петли у одной грани (Ctrl+R, колесо до двух) и посмотри, как грань снова стала почти плоской. Сравни результат с Ctrl+1 и Ctrl+5."
+},{
+ id:"uvunwrap",name:"UV-развёртка",en:"UV Unwrap",
+ ids:["U:U","U:Ctrl+E","U:P","U:Ctrl+P","U:Alt+V","U:G / R / S","U:Alt+N"],
+ extra:[
+  {n:"Smart UV Project",where:"3D Viewport, Edit Mode, U → Smart UV Project",d:"Автоматическая развёртка без швов. Быстро для простых объектов, но острова получаются дробными."},
+  {n:"Проверка растяжения",where:"UV Editor → Image → New, тип Color Grid или UV Grid",d:"Тестовая сетка на модели сразу показывает растяжение и неравномерный масштаб островов."}
+ ],
+ text:`**UV-развёртка** (UV Unwrap) — разворачивает поверхность модели на плоскость, чтобы наложить на неё текстуру. Без неё сложная форма получает растянутую или искажённую картинку.
+
+## Рабочий порядок
+1. В Edit Mode выдели рёбра, где «разрезать» модель, и нажми **Ctrl+E** → Mark Seam. Это швы.
+2. Выдели грани (**A**) и нажми **U** → Unwrap.
+3. Открой UV Editor (**Shift+F10** переключает область) и проверь результат.
+4. Если нужно, подправь острова: **G / R / S** двигают, вращают и масштабируют.
+5. **Ctrl+P** (Pack Islands) укладывает все острова в квадрат 0–1 без наложений.
+
+## Где прятать швы
+Швы ставят там, где их меньше видно: сзади, снизу, по внутренним сгибам. Цилиндр обычно требует одного продольного шва и отдельных швов по кольцам крышек.
+
+## Полезные операции
+- **P** закрепляет UV-вершины (Pin): повторный Unwrap их не сдвинет. **Alt+P** снимает закрепление.
+- **Alt+V** (Stitch) сшивает соседние острова по общим рёбрам.
+- В Blender 5.x синхронизация выбора включена по умолчанию, поэтому выделение в 3D-вьюпорте и UV Editor совпадает.
+
+## Проверка качества
+Создай тестовую сетку (**Alt+N** в Image Editor) и посмотри, равномерны ли клетки на модели. Растянутые или сжатые клетки значат, что остров нужно перекроить.`,
+ example:"Подготовка модели к текстурированию: швы по скрытым краям, Unwrap, Pack Islands и тестовая Color Grid, чтобы заранее увидеть растяжение, а не после раскраски в Substance или Blender.",
+ exercise:"Создай цилиндр (Shift+A → Mesh → Cylinder), Tab, режим рёбер (2). Выдели одно вертикальное ребро боковины, затем Alt+клик по кольцам рёбер верхней и нижней крышки (с Shift, чтобы добавить), Ctrl+E → Mark Seam. Выдели всё (A), U → Unwrap, открой UV Editor (Shift+F10), создай Color Grid (Alt+N). Где клетки растянуты?"
+}]};
 function inl(s){return s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
 function mdh(s){
  const lines=s.split("\n");let html="",list=null,tbl=0;
@@ -1869,7 +2013,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#pg").classList.contains
 /* ===== Переключатель «Список / Граф» и вид «Список» ===== */
 const LIST_OK={ps:1,ai:1,ae:1,bl:1};
 let view=HAS_D3?"graph":"list",graphStale=false;
-const lst={q:"",pop:false,open:new Set(),collapsed:new Set(),scale:1,layout:"cards"};
+const lst={q:"",pop:false,open:new Set(),collapsed:new Set(),scale:1,layout:"cards",topics:false,tOpen:new Set()};
 let pressMode=false;
 function exitPress(){
  pressMode=false;$("#lPress").classList.remove("on");$("#lPress").setAttribute("aria-pressed","false");$("#lPressSt").innerHTML="";
@@ -1910,7 +2054,7 @@ function setView(v){
  applyView(v);
 }
 function resetList(){
- lst.q="";lst.pop=false;lst.open.clear();lst.collapsed=new Set(Object.keys(C));
+ lst.q="";lst.pop=false;lst.open.clear();lst.collapsed=new Set(Object.keys(C));lst.topics=false;lst.tOpen.clear();{const tb=$("#lTopics");if(tb){tb.hidden=!(TOPICS[cur]&&TOPICS[cur].length);tb.setAttribute("aria-pressed","false")}}
  const q=$("#lq");if(q)q.value="";const b=$("#lPop");if(b)b.setAttribute("aria-pressed","false");
  if(pressMode)exitPress();
 }
@@ -1950,6 +2094,8 @@ function lMatch(d){
  return(d.n+" "+en+" "+d.k+" "+d.d+" "+(d.ctx||"")+al).toLowerCase().includes(q);
 }
 function renderList(){
+ $("#lbody").classList.toggle("ltopics",!!lst.topics);
+ if(lst.topics){renderTopics();return}
  const out=[];let shown=0;
  const forced=!!(lst.q||lst.pop);          // поиск или «★» временно раскрывают все группы с совпадениями
  Object.keys(C).forEach(c=>{
@@ -1965,7 +2111,7 @@ function renderList(){
     const rel=[...(nb.get(x.id)||[])].filter(i=>!i.startsWith("hub:")).map(i=>byId.get(i)).filter(Boolean);
     more=`<div class="lmore">${lg?`<div class="lg" style="--cc:${ink(C[x.c][1])}">${mdh(lg)}</div>`:""}`+
      ((parseCombo(x.k)||HAS_D3)?`<div class="lact">`+(parseCombo(x.k)?`<button class="ltr" data-tr="${lEsc(x.id)}" style="background:${C[x.c][1]};border-color:${C[x.c][1]};color:${inkOn(C[x.c][1])}">Потренировать эту клавишу ►</button>`:"")+(HAS_D3?`<button class="lgr" data-graph="${lEsc(x.id)}">Показать в графе</button>`:"")+`</div>`:"")+
-     (rel.length?`<div class="lrel">Связано: ${rel.map(y=>`<button data-go="${lEsc(y.id)}">${lEsc(y.n)} <kbd>${lEsc(y.k)}</kbd></button>`).join("")}</div>`:"")+`</div>`;
+     (rel.length?`<div class="lrel">Связано: ${rel.map(y=>`<button data-go="${lEsc(y.id)}">${lEsc(y.n)} <kbd>${lEsc(y.k)}</kbd></button>`).join("")}</div>`:"")+(topicsOf(x.id).length?`<div class="lrel">Входит в тему: ${topicsOf(x.id).map(t=>`<button data-totopic="${lEsc(t.id)}">${lEsc(t.name)} →</button>`).join("")}</div>`:"")+`</div>`;
    }
    const star=x.pop?'<span class="lpop" title="Популярное">★</span>':"",L=lst.layout;
    const mn=lMark(x.n,lst.q),men=lMark(en,lst.q),mclue=lMark(clue,lst.q),mctx=lMark(x.ctx||"",lst.q);
@@ -1982,7 +2128,43 @@ function renderList(){
  $("#lColl").disabled=$("#lExp").disabled=forced;
  $("#lColl").title=$("#lExp").title=forced?"Недоступно, пока идёт поиск или фильтр":"";
 }
+function topicsOf(id){return(TOPICS[cur]||[]).filter(t=>t.ids.includes(id))}
+const TK="cgh_topics_v1";let TD={};
+try{TD=JSON.parse(localStorage.getItem(TK)||"{}")||{}}catch(e){TD={}}
+function tdSave(){try{localStorage.setItem(TK,JSON.stringify(TD))}catch(e){}}
+function renderTopics(){
+ const q=lst.q,T=(TOPICS[cur]||[]).filter(t=>!q||(t.name+" "+t.en+" "+t.text).toLowerCase().includes(q));
+ const col=ink("#e8934c");
+ $("#lbody").innerHTML=T.map(t=>{
+  const o=lst.tOpen.has(t.id),done=!!TD[cur+"|"+t.id];
+  const rel=t.ids.map(i=>byId.get(i)).filter(Boolean),ex=t.extra||[];
+  let body="";
+  if(o){
+   body=`<div class="lmore"><div class="lg" style="--cc:${col}">${mdh(t.text)}</div>`+
+    (ex.length?`<div class="lg" style="--cc:${col}"><p class="sub">Без горячей клавиши (в тренажёр не входит)</p><ul>${ex.map(x=>`<li><b>${lEsc(x.n)}</b> — ${lEsc(x.where)}. ${lEsc(x.d||"")}</li>`).join("")}</ul></div>`:"")+
+    (t.example?`<div class="lg" style="--cc:${col}"><p class="sub">Пример из работы</p><p>${lEsc(t.example)}</p></div>`:"")+
+    (rel.length?`<div class="lrel">Команды темы: ${rel.map(y=>`<button data-go="${lEsc(y.id)}">${lEsc(y.n)} <kbd>${lEsc(y.k)}</kbd></button>`).join("")}</div>`:"")+
+    (t.exercise?`<div class="lex"><p><b>Упражнение.</b> ${lEsc(t.exercise)}</p><button data-tdone="${lEsc(t.id)}" aria-pressed="${done}">${done?"✓ Выполнено (снять отметку)":"Отметить выполненным"}</button></div>`:"")+`</div>`;
+  }
+  return `<section class="lcat topic${o?"":" coll"}" data-topic="${lEsc(t.id)}" style="--c:var(--accent);--ct:${col}"><h3><button class="lch" data-ttoggle="${lEsc(t.id)}" aria-expanded="${o}"><span class="lcn">${lEsc(t.name)}<span class="lcc">/ ${lEsc(t.en)}</span></span><span class="lcc">${done?"✓ ":""}команд: ${rel.length+ex.length}</span></button></h3>${body}</section>`;
+ }).join("")||'<div class="lempty">Тем не найдено. Сбрось поиск.</div>';
+ $("#lCnt").textContent=`Тем: ${T.length}`;
+ $("#lColl").disabled=$("#lExp").disabled=true;
+ $("#lColl").title=$("#lExp").title="Недоступно в режиме тем";
+}
+function setTopics(on){
+ lst.topics=on;const b=$("#lTopics");if(b)b.setAttribute("aria-pressed",on);
+ renderList();
+}
+function showTopic(tid){
+ lst.q="";$("#lq").value="";lst.tOpen.add(tid);
+ if(pressMode)exitPress();
+ setView("list");setTopics(true);
+ const el=document.querySelector('.topic[data-topic="'+tid+'"]');
+ if(el){el.scrollIntoView({block:"start"});el.classList.remove("lflash");void el.offsetWidth;el.classList.add("lflash")}
+}
 function lGoto(id){
+ lst.topics=false;{const tb=$("#lTopics");if(tb)tb.setAttribute("aria-pressed","false")}
  lst.q="";$("#lq").value="";lst.pop=false;$("#lPop").setAttribute("aria-pressed","false");
  active=new Set(Object.keys(C));lst.open.add(id);const d0=byId.get(id);if(d0)lst.collapsed.delete(d0.c);syncChips();
  const row=[...document.querySelectorAll(".lrow")].find(z=>z.dataset.id===id);
@@ -1991,6 +2173,7 @@ function lGoto(id){
 $("#vL").onclick=()=>setView("list");$("#vG").onclick=()=>setView("graph");
 $("#lq").addEventListener("input",e=>{lst.q=e.target.value.trim().toLowerCase();renderList()});
 $("#lq").addEventListener("keydown",e=>{if(e.key==="Escape"){e.target.value="";lst.q="";renderList();e.target.blur()}});
+$("#lTopics").onclick=()=>setTopics(!lst.topics);
 $("#lPop").onclick=()=>{lst.pop=!lst.pop;$("#lPop").setAttribute("aria-pressed",lst.pop);renderList()};
 const lSz=d=>{lst.scale=Math.max(.8,Math.min(1.6,lst.scale+d));$("#lwrap").style.setProperty("--ls",lst.scale)};
 $("#lMinus").onclick=()=>lSz(-.1);$("#lPlus").onclick=()=>lSz(.1);
@@ -2068,6 +2251,9 @@ $("#lbody").addEventListener("click",e=>{
   if(pr){const id=pr.dataset.id;exitPress();lGoto(id)}
   return;
  }
+ const tt=e.target.closest("[data-totopic]");if(tt){showTopic(tt.dataset.totopic);return}
+ const tg=e.target.closest("[data-ttoggle]");if(tg){const id=tg.dataset.ttoggle;lst.tOpen.has(id)?lst.tOpen.delete(id):lst.tOpen.add(id);renderList();const nb2=document.querySelector('[data-ttoggle="'+id+'"]');if(nb2)nb2.focus({preventScroll:true});return}
+ const td=e.target.closest("[data-tdone]");if(td){const k=cur+"|"+td.dataset.tdone;TD[k]?delete TD[k]:TD[k]=Date.now();tdSave();renderList();const nb3=document.querySelector('[data-tdone="'+td.dataset.tdone+'"]');if(nb3)nb3.focus({preventScroll:true});return}
  const ch=e.target.closest(".lch");if(ch){lToggleCat(ch);return}
  const gr=e.target.closest("[data-graph]");if(gr){showInGraph(gr.dataset.graph);return}
  const g=e.target.closest("[data-go]");if(g){lGoto(g.dataset.go);return}
