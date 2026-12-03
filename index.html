@@ -24,6 +24,9 @@ main{flex:1;display:flex;min-height:0}
 #g{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #scaleBar{position:absolute;left:12px;top:12px;right:12px;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:1px 10px;line-height:1.1;font-size:12px;color:var(--mut);z-index:5;max-width:calc(100% - 24px)}
 #scaleBar input{width:90px;margin:0}
+#scaleBar #kbToggle{margin-left:2px;padding:2px 10px;font-size:12px;border-radius:8px;white-space:nowrap}
+#scaleBar #fit{margin-left:auto;padding:2px 12px;font-size:12px;font-weight:700;color:#111;background:var(--accent);border-color:var(--accent);border-radius:8px;white-space:nowrap}
+#scaleBar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #kbWrap{position:absolute;left:12px;bottom:12px;transform-origin:bottom left;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 #kbWrap.off{display:none}
 #kbCaption{font-size:13px;color:var(--mut);background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:4px 10px;pointer-events:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box}
@@ -49,6 +52,8 @@ aside{width:290px;flex:0 0 auto;border-left:1px solid var(--bd);background:var(-
 #pbody{flex:1;overflow:auto;padding:14px;font-size:14px;line-height:1.5}
 #pscale{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--bd);font-size:12px;color:var(--mut)}
 #pscale input{width:110px}
+#pdev{flex:0 0 auto;padding:6px 14px 8px;border-top:1px solid var(--bd);text-align:right;line-height:1.3}
+#pdev .dev{margin-left:0;font-size:12px}
 aside kbd{font-size:.9em;padding:3px 9px}
 @media(max-width:700px){main{flex-direction:column}aside{width:auto;max-height:42%;border-left:0;border-top:1px solid var(--bd)}}
 h2{font-size:1.24em;margin:14px 0 10px}
@@ -110,7 +115,7 @@ text{pointer-events:none;fill:var(--fg)}
 #trKbRows .kbgrid .kbkey{height:auto;width:auto;font-size:10px}
 body.nokb #trainBtn,body.nokb #prB,body.nokb .ltr{display:none}
 #trainBtn{margin-left:40px;background:var(--accent);border-color:var(--accent);color:#111;font-weight:700}
-#kbToggle.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#kbToggle.on{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
 .pgc .top .sc{flex:0 0 auto;font-weight:600;font-size:24px}
 .pgc .sc .o{color:var(--ok);font-weight:700}.pgc .sc .x{color:var(--bad);font-weight:700}
 .pgc .st{display:flex;gap:14px 30px;flex-wrap:wrap;justify-content:center;margin:14px 0;color:var(--mut);font-size:19px}
@@ -136,10 +141,10 @@ body.nokb #trainBtn,body.nokb #prB,body.nokb .ltr{display:none}
 .vseg button:focus-visible,#lwrap button:focus-visible,#lwrap input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #lwrap{display:none}
 body.vlist #lwrap{display:block;flex:1;min-width:0;overflow:auto;font-size:calc(16px*var(--ls,1));line-height:1.45}
-body.vlist #gwrap,body.vlist #resizer,body.vlist aside,body.vlist #fit,body.vlist #kbToggle{display:none}
+body.vlist #gwrap,body.vlist #resizer,body.vlist aside{display:none}
 #lwrap{--lpad:clamp(16px,3vw,48px);--lside:max(var(--lpad),calc((100% - 1500px)/2 + var(--lpad)))}
 .lbar{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px var(--lside);border-bottom:1px solid var(--bd)}
-#lq{width:min(380px,100%);font:inherit;padding:7px 11px;border-radius:10px;background:var(--pn);color:var(--fg);border:1px solid var(--bd)}
+
 #lPop[aria-pressed="true"],#lTopics[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 #lCnt{color:var(--mut);font-size:.85em;margin-left:auto}
 .lsz{display:inline-flex;gap:4px}
@@ -255,12 +260,14 @@ body:not(.vlist) #lTop{display:none}
 .hpc .fbk{margin-top:26px;padding:14px 18px;border:1px solid var(--accent);border-left-width:6px;border-radius:10px;background:rgba(232,147,76,.14)}
 .hpc .fbk p{margin:4px 0}
 .gtools{display:contents}.gtools[hidden]{display:none}body.vlist .gtools{display:none}
-#gq{width:170px}#gPress[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.ltools{display:contents}body:not(.vlist) .ltools{display:none}
+#gq,#lq{width:264px;max-width:100%}#gPress[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .r.hit{font-weight:700}
 
 /* ===== Темы (инструмент целиком) ===== */
 #lbody.ltopics{columns:auto}
 #lbody.ltopics .lcat{max-width:900px}
+.topic{scroll-margin-top:calc(var(--lbarh,56px) + 12px)}
 .topic .lcc{margin-left:6px}
 .topic .lg ul{margin:8px 0}
 .lex{margin-top:12px;padding:10px 14px;border:1px solid var(--bd);border-left:4px solid var(--accent);border-radius:8px;background:var(--pn)}
@@ -272,20 +279,22 @@ body:not(.vlist) #lTop{display:none}
 <header>
 <h1>CG Hotkeys</h1>
 <span id="progs" style="display:flex;gap:6px;flex-wrap:wrap;margin-right:40px"></span>
-<span class="vseg" role="group" aria-label="Вид"><button id="vL" aria-pressed="false">Список</button><button id="vG" class="on" aria-pressed="true">Граф</button></span>
-<button id="fit">Вписать</button><span class="gtools"><input id="gq" type="search" placeholder="Поиск: название, клавиша, описание" aria-label="Поиск по сочетаниям в графе"><button id="gPress" aria-pressed="false" title="Нажми сочетание клавиш: граф приблизит найденные команды">⌨ Нажми</button><span class="vseg" role="group" aria-label="Подпись узлов"><button id="lbK" class="on" aria-pressed="true">Клавиши</button><button id="lbN" aria-pressed="false">Названия</button></span></span>
+<span class="vseg" role="group" aria-label="Вид"><button id="vG" class="on" aria-pressed="true">Граф</button><button id="vL" aria-pressed="false">Список</button></span>
+<span class="gtools"><span class="vseg" role="group" aria-label="Подпись узлов"><button id="lbK" class="on" aria-pressed="true">Клавиши</button><button id="lbN" aria-pressed="false">Названия</button></span></span>
+<span class="gtools"><input id="gq" type="search" placeholder="Поиск: название, клавиша, описание" aria-label="Поиск по сочетаниям в графе"><button id="gPress" aria-pressed="false" title="Нажми сочетание клавиш: граф приблизит найденные команды">⌨ Нажми</button></span>
+<span class="ltools"><input id="lq" type="search" placeholder="Поиск: название, клавиша, описание" aria-label="Поиск по сочетаниям"><button id="lPress" aria-pressed="false" title="Нажми сочетание клавиш — покажет, что на него назначено">⌨ Нажми</button></span>
 <button id="trainBtn">Тренажёр</button><button id="pgBtn">Прогресс</button>
-<button id="kbToggle" class="on">⌨ Клавиатура</button>
 <button id="themeBtn" aria-label="Переключить тему"></button><button id="hpBtn" aria-haspopup="dialog">Справка</button>
-<a class="dev" href="https://t.me/BlendMotion" target="_blank" rel="noopener">Разработчик Торган Александр</a>
 <div class="row" id="chips"></div>
 </header>
 <div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
-<main><div id="lwrap" class="lv-cards"><div id="d3warn" role="status" hidden>Граф недоступен: не загрузилась библиотека d3 (обычно из-за сети). Список и тренажёр работают. <button id="d3retry">Обновить страницу</button></div><div class="lbar"><input id="lq" type="search" placeholder="Поиск: название, клавиша, описание ( / )" aria-label="Поиск по сочетаниям"><button id="lPop" aria-pressed="false">★ Популярные</button><button id="lTopics" aria-pressed="false" hidden title="Темы: инструмент целиком — клавиши, модификаторы, пример и упражнение">Темы</button><button id="lPress" aria-pressed="false" title="Нажми сочетание клавиш — покажет, что на него назначено">⌨ Нажми</button><button id="lColl">Свернуть все</button><button id="lExp">Развернуть все</button><span id="lCnt" aria-live="polite"></span><span class="vseg" role="group" aria-label="Раскладка списка"><button data-lv="cards" class="on" aria-pressed="true">Карточки</button><button data-lv="compact" aria-pressed="false">Компактно</button><button data-lv="table" aria-pressed="false">Таблица</button></span><span class="lsz"><button id="lMinus" aria-label="Мельче">A−</button><button id="lPlus" aria-label="Крупнее">A+</button></span></div><div id="lPressSt" aria-live="polite"></div><div id="lbody"></div><button id="lTop" hidden aria-label="Наверх">↑ Наверх</button></div><div id="gwrap"><svg id="g" role="group" aria-label="Граф сочетаний" aria-describedby="gHint"></svg><span id="gHint" class="sr">Tab входит в граф. Стрелки перебирают узлы, PageUp и PageDown переходят между категориями, Home и End к первому и последнему, Enter выбирает узел, I переходит к описанию, Esc снимает выбор.</span><div id="scaleBar">
+<main><div id="lwrap" class="lv-cards"><div id="d3warn" role="status" hidden>Граф недоступен: не загрузилась библиотека d3 (обычно из-за сети). Список и тренажёр работают. <button id="d3retry">Обновить страницу</button></div><div class="lbar"><button id="lPop" aria-pressed="false">★ Популярные</button><button id="lTopics" aria-pressed="false" hidden title="Темы: инструмент целиком — клавиши, модификаторы, пример и упражнение">Темы</button><button id="lColl">Свернуть все</button><button id="lExp">Развернуть все</button><span id="lCnt" aria-live="polite"></span><span class="vseg" role="group" aria-label="Раскладка списка"><button data-lv="cards" class="on" aria-pressed="true">Карточки</button><button data-lv="compact" aria-pressed="false">Компактно</button><button data-lv="table" aria-pressed="false">Таблица</button></span><span class="lsz"><button id="lMinus" aria-label="Мельче">A−</button><button id="lPlus" aria-label="Крупнее">A+</button></span></div><div id="lPressSt" aria-live="polite"></div><div id="lbody"></div><button id="lTop" hidden aria-label="Наверх">↑ Наверх</button></div><div id="gwrap"><svg id="g" role="group" aria-label="Граф сочетаний" aria-describedby="gHint"></svg><span id="gHint" class="sr">Tab входит в граф. Стрелки перебирают узлы, PageUp и PageDown переходят между категориями, Home и End к первому и последнему, Enter выбирает узел, I переходит к описанию, Esc снимает выбор.</span><div id="scaleBar">
 <span>Размер подписей</span><input id="scaleR" type="range" min="60" max="220" value="100" step="10">
 <span>Расстояние</span><input id="distR" type="range" min="40" max="220" value="100" step="10">
 <span>Разброс</span><input id="jitR" type="range" min="0" max="100" value="0" step="10">
 <span>Клавиатура+мышь</span><input id="kbSizeR" type="range" min="50" max="180" value="100" step="10">
+<button id="kbToggle" class="on" title="Показать или скрыть клавиатуру">⌨ Клавиатура</button>
+<button id="fit" title="Вписать граф в окно">Вписать</button>
 </div>
 <div id="kbWrap">
 <div id="kbCaption"></div>
@@ -301,7 +310,7 @@ body:not(.vlist) #lTop{display:none}
 </svg>
 </div>
 </div>
-</div><div id="resizer"></div><aside id="p"><div id="pbody" role="region" tabindex="0" aria-label="Описание сочетания"></div><div id="pscale"><span>Размер текста</span><input id="pscaleR" type="range" min="60" max="200" value="100" step="10"></div></aside></main>
+</div><div id="resizer"></div><aside id="p"><div id="pbody" role="region" tabindex="0" aria-label="Описание сочетания"></div><div id="pscale"><span>Размер текста</span><input id="pscaleR" type="range" min="60" max="200" value="100" step="10"></div><div id="pdev"><a class="dev" href="https://t.me/BlendMotion" target="_blank" rel="noopener">Разработчик Торган Александр</a></div></aside></main>
 <div class="tr off" id="tr" role="dialog" aria-modal="true" aria-labelledby="trN"><div class="tc" tabindex="-1">
 <div class="top"><span id="trProg"></span><div class="bar" id="trBarW" role="progressbar" aria-label="Прогресс тренировки" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i id="trBar"></i></div><span id="trScore"></span><button class="close" id="trX" aria-label="Закрыть тренировку">✕</button></div>
 <span class="cat" id="trCat"></span><span class="ctx" id="trCtx"></span>
@@ -366,7 +375,7 @@ body:not(.vlist) #lTop{display:none}
 <ul>
 <li><b>Граф</b>: точки и связи между родственными приёмами. Выбранная команда подсвечивается на экранной клавиатуре и мыши, клик по клавише показывает всё, что на ней назначено. Кнопка «Вписать» возвращает вид, «⌨ Клавиатура» прячет раскладку. Граф управляется и с клавиатуры: <kbd>Tab</kbd> входит в граф, стрелки перебирают узлы внутри категории, <kbd>Page Up</kbd> и <kbd>Page Down</kbd> переключают между категориями, <kbd>Home</kbd> и <kbd>End</kbd> переходят к первому и последнему узлу, <kbd>Enter</kbd> выбирает узел, <kbd>I</kbd> переводит фокус к описанию в боковой панели, <kbd>Esc</kbd> снимает выбор. Выбранный узел или группа сами приближаются, при снятии выбора вид возвращается. Поиск в шапке работает как в списке (название, English, клавиша, описание), «⌨ Нажми» находит команду по физически нажатому сочетанию, переключатель «Клавиши / Названия» меняет подпись узлов.</li>
 <li><b>Список</b>: сочетания по группам с поиском (название, клавиша, описание), фильтром «★ Популярные» и подробной справкой в раскрывающейся строке. Найденный фрагмент подсвечивается прямо в строке. Заголовок группы сворачивает её, кнопки «Свернуть все» и «Развернуть все» работают сразу для всех групп; при поиске и фильтре группы раскрываются сами. В раскрытой строке кнопки «Показать в графе» и «Потренировать эту клавишу» работают из списка; в боковой панели графа есть обратная кнопка «Показать в списке». Кнопка «⌨ Нажми» включает режим: нажми сочетание клавиш — список покажет, что на него назначено; Esc выходит из режима. Кнопка «Наверх» появляется при прокрутке длинного списка. Поиск можно открыть клавишей «/». Рядом с кнопками A− и A+ переключатель раскладки: «Карточки» (три колонки с описаниями), «Компактно» (строка «клавиша, название», подробности во всплывающей подсказке) и «Таблица» (колонки «Клавиша, Команда, English, Где» с липкой шапкой). При каждой загрузке по умолчанию включены «Карточки», группы свёрнуты.</li>
-<li><b>Темы</b> (кнопка «Темы» в списке, пока для Blender): один инструмент целиком — все его сочетания, приёмы без горячей клавиши, пример из работы и упражнение. Отметка «Выполнено» хранится в этом браузере отдельно от прогресса тренажёра. У команды, которая входит в тему, есть кнопка «Входит в тему» в панели графа и в раскрытой строке списка.</li>
+<li><b>Темы</b> (кнопка «Темы» в списке, пока для Blender и Photoshop): один инструмент целиком — все его сочетания, приёмы без горячей клавиши, пример из работы и упражнение. Отметка «Выполнено» хранится в этом браузере отдельно от прогресса тренажёра. У команды, которая входит в тему, есть кнопка «Входит в тему» в панели графа и в раскрытой строке списка.</li>
 </ul>
 
 <div class="fbk">
@@ -464,7 +473,7 @@ function kbFit(){
  const fitW=(gw.clientWidth-24)/natW,fitH=(gw.clientHeight-24-sbH)/natH;
  w.style.transform=`scale(${Math.max(.2,Math.min(want,fitW,fitH))})`;
 }
-function fitRect(list,pad,kmax,anim){
+function fitRect(list,pad,kmax,anim,mul){
  kbFit();size();if(!HAS_D3||!W||!H||!list||!list.length)return;
  const gr=svg.node().getBoundingClientRect();
  let top=0,bot=H;
@@ -473,11 +482,11 @@ function fitRect(list,pad,kmax,anim){
  if(bot-top<120){top=0;bot=Math.max(120,Math.min(H,bot))}
  const xs=list.map(n=>n.x),ys=list.map(n=>n.y);
  const x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
- const k=Math.max(.2,Math.min(kmax,.95*Math.min(W/(x1-x0),(bot-top)/(y1-y0))));
+ const k=Math.max(.2,Math.min(kmax,.95*Math.min(W/(x1-x0),(bot-top)/(y1-y0))))*(mul||1);
  const t=d3.zoomIdentity.translate(W/2-k*(x0+x1)/2,top+(bot-top)/2-k*(y0+y1)/2).scale(k);
  if(anim){zAnim=performance.now()+850;svg.transition().duration(800).call(zoom.transform,t)}else svg.call(zoom.transform,t);
 }
-function fitView(anim){fitRect(nodes,50,1.3,!!anim)}
+function fitView(anim){fitRect(nodes,50,1.3,!!anim,1.2)}
 function viewTargets(){
  if(!HAS_D3||!nodes)return null;
  if(sel)return[sel,...[...nb.get(sel.id)].map(i=>byId.get(i))];
@@ -1903,6 +1912,140 @@ const TOPICS={bl:[{
 Создай тестовую сетку (**Alt+N** в Image Editor) и посмотри, равномерны ли клетки на модели. Растянутые или сжатые клетки значат, что остров нужно перекроить.`,
  example:"Подготовка модели к текстурированию: швы по скрытым краям, Unwrap, Pack Islands и тестовая Color Grid, чтобы заранее увидеть растяжение, а не после раскраски в Substance или Blender.",
  exercise:"Создай цилиндр (Shift+A → Mesh → Cylinder), Tab, режим рёбер (2). Выдели одно вертикальное ребро боковины, затем Alt+клик по кольцам рёбер верхней и нижней крышки (с Shift, чтобы добавить), Ctrl+E → Mark Seam. Выдели всё (A), U → Unwrap, открой UV Editor (Shift+F10), создай Color Grid (Alt+N). Где клетки растянуты?"
+}],ps:[{
+ id:"mask",name:"Маска слоя",en:"Layer Mask",
+ ids:["K:клик по кнопке маски","K:Alt+клик по кнопке маски","K:Ctrl+I","K:Shift+клик по маске","K:Alt+клик по маске","K:Ctrl+клик по маске","T:D","T:X"],
+ extra:[
+  {n:"Apply Layer Mask",where:"ПКМ по миниатюре маски → Apply Layer Mask, или Layer → Layer Mask → Apply",d:"Вжигает маску в пиксели слоя: скрытые участки стираются, маска исчезает. Отменить можно только через Ctrl+Z, поэтому перед применением стоит сделать копию слоя, если маска ещё может понадобиться."},
+  {n:"Delete Layer Mask",where:"ПКМ по миниатюре маски → Delete Layer Mask, меню Layer → Layer Mask → Delete или перетаскивание миниатюры в корзину",d:"Убирает маску целиком, слой снова видно так, будто маски не было. При перетаскивании в корзину Photoshop спросит, применять ли маску перед удалением: это выбор между Apply и Delete."},
+  {n:"From Transparency",where:"Layer → Layer Mask → From Transparency",d:"Переносит уже существующую прозрачность слоя в маску: прозрачное становится скрытым. Удобно, когда объект вырезан, а край хочется дорисовывать кистью по маске, а не стиранием."},
+  {n:"Rasterize Vector Mask",where:"Layer → Rasterize → Vector Mask",d:"Превращает векторную маску в обычную растровую, после чего её можно красить кистью, размывать и заливать градиентом. Обратной операции нет: растровую маску в векторную не вернуть."},
+  {n:"Цепочка между миниатюрами",where:"Клик по значку цепочки между миниатюрами слоя и маски, или Layer → Layer Mask → Unlink",d:"Разрывает связь слоя и маски: перемещение и Ctrl+T двигают их по отдельности, маску можно оставить на месте, а изображение под ней сдвинуть. Повторный клик связывает обратно."}
+ ],
+ text:`**Маска слоя** (Layer Mask) — чёрно-белое «отверстие» рядом со слоем: белое показывает изображение, чёрное скрывает, серое делает полупрозрачным. Пиксели слоя при этом целы, поэтому маску можно перерисовывать сколько угодно, а ошибку исправляют белой кистью, а не отменой.
+
+## Создание
+- Клик по кнопке «Добавить маску» внизу панели Layers — белая маска, слой виден целиком (Reveal All), выделения нет.
+- **Alt**+клик по той же кнопке — чёрная маска, слой скрыт целиком (Hide All). Дальше нужное проявляют белой кистью: пока не тронешь маску, слой не видно вообще.
+- Если перед этим было активное выделение, тот же клик делает маску по выделению: выделенное видно, остальное скрыто (Reveal Selection). **Alt**+клик — наоборот, выделенное скрыто (Hide Selection). Растушёвка выделения переходит в мягкий край маски: так и получается аккуратный вырез.
+- При активном рабочем контуре (Work Path) или инструменте Перо и Фигура в режиме Path та же кнопка создаёт векторную маску, а не растровую.
+
+## Рисование по маске
+1. Клик по миниатюре маски — вокруг неё появляется рамка. Теперь кисть, градиент и фильтры работают по маске, а не по изображению.
+2. **D** сбрасывает цвета на чёрный и белый, **X** меняет их местами. Чёрная кисть скрывает, белая возвращает.
+3. Мягкая кисть и серый цвет дают полупрозрачные переходы: так делают плавные стыки, тени и дымку.
+4. **Ctrl+I** инвертирует маску целиком, если нужно поменять местами видимое и скрытое.
+
+## Проверка и выделение
+- **Alt**+клик по миниатюре показывает саму маску в чёрно-белом виде на холсте, повтор возвращает изображение. Так ищут пропущенные края.
+- **Shift**+клик по миниатюре временно выключает маску, миниатюра перечёркивается: видно, как слой выглядел без неё. Повтор включает.
+- **Ctrl**+клик по миниатюре загружает маску как выделение: светлое выделяется. С **Shift**, **Alt** или **Shift+Alt** клик добавляет, вычитает или оставляет пересечение с текущим выделением.
+
+## Что ещё пригодится
+- **Alt** при перетаскивании миниатюры маски на другой слой копирует её, без Alt маска переносится.
+- Одна маска часто нужна нескольким слоям (виньетка, вырез по объекту), и скопировать её быстрее, чем рисовать заново.
+- Apply вжигает маску в пиксели, Delete просто убирает её: первое необратимо, второе возвращает слой к виду без маски.
+
+## Не путать
+- **Ctrl+I** при выбранной миниатюре маски инвертирует маску, а при выбранной миниатюре слоя — цвета изображения. Смотри, какая миниатюра обведена рамкой.
+- **D** и **X** — команды цветов, а не маски: они работают всегда, просто на маске чёрный и белый означают «скрыть» и «показать».
+- Alt+клик по миниатюре маски — просмотр, Alt+клик по кнопке добавления — создание чёрной маски. Кнопка и миниатюра рядом, но действия разные.
+
+## Подводные камни
+- Если рамка стоит на миниатюре слоя, кисть красит само изображение. Ошибка заметна не сразу, а маской её уже не исправить.
+- Полностью чёрная маска выглядит как исчезнувший слой. Слой на месте, просто скрыт: переключись на миниатюру маски и прояви нужное белым.
+- Маска не возвращает резкость: если объект снят не в фокусе, край выреза останется мягким.`,
+ example:"Вырез модели с мягким краем: выделить объект, дать растушёвку 2–3 px, кликнуть по кнопке маски — объект вырезан без стирания пикселей. Дальше Alt+клик по миниатюре показывает, где маска промахнулась, и белой кистью возвращаются выбитые края.",
+ exercise:"Открой фотографию, кликни по кнопке добавления маски и большой мягкой кистью с чёрным цветом убери часть кадра. Нажми X и верни часть белым, затем D и проверь, что кисть снова скрывает. Alt+клик по миниатюре — посмотри маску, Ctrl+клик — загрузи её как выделение, Shift+клик — выключи маску. Вопрос: что произойдёт с изображением, если нажать Ctrl+I, когда рамка стоит не на маске, а на миниатюре слоя?"
+},{
+ id:"select",name:"Выделение и вырез",en:"Selection and Cutout",
+ ids:["T:W","T:Shift+W","T:L","S:Ctrl+Shift+I","S:Shift+F6","S:Ctrl+Alt+R","T:Q","S:Shift (выделяя)","S:Alt (выделяя)"],
+ extra:[
+  {n:"Select Subject",where:"Select → Subject или кнопка в панели параметров инструментов выделения",d:"Выделяет главный объект по смыслу изображения, а не по цвету. На простых сюжетах даёт готовое выделение в один клик, дальше его доводят в Выделении и маске."},
+  {n:"Refine Edge Brush",where:"Инструмент внутри Select and Mask (Ctrl+Alt+R), панель инструментов слева",d:"Проводишь кистью по волосам, меху или полупрозрачному краю, и программа достраивает выделение между прядями. Размер и жёсткость кисти настраиваются в панели параметров."}
+ ],
+ text:`**Выделение и вырез** (Selection and Cutout) — выделение ограничивает область, внутри которой действует инструмент или коррекция, а вырез это выделение, превращённое в маску слоя. Почти вся работа с коллажем и ретушью начинается здесь: сначала область, потом уточнение края.
+
+## Чем выделять
+- **W** — Быстрое выделение: ведёшь кистью по объекту, граница сама прилипает к краю по цвету и текстуре.
+- **Shift+W** перебирает группу W: Object Selection (обвёл объект рамкой или лассо, Photoshop нашёл контур), Быстрое выделение и Волшебная палочка (клик по цвету, порог похожести задаёт Tolerance).
+- **L** — Лассо: контур от руки; **Shift+L** переключает многоугольное и магнитное.
+- **Q** — Быстрая маска: выделение рисуется кистью, красная плёнка закрывает защищённую зону. Выход из режима превращает рисунок в обычное выделение с той мягкостью, что была у кисти.
+
+## Добавить и вычесть
+- **Shift** перед началом протяжки — новая область добавляется к старому выделению, **Alt** — вычитается. Пересечение — **Shift+Alt**.
+- Shift, нажатый уже во время протяжки, режим не меняет, а фиксирует квадрат или круг: пропорции держатся, пока клавиша нажата.
+- Те же режимы есть кнопками в панели параметров: добавить, вычесть, пересечь.
+
+## Уточнение
+- **Shift+F6** — растушёвка: смягчает границу уже готового выделения на заданный радиус. Мягкий край нужен, чтобы вставка не выглядела наклеенной.
+- **Ctrl+Alt+R** — Выделение и маска: рабочее пространство, где край доводят кистью Refine Edge по волосам, смотрят результат на белом, чёрном или прозрачном фоне и выводят его выделением или маской слоя.
+- **Ctrl+Shift+I** — инверсия: выделяют фон, а потом получают объект.
+- Край от Волшебной палочки часто рваный: его доводят растушёвкой или быстро ставят маску и правят мягкой кистью.
+
+## Что выбрать
+| Задача | Инструмент |
+|---|---|
+| Объект на пёстром фоне | Object Selection (Shift+W) |
+| Однотонный фон | Волшебная палочка, затем Ctrl+Shift+I |
+| Простая форма с ровным краем | Лассо или многоугольное лассо |
+| Волосы, мех, полупрозрачный край | Выделение и маска (Ctrl+Alt+R) |
+| Мягкая граница без точного контура | Быстрая маска (Q) или растушёвка |
+
+## Не путать
+- **Shift до** протяжки добавляет к выделению, **Shift во время** протяжки держит ровные пропорции. Если нужны оба эффекта, Shift держат от начала до конца.
+- **Ctrl+Shift+I** инвертирует выделение, **Ctrl+I** меняет цвета изображения. Команды рядом, но делают разное.
+- Снятие выделения (**Ctrl+D**) стирает работу: перед экспериментами сохрани выделение в канал или сразу сделай маску слоя.
+
+## Подводные камни
+- Без выделения растушёвка и инверсия недоступны: сначала область, потом уточнение.
+- Инверсия и растушёвка применяются ко всему текущему выделению, включая случайно захваченные куски. Край проверяют до выреза, а не после.
+- Если забыть выйти из быстрой маски, кисть продолжит рисовать красное поверх картинки, а выделения не будет.`,
+ example:"Вырез человека для коллажа: Object Selection по фигуре, затем Ctrl+Alt+R, кистью Refine Edge по волосам, вывод маской слоя. Остатки фона убираются уже по маске мягкой кистью, и исходное фото остаётся целым.",
+ exercise:"Открой портрет, нажми W и проведи по человеку, затем Shift+W и посмотри, какие инструменты в группе. Нажми Ctrl+Shift+I, потом Shift+F6 и поставь 3 px. Открой Выделение и маска (Ctrl+Alt+R), пройди кистью Refine Edge по волосам и выведи результат маской слоя. Вопрос: почему Shift, нажатый в середине протяжки, не добавил новую область, а сделал рамку квадратной?"
+},{
+ id:"blend",name:"Режимы наложения",en:"Blend Modes",
+ ids:["O:Shift+Alt+M","O:Shift+Alt+S","O:Shift+Alt+F","O:Shift+Alt+C","O:Shift+Alt+E","B:Shift++","B:Shift+-"],
+ extra:[
+  {n:"Выпадающий список в Layers",where:"Панель Layers, поле режима у верхнего края",d:"Полный список с группами: затемняющие, осветляющие, контрастные, сравнивающие, компонентные. Стрелками или колесом мыши режим перебирается по списку."},
+  {n:"Opacity и Fill",where:"Панель Layers, два поля под режимом",d:"Opacity гасит слой вместе со стилями, Fill только пиксели, оставляя обводку, тень и свечение плотными. На нуле Fill слой исчезает, а эффекты остаются."}
+ ],
+ text:`**Режимы наложения** (Blend Modes) — правило, по которому верхний слой смешивается с тем, что под ним. Один и тот же слой в режиме Умножение затемняет, в режиме Экран осветляет, а в Нормальном просто закрывает нижний.
+
+## Прямые сочетания
+Режим включается, не открывая список: **Shift+Alt** и буква режима.
+- **Shift+Alt+M** — Умножение (Multiply).
+- **Shift+Alt+S** — Экран (Screen).
+- **Shift+Alt+F** — Мягкий свет (Soft Light).
+- **Shift+Alt+C** — Цветность (Color).
+- **Shift+Alt+E** — Разница (Difference).
+- По той же схеме: N — Нормальный, O — Перекрытие, K — Замена тёмным, G — Замена светлым, B — Затемнение основы, D — Осветление основы, H — Жёсткий свет, V — Яркий свет, X — Исключение, U — Цветовой тон, T — Насыщенность, Y — Яркость.
+
+## Листать список
+- **Shift++** и **Shift+-** переключают режим вперёд и назад: удобно сравнивать варианты на одном изображении.
+- Работают они и с Перемещением (режим слоя), и с кистевыми инструментами (режим мазка): список общий, а меняются разные вещи.
+
+## Семейства
+| Семейство | Что делает | Примеры |
+|---|---|---|
+| Затемняющие | результат не светлее нижнего слоя | Умножение, Затемнение основы |
+| Осветляющие | результат не темнее нижнего слоя | Экран, Осветление основы |
+| Контрастные | усиливают или смягчают контраст | Перекрытие, Мягкий свет |
+| Сравнивающие | считают разницу значений | Разница, Исключение |
+| Компонентные | берут отдельные составляющие цвета | Цветовой тон, Насыщенность, Цветность, Яркость |
+
+## Не путать
+- У кисти и у слоя режим меняется одним и тем же сочетанием, но в разных местах: у слоя поле в панели Layers, у кисти в панели параметров. Смотри, какой инструмент активен.
+- Прямые сочетания срабатывают, когда фокус не в поле ввода режима: если курсор стоит в самом поле панели Layers, буквы набираются в нём, а не включают режим.
+- **Позади** (Shift+Alt+Q) и **Очистка** (Shift+Alt+R) есть только у кистей и только на слое с прозрачностью, в списке режимов слоя их нет.
+- **Разница** при полном совпадении двух слоёв даёт чёрный, а **Умножение** с белым сверху ничего не меняет: по этим признакам проверяют, что режим включился.
+
+## Подводные камни
+- Нормальный — тоже режим: при 100% непрозрачности он закрывает нижний слой полностью. Полностью выключить смешение нельзя, можно только вернуть Нормальный.
+- Fill не влияет на стили слоя, Opacity влияет на всё: так делают прозрачную заливку с плотной обводкой или тенью.
+- Затемняющие режимы на светлом фоне уводят картинку в грязь, осветляющие на светлом пропадают. Режим выбирают под тональность нижнего слоя, а не под цвет верхнего.`,
+ example:"Блик на стекле: слой с белым градиентом в режиме Экран; тень под предметом — слой с Multiply; контровой свет — Мягкий свет. Всё правится ползунками, и ни один пиксель фотографии не стёрт.",
+ exercise:"Создай два слоя: снизу фотографию, сверху градиент от тёмного к светлому. Включи Shift+Alt+M и Shift+Alt+S, сравни результат, затем пролистай режимы Shift++ и Shift+-. Поставь Fill 20% и добавь слою обводку 3 px: обводка останется плотной. Вопрос: почему при Opacity 20% обводка побледнела бы вместе с заливкой, а при Fill 20% нет?"
 }]};
 function inl(s){return s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
 function mdh(s){
@@ -2133,7 +2276,7 @@ const TK="cgh_topics_v1";let TD={};
 try{TD=JSON.parse(localStorage.getItem(TK)||"{}")||{}}catch(e){TD={}}
 function tdSave(){try{localStorage.setItem(TK,JSON.stringify(TD))}catch(e){}}
 function renderTopics(){
- const q=lst.q,T=(TOPICS[cur]||[]).filter(t=>!q||(t.name+" "+t.en+" "+t.text).toLowerCase().includes(q));
+ const q=lst.q,hay=t=>[t.name,t.en,t.text,t.example||"",(t.extra||[]).map(x=>x.n+" "+x.where+" "+(x.d||"")).join(" ")].join(" ").toLowerCase(),T=(TOPICS[cur]||[]).filter(t=>!q||hay(t).includes(q));
  const col=ink("#e8934c");
  $("#lbody").innerHTML=T.map(t=>{
   const o=lst.tOpen.has(t.id),done=!!TD[cur+"|"+t.id];
@@ -2161,7 +2304,12 @@ function showTopic(tid){
  if(pressMode)exitPress();
  setView("list");setTopics(true);
  const el=document.querySelector('.topic[data-topic="'+tid+'"]');
- if(el){el.scrollIntoView({block:"start"});el.classList.remove("lflash");void el.offsetWidth;el.classList.add("lflash")}
+ if(el){
+  const w=$("#lwrap"),bar=document.querySelector(".lbar");
+  const y=el.getBoundingClientRect().top-w.getBoundingClientRect().top+w.scrollTop-(bar?bar.offsetHeight+12:12);
+  w.scrollTop=Math.max(0,y);
+  el.classList.remove("lflash");void el.offsetWidth;el.classList.add("lflash");
+ }
 }
 function lGoto(id){
  lst.topics=false;{const tb=$("#lTopics");if(tb)tb.setAttribute("aria-pressed","false")}
@@ -2320,7 +2468,7 @@ function setLab(m){
  if(lab){lab.text(labelText);updateLabelBoxes();relayout()}
 }
 $("#lbK").onclick=()=>setLab("k");$("#lbN").onclick=()=>setLab("n");
-if(!HAS_D3)document.querySelector(".gtools").hidden=true;
+if(!HAS_D3)document.querySelectorAll(".gtools").forEach(el=>el.hidden=true);
 if(!HAS_D3){$("#vG").disabled=true;$("#vG").title="Граф недоступен: не загрузилась d3";$("#d3warn").hidden=false;$("#d3retry").onclick=()=>location.reload()}
 /* Телефон и планшет без клавиатуры: тренажёр бесполезен, прячем его кнопки. Первая настоящая клавиша (есть e.code) возвращает их. */
 if(matchMedia("(pointer:coarse) and (hover:none)").matches){
