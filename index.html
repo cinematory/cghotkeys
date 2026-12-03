@@ -143,7 +143,7 @@ body.nokb #trainBtn,body.nokb #prB,body.nokb .ltr{display:none}
 body.vlist #lwrap{display:block;flex:1;min-width:0;overflow:auto;font-size:calc(16px*var(--ls,1));line-height:1.45}
 body.vlist #gwrap,body.vlist #resizer,body.vlist aside{display:none}
 #lwrap{--lpad:clamp(16px,3vw,48px);--lside:max(var(--lpad),calc((100% - 1500px)/2 + var(--lpad)))}
-.lbar{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px var(--lside);border-bottom:1px solid var(--bd)}
+.lbar{position:sticky;top:0;z-index:3;background:var(--pn);display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px var(--lside);border:1px solid var(--bd);border-radius:10px;box-sizing:border-box}
 
 #lPop[aria-pressed="true"],#lTopics[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 #lCnt{color:var(--mut);font-size:.85em;margin-left:auto}
@@ -288,7 +288,7 @@ body:not(.vlist) #lTop{display:none}
 <div class="row" id="chips"></div>
 </header>
 <div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
-<main><div id="lwrap" class="lv-cards"><div id="d3warn" role="status" hidden>Граф недоступен: не загрузилась библиотека d3 (обычно из-за сети). Список и тренажёр работают. <button id="d3retry">Обновить страницу</button></div><div class="lbar"><button id="lPop" aria-pressed="false">★ Популярные</button><button id="lTopics" aria-pressed="false" hidden title="Темы: инструмент целиком — клавиши, модификаторы, пример и упражнение">Темы</button><button id="lColl">Свернуть все</button><button id="lExp">Развернуть все</button><span id="lCnt" aria-live="polite"></span><span class="vseg" role="group" aria-label="Раскладка списка"><button data-lv="cards" class="on" aria-pressed="true">Карточки</button><button data-lv="compact" aria-pressed="false">Компактно</button><button data-lv="table" aria-pressed="false">Таблица</button></span><span class="lsz"><button id="lMinus" aria-label="Мельче">A−</button><button id="lPlus" aria-label="Крупнее">A+</button></span></div><div id="lPressSt" aria-live="polite"></div><div id="lbody"></div><button id="lTop" hidden aria-label="Наверх">↑ Наверх</button></div><div id="gwrap"><svg id="g" role="group" aria-label="Граф сочетаний" aria-describedby="gHint"></svg><span id="gHint" class="sr">Tab входит в граф. Стрелки перебирают узлы, PageUp и PageDown переходят между категориями, Home и End к первому и последнему, Enter выбирает узел, I переходит к описанию, Esc снимает выбор.</span><div id="scaleBar">
+<main><div id="lwrap" class="lv-cards"><div id="d3warn" role="status" hidden>Граф недоступен: не загрузилась библиотека d3 (обычно из-за сети). Список и тренажёр работают. <button id="d3retry">Обновить страницу</button></div><div class="lbar"><button id="lPop" aria-pressed="false">★ Популярные</button><button id="lTopics" aria-pressed="false" hidden title="Темы: инструмент целиком — клавиши, модификаторы, пример и упражнение">Темы</button><span class="vseg" id="lCollExp" role="group" aria-label="Свернуть или развернуть все группы"><button id="lColl" class="on" aria-pressed="true">Свернуть все</button><button id="lExp" aria-pressed="false">Развернуть все</button></span><span id="lCnt" aria-live="polite"></span><span class="vseg" role="group" aria-label="Раскладка списка"><button data-lv="cards" class="on" aria-pressed="true">Карточки</button><button data-lv="compact" aria-pressed="false">Компактно</button><button data-lv="table" aria-pressed="false">Таблица</button></span><span class="lsz"><button id="lMinus" aria-label="Мельче">A−</button><button id="lPlus" aria-label="Крупнее">A+</button></span></div><div id="lPressSt" aria-live="polite"></div><div id="lbody"></div><button id="lTop" hidden aria-label="Наверх">↑ Наверх</button></div><div id="gwrap"><svg id="g" role="group" aria-label="Граф сочетаний" aria-describedby="gHint"></svg><span id="gHint" class="sr">Tab входит в граф. Стрелки перебирают узлы, PageUp и PageDown переходят между категориями, Home и End к первому и последнему, Enter выбирает узел, I переходит к описанию, Esc снимает выбор.</span><div id="scaleBar">
 <span>Размер подписей</span><input id="scaleR" type="range" min="60" max="220" value="100" step="10">
 <span>Расстояние</span><input id="distR" type="range" min="40" max="220" value="100" step="10">
 <span>Разброс</span><input id="jitR" type="range" min="0" max="100" value="0" step="10">
@@ -2236,7 +2236,15 @@ function lMatch(d){
  const al=(d.k.includes("СКМ")?" mmb":"")+(d.k.includes("ПКМ")?" rmb":"")+(d.k.includes("ЛКМ")?" lmb":"");
  return(d.n+" "+en+" "+d.k+" "+d.d+" "+(d.ctx||"")+al).toLowerCase().includes(q);
 }
+function syncCollExp(){                     // переключатель «Свернуть все / Развернуть все»: активный сегмент = текущее состояние
+  const c=$("#lColl"),e=$("#lExp");if(!c||!e)return;
+  const total=Object.keys(C).length,n=lst.collapsed.size;
+  const coll=n>=total,exp=n===0;
+  c.classList.toggle("on",coll);c.setAttribute("aria-pressed",coll);
+  e.classList.toggle("on",exp);e.setAttribute("aria-pressed",exp);
+}
 function renderList(){
+  syncCollExp();
  $("#lbody").classList.toggle("ltopics",!!lst.topics);
  if(lst.topics){renderTopics();return}
  const out=[];let shown=0;
@@ -2276,6 +2284,7 @@ const TK="cgh_topics_v1";let TD={};
 try{TD=JSON.parse(localStorage.getItem(TK)||"{}")||{}}catch(e){TD={}}
 function tdSave(){try{localStorage.setItem(TK,JSON.stringify(TD))}catch(e){}}
 function renderTopics(){
+  syncCollExp();
  const q=lst.q,hay=t=>[t.name,t.en,t.text,t.example||"",(t.extra||[]).map(x=>x.n+" "+x.where+" "+(x.d||"")).join(" ")].join(" ").toLowerCase(),T=(TOPICS[cur]||[]).filter(t=>!q||hay(t).includes(q));
  const col=ink("#e8934c");
  $("#lbody").innerHTML=T.map(t=>{
@@ -2389,7 +2398,8 @@ function lToggleCat(btn){
  if(btn.getAttribute("aria-disabled")==="true")return;
  const c=btn.dataset.cat,on=!lst.collapsed.has(c);
  on?lst.collapsed.add(c):lst.collapsed.delete(c);
- btn.closest(".lcat").classList.toggle("coll",on);btn.setAttribute("aria-expanded",!on);   // без полной перерисовки списка
+ btn.closest(".lcat").classList.toggle("coll",on);btn.setAttribute("aria-expanded",!on);
+  syncCollExp();   // без полной перерисовки списка
 }
 $("#lColl").onclick=()=>{lst.collapsed=new Set(Object.keys(C));renderList()};
 $("#lExp").onclick=()=>{lst.collapsed.clear();renderList()};
