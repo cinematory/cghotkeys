@@ -296,7 +296,6 @@ body:not(.vlist) #lTop{display:none}
 <h1>CG Hotkeys</h1>
 <span id="progs" style="display:flex;gap:6px;flex-wrap:wrap;margin-right:40px"></span>
 <span class="vseg" role="group" aria-label="Вид"><button id="vG" class="on" aria-pressed="true">Граф</button><button id="vL" aria-pressed="false">Список</button></span>
-<span class="gtools"><span class="vseg" role="group" aria-label="Подпись узлов"><button id="lbK" class="on" aria-pressed="true">Клавиши</button><button id="lbN" aria-pressed="false">Названия</button></span></span>
 <span class="gtools"><input id="gq" type="search" placeholder="Поиск: название, клавиша, описание" aria-label="Поиск по сочетаниям в графе"><button id="gPress" aria-pressed="false" title="Нажми сочетание клавиш: граф приблизит найденные команды">⌨ Нажми</button></span>
 <span class="ltools"><input id="lq" type="search" placeholder="Поиск: название, клавиша, описание" aria-label="Поиск по сочетаниям"><button id="lPress" aria-pressed="false" title="Нажми сочетание клавиш — покажет, что на него назначено">⌨ Нажми</button></span>
 <button id="trainBtn">Тренажёр</button><button id="pgBtn">Прогресс</button>
@@ -390,7 +389,7 @@ body:not(.vlist) #lTop{display:none}
 <h4>Другие режимы</h4>
 <ul>
 <li><b>★ Популярные</b> (первая кнопка в ряду категорий) работает в обоих режимах: в списке остаются только популярные команды, в графе остальные узлы приглушаются. Фильтр можно сочетать с категориями; в режиме «Темы» он отключён.</li>
-<li><b>Граф</b>: точки и связи между родственными приёмами. Выбранная команда подсвечивается на экранной клавиатуре и мыши, клик по клавише показывает всё, что на ней назначено. Кнопка «Вписать» возвращает вид, «⌨ Клавиатура» прячет раскладку. Граф управляется и с клавиатуры: <kbd>Tab</kbd> входит в граф, стрелки перебирают узлы внутри категории, <kbd>Page Up</kbd> и <kbd>Page Down</kbd> переключают между категориями, <kbd>Home</kbd> и <kbd>End</kbd> переходят к первому и последнему узлу, <kbd>Enter</kbd> выбирает узел, <kbd>I</kbd> переводит фокус к описанию в боковой панели, <kbd>Esc</kbd> снимает выбор. Выбранный узел или группа сами приближаются, при снятии выбора вид возвращается. Поиск в шапке работает как в списке (название, English, клавиша, описание), «⌨ Нажми» находит команду по физически нажатому сочетанию, переключатель «Клавиши / Названия» меняет подпись узлов.</li>
+<li><b>Граф</b>: точки и связи между родственными приёмами. Выбранная команда подсвечивается на экранной клавиатуре и мыши, клик по клавише показывает всё, что на ней назначено. Кнопка «Вписать» возвращает вид, «⌨ Клавиатура» прячет раскладку. Граф управляется и с клавиатуры: <kbd>Tab</kbd> входит в граф, стрелки перебирают узлы внутри категории, <kbd>Page Up</kbd> и <kbd>Page Down</kbd> переключают между категориями, <kbd>Home</kbd> и <kbd>End</kbd> переходят к первому и последнему узлу, <kbd>Enter</kbd> выбирает узел, <kbd>I</kbd> переводит фокус к описанию в боковой панели, <kbd>Esc</kbd> снимает выбор. Выбранный узел или группа сами приближаются, при снятии выбора вид возвращается. Поиск в шапке работает как в списке (название, English, клавиша, описание), «⌨ Нажми» находит команду по физически нажатому сочетанию.</li>
 <li><b>Список</b>: сочетания по группам с поиском (название, клавиша, описание) и подробной справкой в раскрывающейся строке. Найденный фрагмент подсвечивается прямо в строке. Заголовок группы сворачивает её, кнопки «Свернуть все» и «Развернуть все» работают сразу для всех групп; при поиске и фильтре группы раскрываются сами. В раскрытой строке кнопки «Показать в графе» и «Потренировать эту клавишу» работают из списка; в боковой панели графа есть обратная кнопка «Показать в списке». Кнопка «⌨ Нажми» включает режим: нажми сочетание клавиш — список покажет, что на него назначено; Esc выходит из режима. Кнопка «Наверх» появляется при прокрутке длинного списка. Поиск можно открыть клавишей «/». Рядом с кнопками A− и A+ переключатель раскладки: «Карточки» (три колонки с описаниями), «Компактно» (строка «клавиша, название», подробности во всплывающей подсказке) и «Таблица» (колонки «Клавиша, Команда, English, Где» с липкой шапкой). При каждой загрузке по умолчанию включены «Карточки», группы свёрнуты.</li>
 <li><b>Темы</b> (кнопка «Темы» в списке, пока для Blender, Photoshop и Illustrator): один инструмент целиком — все его сочетания, приёмы без горячей клавиши, пример из работы и упражнение. Отметка «Выполнено» хранится в этом браузере отдельно от прогресса тренажёра. У команды, которая входит в тему, есть кнопка «Входит в тему» в панели графа и в раскрытой строке списка.</li>
 </ul>
@@ -421,7 +420,7 @@ let popOnly=false;
 let cur,C,D,nodes,byId,nb,links,sim,link,node,lab,lblbg,frr,active=new Set(),sel=null,hov=null,W=0,H=0,labelScale=1,distMult=1,jitterMult=0,kbSel=null;
 const labelDim=new Map(),LBLPADX=7,LBLPADY=4,SEPGAP=14;
 const nr=d=>d.hub?20:(d.pop?7:5);   // радиус кружка: у команд он лежит внутри прямоугольника
-let rov=null,nodeEl=new Map(),navOrder=[],loadedOnce=false,liveT=0,labMode="k",gHits=null,kbHits=null,lastK=1,wigT=0,zAnim=0,gPress=false;
+let rov=null,nodeEl=new Map(),navOrder=[],loadedOnce=false,liveT=0,gHits=null,kbHits=null,lastK=1,wigT=0,zAnim=0,gPress=false;
 /* ---- Доступность графа: объявления, подписи, навигация с клавиатуры ---- */
 function say(t){const el=$("#live");if(!el)return;clearTimeout(liveT);el.textContent="";liveT=setTimeout(()=>{el.textContent=t},60)}
 function nodeLabel(d){
@@ -522,7 +521,7 @@ function wiggle(k){
  sim.alpha(Math.max(sim.alpha(),.12)).restart();
 }
 /* Подписи узлов и раздвижка: кружок + текст не пересекаются с соседними */
-function labelText(d){return d.hub?C[d.c][0]:(labMode==="k"?d.k:d.n)}
+function labelText(d){return d.hub?C[d.c][0]:`${d.k} (${d.n})`}
 function boxOf(d){
  const r=nr(d),dim=labelDim.get(d.id);
  if(!dim){                                            // до первого измерения — грубая оценка
@@ -4360,12 +4359,6 @@ addEventListener("keydown",e=>{
  kbSel={code:p.code,ctrl:p.ctrl,shift:p.shift,alt:p.alt,mouse:null,label:comboLabelFromPress(p),n:found.filter(d=>active.has(d.c)).length,press:true};
  updateKB();
 },true);
-function setLab(m){
- if(labMode===m)return;labMode=m;
- [["#lbK","k"],["#lbN","n"]].forEach(([id,x])=>{$(id).classList.toggle("on",m===x);$(id).setAttribute("aria-pressed",m===x)});
- if(lab){lab.text(labelText);updateLabelBoxes();relayout()}
-}
-$("#lbK").onclick=()=>setLab("k");$("#lbN").onclick=()=>setLab("n");
 if(!HAS_D3)document.querySelectorAll(".gtools").forEach(el=>el.hidden=true);
 if(!HAS_D3){$("#vG").disabled=true;$("#vG").title="Граф недоступен: не загрузилась d3";$("#d3warn").hidden=false;$("#d3retry").onclick=()=>location.reload()}
 /* Телефон и планшет без клавиатуры: тренажёр бесполезен, прячем его кнопки. Первая настоящая клавиша (есть e.code) возвращает их. */
