@@ -86,9 +86,6 @@ text{pointer-events:none;fill:var(--fg)}
 .tc:focus{outline:none}
 .tc h3{margin:12px 0 6px;font-size:29px}
 .tc .dsc{color:var(--mut);font-size:19px;margin:0 0 14px;text-align:left}
-.held{display:flex;gap:10px;justify-content:center;min-height:40px;margin:6px 0 0}
-.held kbd{opacity:.3;font-size:16px;padding:6px 14px;border-width:1.5px}
-.held kbd.on{opacity:1;border-color:var(--accent);color:var(--accent);background:rgba(232,147,76,.14)}
 .fb{min-height:40px;font-weight:600;font-size:21px;display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:10px}
 .verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
 #trScore .o{color:var(--ok);font-weight:700}
@@ -119,6 +116,7 @@ text{pointer-events:none;fill:var(--fg)}
 @media(max-width:700px){#trKbRows{zoom:.5}.tc{padding:20px;width:calc(100vw - 40px)}}
 #trKbRows{display:flex;gap:10px;align-items:flex-end}
 #trKbRows .kbkey{height:31px;font-size:11px;cursor:default;border-width:1.5px}
+#trKbRows .kbkey.hk{box-shadow:inset 0 0 0 2px var(--accent)}
 #trKbRows .kbcol{pointer-events:none}
 #trKbRows .kbgrid{pointer-events:none}
 #trKbRows .kbgrid .kbkey{height:auto;width:auto;font-size:10px}
@@ -331,7 +329,6 @@ body:not(.vlist) #lTop{display:none}
 <span class="cat" id="trCat"></span><span class="ctx" id="trCtx"></span>
 <h3 id="trN"></h3><p class="dsc" id="trD"></p>
 <div class="fb" id="trFb" aria-live="polite"></div>
-<div class="held" id="trHeld"></div>
 <div id="trKbWrap"><div id="trKbRows"></div></div>
 <div id="trCmp"></div>
 <div class="tbtns" id="trBtns"></div>
@@ -522,6 +519,24 @@ function wiggle(k){
 }
 /* Подписи узлов и раздвижка: кружок + текст не пересекаются с соседними */
 function labelText(d){return d.hub?C[d.c][0]:`${d.k} (${d.n})`}
+/* Режем подпись узла на части: текст в скобках красим цветом категории */
+function labelParts(s){
+ const out=[];let depth=0,cur="",col=false;
+ const push=()=>{if(cur){out.push([cur,col]);cur=""}};
+ for(const ch of s){
+  let c;
+  if(ch==="("){c=true;depth++}
+  else if(ch===")"&&depth>0){c=true;depth--}
+  else c=depth>0;
+  if(c!==col){push();col=c}
+  cur+=ch;
+ }
+ push();return out;
+}
+function paintLabels(){
+ if(!lab)return;
+ lab.selectAll("tspan.lpn").style("fill",d=>ink(C[d.c][1]));
+}
 function boxOf(d){
  const r=nr(d),dim=labelDim.get(d.id);
  if(!dim){                                            // до первого измерения — грубая оценка
@@ -599,7 +614,14 @@ function load(key){
  node.filter(d=>d.hub).append("circle").attr("class","fr").attr("r",d=>nr(d)+6).attr("fill","none").attr("stroke","var(--fg)").attr("stroke-width",2);
  frr=node.filter(d=>!d.hub).append("rect").attr("class","fr").attr("fill","none").attr("stroke","var(--fg)").attr("stroke-width",2);
  lab=node.append("text").attr("text-anchor",d=>d.hub?"middle":"start").attr("dx",d=>d.hub?0:nr(d)+6).attr("dy",d=>d.hub?36:4).attr("font-size",fsz).attr("font-weight",d=>d.hub?700:400)
-  .text(labelText);
+  .attr("xml:space","preserve");
+ lab.each(function(d){
+  const el=d3.select(this);
+  labelParts(labelText(d)).forEach(([txt,col])=>{
+   el.append("tspan").attr("class",col?"lpn":null).text(txt);
+  });
+ });
+ paintLabels();
  updateLabelBoxes();
  sim=d3.forceSimulation(nodes)
   .force("link",d3.forceLink(links).id(d=>d.id).distance(linkDist).strength(d=>d.t==="h"?.8:.012))
@@ -627,7 +649,7 @@ function refresh(){
  if(!byId.get(rov)||!navList().some(x=>x.id===rov)){const l=navList();rov=l.length?l[0].id:null}
  node.attr("tabindex",d=>d.id===rov?0:-1).attr("aria-pressed",d=>sel&&sel.id===d.id?"true":"false").attr("aria-hidden",d=>active.has(d.c)&&(!popOnly||d.hub||d.pop)?null:"true");
 }
-const btn=x=>`<button class="r" data-i="${x.id}"><kbd>${x.k}</kbd> ${x.n}</button>`;
+const btn=x=>`<button class="r" data-i="${x.id}"><kbd>${x.k}</kbd> ${colorParens(x.n,ink(C[x.c][1]))}</button>`;
 function info(){
  kbSel=null;kbHits=null;
  const d=sel;
@@ -638,10 +660,10 @@ function info(){
   const pr=parseCombo(d.k)?`<button id="prB" style="background:${cc};border-color:${cc};color:${inkOn(cc)}">Потренировать эту клавишу ►</button>`:`<p class="m">${/^Меню/.test(d.k)?"У этой команды нет горячей клавиши: она вызывается только из меню, поэтому в тренажёр не попадает.":"Тренировка для этого сочетания недоступна (неоднозначно для клавиатуры или перехватывается браузером)."}</p>`;
   const toList=LIST_OK[cur]?`<button id="toListB" class="lgr">Показать в списке</button>`:"";
   const lg=LONG[cur]&&LONG[cur][d.c]&&LONG[cur][d.c][d.k];
-  const desc=lg?`<div class="lg" style="--cc:${ct}">${mdh(lg)}</div>`:`<p>${d.d}</p>`;
+   const desc=colorParens(lg?`<div class="lg" style="--cc:${ct}">${mdh(lg)}</div>`:`<p>${d.d}</p>`,ct);
   const en=EN[cur]&&EN[cur][d.c]&&EN[cur][d.c][d.k];
-  const title=en?`${d.n} <span style="opacity:.6;font-weight:400">/ ${en}</span>`:d.n;
-  P.innerHTML=`<p class="m">${PROG[cur].name} · ${C[d.c][0]}</p>${d.ctx?`<p class="m">Где: ${d.ctx}</p>`:""}<kbd>${d.k}</kbd><h2 style="color:${ct}">${title}</h2>${desc}`+pr+toList+(topicsOf(d.id).length?`<p class="m">Входит в тему</p>`+topicsOf(d.id).map(t=>`<button class="r" data-totopic="${t.id}">${t.name} →</button>`).join(""):"")+(r.length?`<p class="m">Связано</p>`+r.map(btn).join(""):"")}
+  const title=colorParens(en?`${d.n} <span style="color:var(--mut);font-weight:400">/ ${en}</span>`:d.n,ct);
+  P.innerHTML=`<p class="m">${PROG[cur].name} · ${C[d.c][0]}</p>${d.ctx?`<p class="m">Где: ${colorParens(d.ctx,ct)}</p>`:""}<kbd>${d.k}</kbd><h2 style="color:${ct}">${title}</h2>${desc}`+pr+toList+(topicsOf(d.id).length?`<p class="m">Входит в тему</p>`+topicsOf(d.id).map(t=>`<button class="r" data-totopic="${t.id}">${t.name} →</button>`).join(""):"")+(r.length?`<p class="m">Связано</p>`+r.map(btn).join(""):"")}
  P.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>selectNode(byId.get(b.dataset.i),true));
  const pb=$("#prB");if(pb)pb.onclick=()=>startTrainer([d]);
  P.querySelectorAll("[data-totopic]").forEach(b=>b.onclick=()=>showTopic(b.dataset.totopic));
@@ -999,8 +1021,7 @@ function renderBtns(){
   $("#trStay").onclick=()=>{trAsk=0;renderBtns()};$("#trLeave").onclick=closeTrainer;return;
  }
  if(trWait){
-  b.innerHTML=`<button class="tb pri" id="trNext">Далее (нажми ${comboLabel(trRk())})</button>`;
-  $("#trNext").onclick=nextQ;return;
+  b.innerHTML='<span class="asktxt">Нажми правильное сочетание на клавиатуре, чтобы продолжить</span>';return;
  }
  b.innerHTML='<button class="tb" id="trGive" title="Засчитывается как ошибка, покажет разбор">Не знаю</button><button class="tb" id="trHint" title="Подсветит зону клавиатуры">Подсказка</button><button class="tb" id="trSkip" title="Без оценки, например если нет цифрового блока">Пропустить</button>';
  $("#trGive").onclick=trGiveUp;$("#trHint").onclick=trHint;$("#trSkip").onclick=trSkip;
@@ -1027,10 +1048,19 @@ function requestClose(){
  if(!trDone&&!trAsk&&trSc.c+trSc.w>0){trAsk=1;renderBtns();return}
  closeTrainer();
 }
+const heldMods=new Set();
 function renderHeld(e){
- const h=$("#trHeld");
- const m=[["Ctrl",e&&e.ctrlKey],["Shift",e&&e.shiftKey],["Alt",e&&e.altKey]];
- h.innerHTML=m.map(([n,on])=>`<kbd class="${on?"on":""}">${n}</kbd>`).join("");
+ const root=$("#trKbRows");if(!root)return;
+ if(!e)heldMods.clear();
+ else{
+  if(/^(Control|Shift|Alt)(Left|Right)$/.test(e.code)){
+   if(e.type==="keydown")heldMods.add(e.code);else heldMods.delete(e.code);
+  }
+  if(!e.ctrlKey){heldMods.delete("ControlLeft");heldMods.delete("ControlRight")}
+  if(!e.shiftKey){heldMods.delete("ShiftLeft");heldMods.delete("ShiftRight")}
+  if(!e.altKey){heldMods.delete("AltLeft");heldMods.delete("AltRight")}
+ }
+ root.querySelectorAll(".kbkey[data-code]").forEach(el=>el.classList.toggle("hk",heldMods.has(el.dataset.code)));
 }
 function nextQ(){
  clearTimeout(trTimer);trTimer=null;
@@ -1099,7 +1129,8 @@ function endSession(){
  const n=trPool.length;
  if(trSc.c+trSc.w){PR.sess.push({t:Date.now(),p:cur,c:trSc.c,w:trSc.w});PR.sess=PR.sess.slice(-50);prSave()}
  $("#trCat").style.background="transparent";$("#trCat").textContent="";$("#trCtx").textContent="";
- $("#trHeld").innerHTML="";$("#trCmp").innerHTML="";$("#trProg").textContent="Готово";updScore();setBar(n,n);
+ $("#trCmp").innerHTML="";$("#trProg").textContent="Готово";updScore();setBar(n,n);
+ renderHeld();
  paintKeyboard("#trKbRows",[]);
  $("#trN").textContent=n?`Результат: ${trSc.c}/${n}`:"Все вопросы пропущены";
  $("#trD").innerHTML=(trMissed.length?"Ошибки: "+trMissed.map(d=>`<kbd>${d.k}</kbd> ${d.n}`).join(", "):(n?"Без единой ошибки — отлично.":""))+(trSkipped.length?`<br>Пропущено: ${trSkipped.length}`:"");
@@ -3925,6 +3956,20 @@ const TOPICS={bl:[{
  exercise:"На видео нажми Alt+W и обведи объект, пройди несколько кадров и поправь границу. Сними выделение и нарисуй прямоугольник Q — получился Shape-слой; выдели видео и нарисуй ещё раз — получилась маска. Нарисуй контур Пером G на видео и на Shape-слое, сравни результат. Порисуй Ctrl+B и переключи на Clone Stamp и Eraser. Поставь две булавки Ctrl+P и потяни. Вернись к выделению V. Вопрос: почему Q на видео даёт маску, а без выделения — слой, и чем Roto Brush отличается от маски, нарисованной Пером?"
 }]};
 function inl(s){return s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
+/* Текст в скобках в описании узла красим цветом категории (граф → панель) */
+function colorParens(html,color){
+ let out="",depth=0;
+ for(const part of html.split(/(<[^>]*>)/)){
+  if(part.charAt(0)==="<"){out+=part;continue}
+  for(const ch of part){
+   if(ch==="("){if(depth===0)out+=`<span class="pcl" style="color:${color}">`;depth++;out+=ch}
+   else if(ch===")"&&depth>0){out+=ch;depth--;if(depth===0)out+="</span>"}
+   else out+=ch;
+  }
+ }
+ if(depth>0)out+="</span>";
+ return out;
+}
 function mdh(s){
  const lines=s.split("\n");let html="",list=null,tbl=0;
  const closeList=()=>{if(list){html+="</"+list+">";list=null}};
@@ -4373,7 +4418,7 @@ $("#kbToggle").onclick=()=>{$("#kbWrap").classList.toggle("off");$("#kbToggle").
  const b=$("#themeBtn"),mq=matchMedia("(prefers-color-scheme: dark)");
  const eff=()=>document.documentElement.dataset.theme||(mq.matches?"dark":"light");
  const paint=()=>{const d=eff()==="dark";b.textContent=d?"☀ Светлая":"☾ Тёмная";b.title=d?"Включить светлую тему":"Включить тёмную тему"};
- b.onclick=()=>{const n=eff()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;paint();if(typeof updateKB==="function")updateKB();if(view==="list")renderList();else if(HAS_D3&&!kbSel&&!gHits)info()};
+ b.onclick=()=>{const n=eff()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;paint();if(typeof updateKB==="function")updateKB();if(view==="list")renderList();else if(HAS_D3&&!kbSel&&!gHits)info();if(HAS_D3)paintLabels()};
  mq.addEventListener&&mq.addEventListener("change",paint);paint();
 })();
 load(location.hash.slice(1));
