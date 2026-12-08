@@ -319,11 +319,11 @@ body:not(.vlist) #lTop{display:none}
 <header>
 <h1>CG Hotkeys</h1>
 <span id="progs" style="display:flex;gap:6px;flex-wrap:wrap;margin-right:40px"></span>
-<span class="vseg" role="group" aria-label="Вид"><button id="vG" class="on" aria-pressed="true">Граф</button><button id="vL" aria-pressed="false">Список</button></span>
+<span class="vseg" role="group" aria-label="Вид"><button id="vG" class="on" aria-pressed="true" title="Граф: связи между командами">Граф</button><button id="vL" aria-pressed="false" title="Список: команды по категориям">Список</button></span>
 <span class="gtools"><input id="gq" type="search" placeholder="Поиск: название, клавиша, описание" aria-label="Поиск по сочетаниям в графе"><button id="gPress" aria-pressed="false" title="Нажми сочетание клавиш: граф приблизит найденные команды">⌨ Нажми</button></span>
 <span class="ltools"><input id="lq" type="search" placeholder="Поиск: название, клавиша, описание" aria-label="Поиск по сочетаниям"><button id="lPress" aria-pressed="false" title="Нажми сочетание клавиш — покажет, что на него назначено">⌨ Нажми</button></span>
-<button id="trainBtn">Тренажёр</button><button id="pgBtn">Прогресс</button>
-<button id="themeBtn" aria-label="Переключить тему"></button><button id="hpBtn" aria-haspopup="dialog">Справка</button>
+<button id="trainBtn" title="Тренажёр: проверка сочетаний по названиям команд">Тренажёр</button><button id="pgBtn" title="Прогресс: повторение и статистика ответов">Прогресс</button>
+<button id="themeBtn" aria-label="Переключить тему"></button><button id="hpBtn" aria-haspopup="dialog" title="Справка: как пользоваться и обратная связь">Справка</button>
 <div class="row" id="chips"></div>
 </header>
 <div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -737,7 +737,7 @@ function chips(){
  const box=$("#chips");box.innerHTML="";
  {const pb=document.createElement("button");pb.id="popBtn";pb.className="popchip";pb.innerHTML='<span class="popstar">★</span> Популярные';pb.onclick=togglePop;box.append(pb);
   const sp=document.createElement("span");sp.className="chsep";sp.setAttribute("aria-hidden","true");box.append(sp);syncPop()}
- Object.entries(C).forEach(([c,[n,col]])=>{const b=document.createElement("button");b.className="chip";b.dataset.c=c;b.innerHTML=`<i style="background:${col}"></i>${n}`;
+ Object.entries(C).forEach(([c,[n,col]])=>{const b=document.createElement("button");b.className="chip";b.dataset.c=c;b.innerHTML=`<i style="background:${col}"></i>${n}`;b.title=`Показать только категорию «${n}»`;
   b.onclick=()=>{
    if(active.size===1&&active.has(c)){active=new Set(Object.keys(C));sel=null}
    else{active=new Set([c]);sel=byId.get("hub:"+c)}
@@ -750,7 +750,7 @@ function syncChips(){
  document.querySelectorAll("#chips .chip").forEach(b=>{const on=active.has(b.dataset.c);b.classList.toggle("off",!on);b.classList.toggle("sel",on&&active.size===1);b.setAttribute("aria-pressed",on&&active.size===1)});
  if(view==="list")renderList();
 }
-ORDER.forEach(k=>{const b=document.createElement("button");b.className="prog";b.dataset.p=k;b.textContent=PROG[k].name;
+ORDER.forEach(k=>{const b=document.createElement("button");b.className="prog";b.dataset.p=k;b.textContent=PROG[k].name;b.title=`Горячие клавиши: ${PROG[k].name}`;
  b.onclick=()=>{if(location.hash.slice(1)===k)return;location.hash=k};$("#progs").append(b)});
 $("#fit").onclick=fitView;
 (function(){
@@ -1399,7 +1399,7 @@ function lMark(text,q){
 }
 function viewSync(){
  const ok=!!LIST_OK[cur];
- $("#vL").disabled=!ok;$("#vL").title=ok?"":"Список для этой программы ещё готовится";
+ $("#vL").disabled=!ok;$("#vL").title=ok?"Список: команды по категориям":"Список для этой программы ещё готовится";
  applyView(view==="list"&&!ok?"graph":view);
 }
 function applyView(v){
