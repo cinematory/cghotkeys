@@ -72,6 +72,20 @@ kbd{display:inline-block;font:600 13px ui-monospace,monospace;background:var(--b
 text{pointer-events:none;fill:var(--fg)}
 .tr{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;z-index:50;padding:max(16px,4vh) 0 0}
 .tr.off{display:none}
+/* ===== Обучение: интерактивный тур ===== */
+#tour{position:fixed;inset:0;z-index:60;font-size:15px;line-height:1.5}
+#tour.off{display:none}
+#tourBlock{position:absolute;inset:0}
+#tourSpot{position:absolute;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.58),0 0 0 2px var(--accent),0 0 28px 6px rgba(232,147,76,.35);pointer-events:none;transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease,opacity .15s}
+#tourTip{position:absolute;z-index:2;width:min(360px,calc(100vw - 24px));box-sizing:border-box;background:var(--pn);color:var(--fg);border:1px solid var(--bd);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:18px 20px 16px;text-align:left;transition:left .18s ease,top .18s ease,opacity .15s}
+#tourTip .tstep{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+#tourTip h3{margin:0 0 7px;font-size:19px;line-height:1.25;color:var(--fg)}
+#tourTip p{margin:0;font-size:15px;line-height:1.5;color:var(--fg)}
+#tourTip .ttb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+#tourTip .ttb .sp{flex:1}
+#tourTip .tb{font-size:15px;font-weight:600;padding:7px 15px}
+#tourTip #tourPrev[disabled]{display:none}
+@media(max-width:520px){#tourTip{padding:15px 16px 14px}#tourTip .tb{font-size:14px;padding:7px 12px;border-radius:10px}}
 .tc{position:relative;background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:33px;width:min(760px,calc(100vw - 100px));max-height:90vh;overflow:auto;text-align:center;font-size:21px}
 .tc .top{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:29px;margin-bottom:12px}
 .tc kbd{font-size:.95em}
@@ -323,6 +337,7 @@ body:not(.vlist) #lTop{display:none}
 <span class="gtools"><input id="gq" type="search" placeholder="Поиск: название, клавиша, описание" aria-label="Поиск по сочетаниям в графе"><button id="gPress" aria-pressed="false" title="Нажми сочетание клавиш: граф приблизит найденные команды">⌨ Нажми</button></span>
 <span class="ltools"><input id="lq" type="search" placeholder="Поиск: название, клавиша, описание" aria-label="Поиск по сочетаниям"><button id="lPress" aria-pressed="false" title="Нажми сочетание клавиш — покажет, что на него назначено">⌨ Нажми</button></span>
 <button id="trainBtn" title="Тренажёр: проверка сочетаний по названиям команд">Тренажёр</button><button id="pgBtn" title="Прогресс: повторение и статистика ответов">Прогресс</button>
+<button id="tourBtn" aria-haspopup="dialog" title="Обучение: интерактивный тур по интерфейсу">Обучение</button>
 <button id="themeBtn" aria-label="Переключить тему"></button><button id="hpBtn" aria-haspopup="dialog" title="Справка: как пользоваться и обратная связь">Справка</button>
 <div class="row" id="chips"></div>
 </header>
@@ -350,6 +365,16 @@ body:not(.vlist) #lTop{display:none}
 </div>
 </div>
 </div><div id="resizer"></div><aside id="p"><div id="pbody" role="region" tabindex="0" aria-label="Описание сочетания"></div><div id="pscale"><span>Размер текста</span><input id="pscaleR" type="range" min="60" max="200" value="100" step="10"></div><div id="pdev"><a class="dev" href="https://t.me/BlendMotion" target="_blank" rel="noopener">Разработчик Торган Александр</a></div></aside></main>
+<div id="tour" class="off" role="dialog" aria-modal="true" aria-labelledby="tourTitle" aria-describedby="tourText">
+<div id="tourBlock"></div>
+<div id="tourSpot" aria-hidden="true"></div>
+<div id="tourTip" role="document">
+<div class="tstep" id="tourStepNo"></div>
+<h3 id="tourTitle"></h3>
+<p id="tourText"></p>
+<div class="ttb"><button class="tb" id="tourSkip">Пропустить</button><span class="sp"></span><button class="tb" id="tourPrev">Назад</button><button class="tb pri" id="tourNext">Далее</button></div>
+</div>
+</div>
 <div class="tr off" id="tr" role="dialog" aria-modal="true" aria-labelledby="trN"><div class="tc" tabindex="-1">
 <div class="top"><span id="trProg"></span><div class="bar" id="trBarW" role="progressbar" aria-label="Прогресс тренировки" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i id="trBar"></i></div><span id="trScore"></span><button class="close" id="trX" aria-label="Закрыть тренировку">✕</button></div>
 <div id="trSetup" hidden>
@@ -1744,5 +1769,129 @@ $("#kbToggle").onclick=()=>{$("#kbWrap").classList.toggle("off");$("#kbToggle").
  b.onclick=()=>{const n=eff()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;paint();if(typeof updateKB==="function")updateKB();if(view==="list")renderList();else if(HAS_D3&&!kbSel&&!gHits)info();if(HAS_D3)paintLabels()};
  mq.addEventListener&&mq.addEventListener("change",paint);paint();
 })();
+/* ===== Обучение: интерактивный тур по интерфейсу ===== */
+const TOUR_KEY="cgh_tour_v1";
+const TOUR=[
+ {target:"#progs",title:"Добро пожаловать в CG Hotkeys",
+  text:"Это справочник горячих клавиш Photoshop, Illustrator, After Effects и Blender. Вкладки переключают программу: у каждой свои категории, сочетания и справки. Дальше — короткий тур по интерфейсу."},
+ {view:"graph",target:"#gq",title:"Поиск и режим «Нажми»",
+  text:"Ищи команду по названию, сочетанию или описанию. Кнопка «⌨ Нажми» работает наоборот: нажми сочетание на клавиатуре — справочник покажет, что на него назначено."},
+ {target:"header .vseg",title:"Граф или список",
+  text:"«Граф» показывает команды точками и связи между ними, «Список» — те же команды по категориям. Вид можно менять в любой момент."},
+ {target:"#chips",title:"Категории и популярные",
+  text:"Цветные чипы фильтруют граф и список по группам команд. «★ Популярные» оставляет только самые нужные сочетания. Повторный клик по выбранной категории возвращает все."},
+ {view:"graph",target:"#gwrap",title:"Граф связей",
+  text:"Точки — команды, крупные — категории. Перетаскивай узлы, колесо мыши меняет масштаб, протяжка по фону сдвигает вид. Нажми на точку, чтобы открыть описание."},
+ {view:"graph",target:"aside#p",title:"Панель описания",
+  text:"Здесь справка о команде, где она работает, английское название и связанные приёмы. Отсюда можно сразу потренировать команду или показать её в списке."},
+ {view:"graph",target:"#scaleBar",title:"Масштаб и клавиатура",
+  text:"Ползунки меняют масштаб и размер подписей, «Вписать» возвращает весь граф в экран. «⌨ Клавиатура» показывает экранную раскладку и подсвечивает клавиши выбранной команды."},
+ {target:"#trainBtn",title:"Тренажёр",
+  text:"Выбираешь категории и вспоминаешь сочетания по названию команды. Отвечать можно с клавиатуры или выбирать из трёх вариантов — прогресс сохраняется в браузере."},
+ {target:"#pgBtn",title:"Прогресс",
+  text:"Интервальное повторение: программа сама предлагает команды, которые пора повторить, а статистику можно выгрузить в файл и перенести в другой браузер."},
+ {view:"list",target:".lbar",title:"Список",
+  text:"В списке те же команды сгруппированы по категориям. На панели — «Темы», сворачивание групп, раскладки (карточки, компактно, таблица), размер шрифта и «Наверх». Поиск и «Нажми» теперь в шапке."},
+ {view:"list",target:()=>$("#lTopics").hidden?null:$("#lTopics"),title:"Готовые темы",
+  text:"Темы собирают команды одного приёма — например, маску слоя или UV-развёртку — в объяснение с примером и упражнением. Отметки о выполнении сохраняются."},
+ {target:"#themeBtn",title:"Тема оформления",
+  text:"Светлая и тёмная тема. Выбор действует до перезагрузки: при следующем открытии снова тёмная."},
+ {target:"#hpBtn",title:"Справка и обратная связь",
+  text:"В «Справке» — как пользоваться справочником, счётчики и почта для обратной связи. Тур можно запустить снова кнопкой «Обучение» в шапке."}
+];
+let tourOpen=false,tourIdx=0,tourTimer=0,tourElCur=null,tourPrevView=null;
+function tourSeen(){try{return!!localStorage.getItem(TOUR_KEY)}catch(e){return false}}
+function tourMark(){try{localStorage.setItem(TOUR_KEY,String(Date.now()))}catch(e){}}
+function tourResolve(st){
+ if(!st.target)return null;
+ return typeof st.target==="function"?st.target():$(st.target);
+}
+function tourVisible(el){return !!el&&el.getClientRects().length>0}
+function tourHide(){const t=$("#tourTip"),s=$("#tourSpot");if(t)t.style.opacity="0";if(s)s.style.opacity="0"}
+function tourShow(i){
+ if(i>=TOUR.length){tourEnd(true);return}
+ if(i<0)i=0;
+ tourIdx=i;const st=TOUR[i];
+ if(st.view==="graph"&&HAS_D3&&view!=="graph")setView("graph");
+ if(st.view==="list"&&view!=="list")setView("list");
+ tourHide();clearTimeout(tourTimer);
+ tourTimer=setTimeout(()=>tourPaint(),st.view?300:40);
+}
+function tourPaint(){
+ const st=TOUR[tourIdx],el=tourResolve(st);
+ if(!tourVisible(el)){
+  if(tourIdx+1<TOUR.length)tourShow(tourIdx+1);else tourEnd(true);
+  return;
+ }
+ tourElCur=el;
+ $("#tourStepNo").textContent=`Шаг ${tourIdx+1} из ${TOUR.length}`;
+ $("#tourTitle").textContent=st.title;
+ $("#tourText").textContent=st.text;
+ $("#tourNext").textContent=tourIdx===TOUR.length-1?"Готово":"Далее";
+ $("#tourPrev").disabled=tourIdx===0;
+ tourPlace();
+ $("#tourTip").style.opacity="1";
+ $("#tourSpot").style.opacity="1";
+}
+function tourPlace(){
+ const el=tourElCur;if(!el)return;
+ const r=el.getBoundingClientRect(),p=8,vw=innerWidth,vh=innerHeight;
+ const sx=Math.max(0,r.left-p),sy=Math.max(0,r.top-p);
+ const sw=Math.min(vw,r.right+p)-sx,sh=Math.min(vh,r.bottom+p)-sy;
+ const spot=$("#tourSpot"),tip=$("#tourTip");
+ spot.style.left=sx+"px";spot.style.top=sy+"px";spot.style.width=sw+"px";spot.style.height=sh+"px";
+ const tw=tip.offsetWidth||360,th=tip.offsetHeight||180,gap=14,m=12;
+ const below=vh-(sy+sh),above=sy,right=vw-(sx+sw),left=sx;
+ let x,y;
+ if(below>=th+gap){x=Math.min(Math.max(m,sx+sw/2-tw/2),vw-tw-m);y=sy+sh+gap}
+ else if(above>=th+gap){x=Math.min(Math.max(m,sx+sw/2-tw/2),vw-tw-m);y=sy-th-gap}
+ else if(right>=tw+gap){x=sx+sw+gap;y=Math.min(Math.max(m,sy+sh/2-th/2),vh-th-m)}
+ else if(left>=tw+gap){x=sx-tw-gap;y=Math.min(Math.max(m,sy+sh/2-th/2),vh-th-m)}
+ else{x=Math.min(Math.max(m,(vw-tw)/2),vw-tw-m);y=Math.min(Math.max(m,(vh-th)/2),vh-th-m)}
+ tip.style.left=x+"px";tip.style.top=y+"px";
+}
+function startTour(){
+ if(tourOpen)return;
+ if(!$("#tour").classList.contains("off"))return;
+ tourOpen=true;tourPrevView=view;
+ $("#tour").classList.remove("off");
+ tourShow(0);
+ setTimeout(()=>{const b=$("#tourNext");if(b)b.focus({preventScroll:true})},60);
+}
+function tourEnd(mark){
+ if(!tourOpen)return;
+ tourOpen=false;clearTimeout(tourTimer);
+ $("#tour").classList.add("off");
+ tourElCur=null;
+ if(tourPrevView&&tourPrevView!==view)setView(tourPrevView);
+ tourPrevView=null;
+ if(mark)tourMark();
+ const b=$("#tourBtn");if(b&&b.focus)b.focus({preventScroll:true});
+}
+$("#tourBtn").onclick=startTour;
+$("#tourNext").onclick=()=>{if(tourIdx>=TOUR.length-1)tourEnd(true);else tourShow(tourIdx+1)};
+$("#tourPrev").onclick=()=>{if(tourIdx>0)tourShow(tourIdx-1)};
+$("#tourSkip").onclick=()=>tourEnd(true);
+addEventListener("keydown",e=>{
+ if(!tourOpen)return;
+ if(e.key==="Escape"){e.preventDefault();tourEnd(true)}
+});
+addEventListener("resize",()=>{
+ if(!tourOpen)return;
+ clearTimeout(tourTimer);tourTimer=setTimeout(tourPlace,120);
+});
+$("#tourTip").addEventListener("keydown",e=>{
+ if(e.key!=="Tab")return;
+ const f=[...$("#tourTip").querySelectorAll("button:not([disabled])")];
+ if(!f.length)return;
+ const i=f.indexOf(document.activeElement);
+ if(e.shiftKey){if(i<=0){e.preventDefault();f[f.length-1].focus()}}
+ else if(i===f.length-1||i<0){e.preventDefault();f[0].focus()}
+});
 load(location.hash.slice(1));
+setTimeout(()=>{
+ if(tourSeen())return;
+ if(!$("#tr").classList.contains("off")||!$("#hp").classList.contains("off")||!$("#pg").classList.contains("off"))return;
+ startTour();
+},1600);
 </script></body></html>
