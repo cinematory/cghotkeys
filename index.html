@@ -629,6 +629,82 @@ function capForce(){
   if(r>maxR){n.x=h.x+dx/r*maxR;n.y=h.y+dy/r*maxR}
  });
 }
+/* Упаковка хабов: категории сдвигаются целиком (звёзды-лучи не меняются),
+   чтобы занимать общий блок без пустого центра и без кольца вокруг одной группы.
+   Стартовое кольцо в load() остаётся только заготовкой: оно даёт хабам далёкие
+   друг от друга позиции, на которых звёзды успевают собраться, после чего блок
+   пересобирается по фактическим габаритам групп (с подписями). */
+function packHubs(){
+ if(!nodes||!byId)return;
+ const cats=Object.keys(C);if(cats.length<2)return;
+ const GAP=28;
+ const boxes=cats.map(c=>{
+  const h=byId.get("hub:"+c);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  const put=b=>{if(b.x0<x0)x0=b.x0;if(b.x1>x1)x1=b.x1;if(b.y0<y0)y0=b.y0;if(b.y1>y1)y1=b.y1};
+  put(boxOf(h));
+  nodes.forEach(n=>{if(!n.hub&&n.c===c)put(boxOf(n))});
+  return{c:c,ox:x0-h.x,oy:y0-h.y,w:x1-x0,h:y1-y0};
+ });
+ const items=boxes.slice().sort((a,b)=>b.w*b.h-a.w*a.h);
+ /* Свободная площадь под граф: полоса с ползунками сверху, клавиатура снизу —
+   упаковка тянется по той же форме, что и «Вписать», иначе часть уезжает под клавиши */
+ const gr=svg.node().getBoundingClientRect();
+ let top=0,bot=H;const sb=$("#scaleBar"),kw=$("#kbWrap");
+ if(sb)top=Math.max(0,sb.getBoundingClientRect().bottom-gr.top+8);
+ if(kw&&!kw.classList.contains("off"))bot=Math.min(H,kw.getBoundingClientRect().top-gr.top-8);
+ const asp=Math.max(1.15,Math.min(3.6,W/Math.max(180,bot-top)));
+ const placed=[];
+ /* Спираль от самой крупной группы: позиция принимается, если прямоугольник
+    категории с зазором GAP не задевает уже поставленные */
+ items.forEach((it,i)=>{
+  if(!i){it.x=0;it.y=0;placed.push(it);return}
+  const step=Math.max(4,Math.min(it.w,it.h)/24);let found=null;
+  for(let R=step;R<12000&&!found;R+=step){
+   const nA=Math.max(48,Math.min(1200,Math.round(2*Math.PI*R/Math.max(5,step*.7))));
+   for(let k=0;k<nA;k++){
+    const th=R*.011+k*2*Math.PI/nA,x=Math.cos(th)*R*asp,y=Math.sin(th)*R;
+    let bad=false;
+    for(const p of placed){if(Math.abs(x-p.x)<(it.w+p.w)/2+GAP&&Math.abs(y-p.y)<(it.h+p.h)/2+GAP){bad=true;break}}
+    if(!bad){found={x:x,y:y};break}
+   }
+  }
+  it.x=found?found.x:0;it.y=found?found.y:0;placed.push(it);
+ });
+ /* Раздвижка пересекающихся прямоугольников по оси меньшего проникновения */
+ const pushOut=passes=>{
+  for(let q=0;q<passes;q++){
+   let any=false;
+   for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
+    const a=items[i],b=items[j];
+    const ox=(a.w+b.w)/2+GAP-Math.abs(a.x-b.x),oy=(a.h+b.h)/2+GAP-Math.abs(a.y-b.y);
+    if(ox<=0||oy<=0)continue;
+    any=true;
+    const s=ox<oy?(a.x<b.x?-1:1)*ox/2:0,t=ox<oy?0:(a.y<b.y?-1:1)*oy/2;
+    a.x+=s;a.y+=t;b.x-=s;b.y-=t;
+   }
+   if(!any)return;
+  }
+ };
+ pushOut(40);
+ /* Усадка к общей форме графа: блок сжимается по той оси, которой больше,
+    пересечения после каждого шага разводятся заново */
+ for(let q=0;q<900;q++){
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  items.forEach(p=>{if(p.x-p.w/2<x0)x0=p.x-p.w/2;if(p.x+p.w/2>x1)x1=p.x+p.w/2;if(p.y-p.h/2<y0)y0=p.y-p.h/2;if(p.y+p.h/2>y1)y1=p.y+p.h/2});
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,f=.994;
+  if((x1-x0)/(y1-y0)<asp)items.forEach(p=>{p.y=(p.y-cy)*f+cy});
+  else items.forEach(p=>{p.x=(p.x-cx)*f+cx});
+  pushOut(12);
+ }
+ pushOut(40);
+ /* Перенос: хаб в центр своей упакованной рамки, все команды категории — той же дельтой */
+ items.forEach(it=>{
+  const h=byId.get("hub:"+it.c),tx=it.x-(it.ox+it.w/2),ty=it.y-(it.oy+it.h/2);
+  const dx=tx-h.x,dy=ty-h.y;
+  h.x=h.fx=h.ax=tx;h.y=h.fy=h.ay=ty;
+  D.forEach(d=>{if(d.c===it.c){d.x+=dx;d.y+=dy}});
+ });
+}
 function relayout(){if(!sim)return;for(let i=0;i<40;i++)sepForce();ticked();sim.alpha(.3).restart()}
 function load(key){
  if(!PROG[key])key="ps";
@@ -648,12 +724,14 @@ function load(key){
  p.G.forEach(g=>{const o=g.filter(k=>byId.has(k));for(let i=0;i<o.length;i++)for(let j=i+1;j<o.length;j++)add(o[i],o[j],"b")});
  size();
  const hubKeys=Object.keys(C),centerKey=hubKeys.includes("F")?"F":hubKeys[0],ringKeys=hubKeys.filter(k=>k!==centerKey),ringN=ringKeys.length;
- /* Радиус кольца подогнан под текущие «Расстояние»/«Разброс», чтобы соседние группы не касались друг друга даже на максимуме их лучей */
+ /* Стартовое кольцо — только заготовка: звёзды собираются на нём, дальше packHubs() сдвигает хабы целиком по фактическим габаритам групп.
+    Радиус кольца подогнан под текущие «Расстояние»/«Разброс», чтобы соседние группы не касались друг друга даже на максимуме их лучей */
  const maxCatR=Math.max(24,150*distMult+90*jitterMult),desiredChord=maxCatR*2.3;
  const R=ringN>=2?Math.max(Math.min(W,H)*.45,desiredChord/(2*Math.sin(Math.PI/ringN))):Math.min(W,H)*.45;
  const centerHub=byId.get("hub:"+centerKey);centerHub.x=centerHub.fx=centerHub.ax=W/2;centerHub.y=centerHub.fy=centerHub.ay=H/2;
  ringKeys.forEach((c,i)=>{const a=i/ringN*6.2832,h=byId.get("hub:"+c),x=W/2+Math.cos(a)*R,y=H/2+Math.sin(a)*R;h.x=h.fx=h.ax=x;h.y=h.fy=h.ay=y});
- /* Хабы зафиксированы (fx/fy): центр и кольцо больше не «сползают» под нагрузкой разных по размеру категорий */
+ /* Хабы зафиксированы (fx/fy): ни стартовое кольцо, ни упакованный блок не «сползают» под нагрузкой разных по размеру категорий.
+    hubMaxR считается по стартовым расстояниям и задаёт размер звезды; packHubs() его не трогает, поэтому лучи не схлопываются */
  const hubList=[centerHub,...ringKeys.map(c=>byId.get("hub:"+c))];
  hubMaxR=new Map();
  hubList.forEach(h=>{let near=Infinity;hubList.forEach(o=>{if(o===h)return;const dd=Math.hypot(o.x-h.x,o.y-h.y);if(dd<near)near=dd});hubMaxR.set(h.c,Math.max(60,(near-70)*.5))});
@@ -691,7 +769,8 @@ function load(key){
   .on("tick",ticked);
  node.call(d3.drag().on("start",(e,d)=>{if(!e.active)sim.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y}).on("drag",(e,d)=>{d.fx=e.x;d.fy=e.y}).on("end",(e,d)=>{if(!e.active)sim.alphaTarget(0);if(d.hub&&d.ax!=null){d.fx=d.ax;d.fy=d.ay}else{d.fx=d.fy=null}}));
  sim.stop();for(let i=0;i<400;i++)sim.tick();for(let i=0;i<120;i++)sepForce();
- ticked();fitView();sim.alpha(.05).restart();
+ packHubs();updateLabelBoxes();
+ ticked();fitView();requestAnimationFrame(()=>{if(cur===key)fitView()});sim.alpha(.05).restart();
  }
  chips();info();refresh();viewSync();
  document.querySelectorAll(".prog").forEach(b=>{b.classList.toggle("on",b.dataset.p===key);b.setAttribute("aria-pressed",b.dataset.p===key)});
