@@ -1139,7 +1139,7 @@ function trainPool(catSet,mode,noNumpad){
 }
 /* ---------- Игра: сцена (canvas 480×160, PX=4 → сетка 120×40 арт-клеток) ---------- */
 const GAME_W=480,GAME_H=160,PX=4,GAME_GROUND=136;  // линия земли — 34-я клетка сверху
-const GAME_CHAR_X=14,GAME_START_X=114;             // динозавр и старт препятствия, в арт-клетках
+const GAME_CHAR_X=14,GAME_START_X=126;             // динозавр и старт препятствия, в арт-клетках
 const GAME_HIT_X=GAME_CHAR_X+11;                   // кактус доезжает до «лица» динозавра (спрайт занимает 11 клеток)
 const GAME_JUMP_MS=420,GAME_JUMP_H=72,GAME_STUN_MS=220;  // прыжок: парабола 420 мс, высота 18 клеток (72 px)
 const GAME_CLEAR_H=40;      // верхушка кактуса 40 px: ступни динозавра должны быть выше неё
@@ -1152,7 +1152,7 @@ const GAME_FLASH_MS=220;    // длительность зелёной вспы�
 const mqReduce=matchMedia("(prefers-reduced-motion: reduce)");
 let reduceMotion=mqReduce.matches;
 if(mqReduce.addEventListener)mqReduce.addEventListener("change",e=>{reduceMotion=e.matches;gameTheme()});
-let gamePal=null,gameCactusX=GAME_START_X;         // препятствие: позиция в арт-клетках (114×4+16=472, впритык к правому краю)
+let gamePal=null,gameCactusX=GAME_START_X;         // препятствие: позиция в арт-клетках (126×4=504 — целиком за правым краем)
 let gameCactusN=1;                                 // сколько кактусов в группе (1 или 2), как в Chrome
 /* Спрайты взяты из Chrome-динозавра (1x-trex.png, 1x-obstacle-small.png) и уменьшены до сетки 4 px:
    кадр бега — 44×47 → 11×12, кактус — 17×35 → 5×10. Глаз в исходном спрайте нет — добавлен по образцу. */
@@ -1210,6 +1210,16 @@ const CACTUS=[
  "..11..",
  "..11.."
 ];
+const CACTUS_S=[                                   // маленький кактус для пары (5×8: на 8 px ниже большого)
+ "..11.",
+ "1.11.",
+ "1111.",
+ "..11.",
+ "..11.",
+ "..11.1",
+ "..1111",
+ "..11."
+];
 const CLOUD=[
  "....1111....",
  "..11111111..",
@@ -1245,9 +1255,9 @@ function gameDraw(now){
  }
  c.fillStyle=gamePal.mut;c.fillRect(0,GAME_GROUND,GAME_W,2);                 // линия земли (2 px, как в оригинале)
  c.save();c.globalAlpha=.45;c.fillStyle=gamePal.mut;                         // камешки/пунктир под линией
- const gOff=reduceMotion?0:(now/24)%72;
+ const gOff=reduceMotion?0:(now/11)%72;                                       // земля бежит влево, кактус — навстречу
  for(let gx=-72;gx<GAME_W+72;gx+=72){
-  const bx=Math.round(gx+gOff);
+  const bx=Math.round(gx-gOff);
   c.fillRect(bx+8,GAME_GROUND+6,6,2);
   c.fillRect(bx+26,GAME_GROUND+10,4,2);
   c.fillRect(bx+46,GAME_GROUND+4,3,2);
@@ -1268,8 +1278,10 @@ function gameDraw(now){
  }
  const danger=gameState==="ask"&&gameWindow>0&&(gameDeadline-now)/gameWindow<GAME_DANGER;
  if(!(reduceMotion&&gameState==="pass")){                                     // в reduce-motion кактус исчезает на успехе
-  for(let i=0;i<gameCactusN;i++)
-   gameSprite(c,CACTUS,(gameCactusX+i*CACTUS[0].length)*PX,GAME_GROUND-CACTUS.length*PX,danger?gamePal.bad:gamePal.fg);
+  const col=danger?gamePal.bad:gamePal.fg;
+  gameSprite(c,CACTUS,gameCactusX*PX,GAME_GROUND-CACTUS.length*PX,col);
+  if(gameCactusN>1)
+   gameSprite(c,CACTUS_S,(gameCactusX+CACTUS[0].length)*PX,GAME_GROUND-CACTUS_S.length*PX,col);
  }
  let dy=0,map=DINO,inAir=false;                                              // ноги перебирают на бегу, поджаты в прыжке
  if(gameJumpStart&&!reduceMotion){
@@ -1396,7 +1408,7 @@ function gameLoop(){
   if(gameHeight(now)>=GAME_CLEAR_H)gameCross(now);else gameTimeout();
   return;
  }
- const k=Math.max(0,Math.min(1,rem/gameWindow));
+ const k=Math.max(0,rem/gameWindow);                                              // до старта (grace) k>1 — кактус ещё за краем
  gameCactusX=Math.round(GAME_HIT_X+(GAME_START_X-GAME_HIT_X)*k);   // позиция — функция остатка времени
  if(gameJumpStart&&gameJumpLeft(now)<=0){           // приземлился раньше кактуса — можно прыгать ещё
   gameJumpStart=0;
