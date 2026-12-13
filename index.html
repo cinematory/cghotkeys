@@ -129,10 +129,13 @@ text{pointer-events:none;fill:var(--fg)}
 .lg td,.lg th{border:1px solid var(--bd);padding:7px 9px;text-align:left}
 .chip.sel{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 #trSetup{display:flex;flex-direction:column;gap:calc(1.45em)}
+@media (max-width:700px){#trSetup{gap:.95em}}   /* на узком экране режим и длина встают в две строки — компенсируем отступы */
 #trSetup[hidden]{display:none}
 #trSetup>*{margin-top:0;margin-bottom:0}
 #trSetup>.tbtns{position:static;padding:0;background:none}
 #trSetupChips .chip,#trSetupChips .popchip{font-size:14px}
+#trLen[hidden]{display:none}
+#trLen button{padding:4px 12px}
 .mclabel{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;font-size:19px;cursor:pointer}
 .mclabel input{position:absolute;width:1px;height:1px;opacity:0;padding:0;border:0}
 .mcmark{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:38px;height:38px;box-sizing:border-box;border:1.5px solid var(--bd);border-radius:9px;background:var(--pn);color:transparent;font-size:23px;line-height:1}
@@ -414,8 +417,10 @@ body:not(.vlist) #lTop{display:none}
 <p class="m" id="trSetupCnt"></p>
 <p class="m" id="trSetupBest" hidden></p>
 <div class="row" id="trSetupChips" style="justify-content:center"></div>
-<div class="row" style="justify-content:center"><span class="vseg" id="trMode" role="group" aria-label="Режим тренировки">
+<div class="row" style="justify-content:center;flex-wrap:wrap;gap:10px"><span class="vseg" id="trMode" role="group" aria-label="Режим тренировки">
 <button data-mode="recall" class="on" aria-pressed="true">По памяти</button><button data-mode="mc" aria-pressed="false">Варианты</button><button data-mode="game" aria-pressed="false">Игра</button>
+</span><span class="vseg" id="trLen" role="group" aria-label="Длина тренировки" hidden>
+<button data-len="10" class="on" aria-pressed="true">10</button><button data-len="25" aria-pressed="false">25</button><button data-len="all" aria-pressed="false">Все</button>
 </span></div>
 <p class="m" id="trModeHint"></p>
 <label class="mclabel" id="trNumpadRow"><input type="checkbox" id="trSetupNoNumpad"><span class="mcmark" aria-hidden="true"></span><span>У меня нет цифрового блока</span></label>
@@ -446,7 +451,7 @@ body:not(.vlist) #lTop{display:none}
 <ul>
 <li>Ответ проверяется по физической клавише (<kbd>e.code</kbd>), сразу при нажатии, без подтверждения. Раскладка клавиатуры (русская или английская) значения не имеет.</li>
 <li>После ошибки кнопки «Далее» нет: чтобы перейти к следующему вопросу, нужно повторить верное сочетание на клавиатуре — оно само откроет следующий вопрос.</li>
-<li><b>Три режима.</b> «По памяти» — вспомни сочетание по названию команды, подсказка подсветит зону клавиатуры. «Варианты» — на экране три сочетания, верное нужно набрать на клавиатуре; подсказки здесь нет. «Игра» — сочетание показано, клавиатура и справка скрыты: успей нажать его, пока кактус не доехал до динозавра.</li>
+<li><b>Три режима.</b> «По памяти» — вспомни сочетание по названию команды, подсказка подсветит зону клавиатуры. «Варианты» — на экране три сочетания, верное нужно набрать на клавиатуре; подсказки здесь нет. «Игра» — сочетание показано, клавиатура и справка скрыты: успей нажать его, пока кактус не доехал до динозавра. Рядом с режимом — длина игры: 10 гейтов, 25 или все вопросы программы (до 153 в Photoshop и 193 в Blender); рекорд хранится отдельно для каждой длины, поэтому длинная игра не соревнуется с короткой.</li>
 <li><b>Не знаю</b> сразу засчитывается как ошибка и показывает разбор. <b>Пропустить</b> не идёт в историю и не тратит попытку. Если цифрового блока нет, отметь «У меня нет цифрового блока» в настройке тренажёра — вопросы с Numpad не попадут ни в счётчик, ни в сессию.</li>
 <li>Каждое сочетание живёт в «коробке» от 0 до 5. Верный ответ переносит его на коробку выше и откладывает повтор на 1, 3, 7, 14 или 30 дней. Ошибка возвращает его в коробку 0, и оно снова станет вопросом сразу. В игре верный ответ коробку не поднимает (сочетание и так показано), а ошибка, как обычно, возвращает в коробку 0.</li>
 <li>Порядок вопросов в сессии: сначала просроченные, затем новые, затем остальные.</li>
@@ -817,13 +822,16 @@ function load(key){
  document.querySelectorAll(".prog").forEach(b=>{b.classList.toggle("on",b.dataset.p===key);b.setAttribute("aria-pressed",b.dataset.p===key)});
  if(loadedOnce)say(`${PROG[key].name}: сочетаний ${D.length}`);loadedOnce=true;
 }
+/* Приглушённая связь: так выглядят второстепенные (пунктирные) связи по умолчанию
+   и все «чужие» связи при наведении на узел — один и тот же уровень видимости */
+const LNK_DIM=.04;
 function refresh(){
  if(!HAS_D3)return;
  const f=hov||(sel&&sel.id);let fs=f?new Set([f,...nb.get(f)]):null;
  const hs=kbHits&&kbHits.size?kbHits:(gHits&&gHits.size?gHits:null);
  if(!f&&hs){fs=new Set(hs);hs.forEach(i=>fs.add("hub:"+byId.get(i).c))}
  node.style("opacity",d=>{let o=active.has(d.c)?1:(d.hub?.25:.08);if(fs&&!fs.has(d.id))o=Math.min(o,.12);if(popOnly&&!f&&!d.hub&&!d.pop)o=Math.min(o,.1);return o});
- link.style("opacity",d=>{if(popOnly&&!f&&((!d.source.hub&&!d.source.pop)||(!d.target.hub&&!d.target.pop)))return .03;if(fs){if(f)return(d.source.id===f||d.target.id===f)?.9:.04;return(fs.has(d.source.id)&&fs.has(d.target.id))?.6:.04}return d.t==="b"?.2:.3});
+ link.style("opacity",d=>{if(popOnly&&!f&&((!d.source.hub&&!d.source.pop)||(!d.target.hub&&!d.target.pop)))return .03;if(fs){if(f)return(d.source.id===f||d.target.id===f)?.9:LNK_DIM;return(fs.has(d.source.id)&&fs.has(d.target.id))?.6:LNK_DIM}return d.t==="b"?LNK_DIM:.3});
  node.select("circle.dot").attr("stroke",d=>d.hub?(sel&&sel.id===d.id?"var(--fg)":"var(--ns)"):"none").attr("stroke-width",d=>sel&&sel.id===d.id?3:1.5);
  lblbg.style("stroke",d=>sel&&sel.id===d.id?"var(--fg)":null).style("stroke-width",d=>sel&&sel.id===d.id?(d.hub?3:2.5)+"px":null);
  if(!byId.get(rov)||!navList().some(x=>x.id===rov)){const l=navList();rov=l.length?l[0].id:null}
@@ -1131,7 +1139,7 @@ function updateKB(){
 let trPool=[],trI=0,trSc={c:0,w:0},trQ=null,trWait=0,trMissed=[],trLock=0,trTimer=null,trDone=0,trSkipped=[],trAsk=0;
 let trSetupOpen=false,trainCats=null,trMC=false;
 /* Режимы тренажёра: recall (по памяти) | mc (варианты) | game (игра). trMode живёт до перезагрузки страницы */
-let trMode="recall",trGame=false,trNoNumpad=false;
+let trMode="recall",trGame=false,trNoNumpad=false,trLen=10;
 const MODE_HINT={
  recall:"Вспомни сочетание по названию команды. Подсказка подсветит зону клавиатуры.",
  mc:"Показаны три варианта. Набери верный на клавиатуре.",
@@ -1633,7 +1641,7 @@ function startTrainer(poolOverride,catSet,mode){
   if(poolOverride)openTrainerSetup();
   return;
  }
- trPool=poolOverride?shuffle(trPool).slice(0,10):shuffle(trPool.slice(0,10));
+ trPool=poolOverride?shuffle(trPool).slice(0,10):shuffle(trPool.slice(0,trLen==="all"?Infinity:trLen));
  clearTimeout(trTimer);trTimer=null;trLock=0;trDone=0;trAsk=0;trSkipped=[];
  trI=-1;trSc={c:0,w:0};trMissed=[];
  trSetupOpen=false;$("#trSetup").hidden=true;$("#trQuiz").hidden=false;$("#tr").setAttribute("aria-labelledby","trN");
@@ -1790,7 +1798,7 @@ function endSession(){
  if(trGame){                       // рекорд обновляется только здесь: ранний выход его не меняет
   const rec=trSc.c+trSc.w>0?gbUpdate(trSc.c,n):false;
   $("#trBest").hidden=false;
-  $("#trBest").innerHTML=(rec?'<b>Новый рекорд!</b> ':'')+`Лучший результат: ${gbText()}`;
+  $("#trBest").innerHTML=(rec?'<b>Новый рекорд!</b> ':'')+`Лучший результат (${gbLenName(trLen)}): ${gbText()}`;
   if(rec)sayText="Новый рекорд: "+trSc.c+" из "+n;
  }
  $("#trD").innerHTML=(trMissed.length?"Ошибки: "+trMissed.map(d=>`<kbd>${d.k}</kbd> ${d.n}`).join(", "):(n?"Без единой ошибки — отлично.":""))+(trSkipped.length?`<br>Пропущено: ${trSkipped.length}`:"");
@@ -1814,9 +1822,11 @@ function renderTrSetup(){
  $("#trSetupCnt").textContent=!trainCats.size?"Выбери категории для тренировки":cnt?(trMode==="game"?`Доступно гейтов: ${cnt}`:`Доступно вопросов: ${cnt}`):(trMode==="game"?"Нет сочетаний для игры в выбранных категориях":"Нет сочетаний для тренировки в выбранных категориях");
  $("#trSetupStart").disabled=!cnt;
  $("#trMode").querySelectorAll("button").forEach(b=>{const on=b.dataset.mode===trMode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false")});
+ $("#trLen").hidden=false;
+ $("#trLen").querySelectorAll("button").forEach(b=>{const on=b.dataset.len===(trLen==="all"?"all":String(trLen));b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false")});
  $("#trModeHint").textContent=MODE_HINT[trMode];
  $("#trSetupBest").hidden=trMode!=="game";
- $("#trSetupBest").textContent=trMode==="game"?`Рекорд в игре: ${gbText()}`:"";
+ $("#trSetupBest").textContent=trMode==="game"?gbSetupText():"";
  $("#trSetupStart").textContent=trMode==="game"?"Играть":"Начать";
 }
 function openTrainerSetup(){
@@ -1849,6 +1859,11 @@ $("#trSetupStart").onclick=()=>{
 $("#trMode").addEventListener("click",e=>{
  const b=e.target.closest("button[data-mode]");if(!b)return;
  trMode=b.dataset.mode;
+ renderTrSetup();
+});
+$("#trLen").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-len]");if(!b)return;
+ trLen=b.dataset.len==="all"?"all":Number(b.dataset.len);
  renderTrSetup();
 });
 $("#trSetupNoNumpad").addEventListener("change",e=>{
@@ -1916,18 +1931,28 @@ function prRecGame(d,ok){
  if(!ok){it.w++;it.box=0;it.due=now}
  prSave();
 }
-/* Рекорд игры: лучший результат c/n на программу, ключ cgh_game_best_v1 (в экспорт прогресса не входит) */
+/* Рекорд игры: лучший результат c/n на программу и длину игры, ключ cgh_game_best_v1 (в экспорт прогресса не входит) */
 const GBK="cgh_game_best_v1";
 let GB={v:1,items:{}};
-function gbLoad(){try{const o=JSON.parse(localStorage.getItem(GBK)||"null");if(o&&typeof o.items==="object")GB.items=o.items||{}}catch(e){}}
+function gbLenName(l){return l==="all"?"все гейты":`${l} гейтов`}
+function gbKey(){return cur+"|"+(trLen==="all"?"all":trLen)}
+function gbLoad(){
+ try{const o=JSON.parse(localStorage.getItem(GBK)||"null");if(o&&typeof o.items==="object")GB.items=o.items||{}}catch(e){}
+ for(const p of Object.keys(GB.items)){          // старый формат: ключ — только программа, это игра на 10 гейтов
+  if(p.includes("|"))continue;
+  const it=GB.items[p];delete GB.items[p];
+  if(!GB.items[p+"|10"])GB.items[p+"|10"]=it;
+ }
+}
 function gbSave(){try{localStorage.setItem(GBK,JSON.stringify({v:1,items:GB.items}))}catch(e){}}
-function gbGet(p){const it=GB.items[p||cur];return it&&it.n>0?it:null}
-function gbText(p){const it=gbGet(p);return it?`${it.c}/${it.n}`:"—"}
+function gbGet(k){const it=GB.items[k||gbKey()];return it&&it.n>0?it:null}
+function gbText(){const it=gbGet();return it?`${it.c}/${it.n}`:"—"}
+function gbSetupText(){return `Рекорд (${gbLenName(trLen)}): ${gbText()}`}
 function gbUpdate(c,n){                      // true — новый рекорд; n<5 не пишем (защита от рекорда 1/1)
  if(!cur||n<5)return false;
  const it=gbGet();
  if(it){const prev=it.c/it.n,next=c/n;if(next<prev||(next===prev&&n<=it.n))return false}
- GB.items[cur]={c,n,t:Date.now()};gbSave();return true;
+ GB.items[gbKey()]={c,n,t:Date.now()};gbSave();return true;
 }
 /* due: пора повторить (по возрастанию срока), потом новые, потом остальные */
 function prPool(catSet){
@@ -1954,7 +1979,7 @@ function pgRender(){
  $("#pgExp").onclick=prExport;
  $("#pgImp").onclick=()=>$("#pgFile").click();
  $("#pgFile").onchange=e=>{const f=e.target.files[0];if(f)prImport(f);e.target.value=""};
- $("#pgRes").onclick=()=>{if(confirm("Удалить всю историю и рекорд игры по всем программам? Это нельзя отменить.")){PR={items:{},sess:[]};prSave();GB={v:1,items:{}};gbSave();const sb=$("#trSetupBest");if(sb)sb.textContent=trMode==="game"?`Рекорд в игре: ${gbText()}`:"";pgRender()}};
+ $("#pgRes").onclick=()=>{if(confirm("Удалить всю историю и рекорд игры по всем программам? Это нельзя отменить.")){PR={items:{},sess:[]};prSave();GB={v:1,items:{}};gbSave();const sb=$("#trSetupBest");if(sb)sb.textContent=trMode==="game"?gbSetupText():"";pgRender()}};
  $("#pgX").onclick=pgClose;
 }
 function pgOpen(){pgRender();$("#pg").classList.remove("off");const t=document.querySelector("#pg .tc");if(t)t.focus()}
@@ -2391,7 +2416,7 @@ const TOUR=[
  {view:"graph",target:"#scaleBar",title:"Масштаб и клавиатура",
   text:"Ползунки меняют масштаб и размер подписей, «Вписать» возвращает весь граф в экран. «⌨ Клавиатура» показывает экранную раскладку и подсвечивает клавиши выбранной команды."},
  {target:"#trainBtn",title:"Тренажёр",
-  text:"Выбираешь категории и режим: по памяти, варианты или игра. В игре сочетание показано — успей нажать его, пока кактус не доехал. Прогресс сохраняется в браузере."},
+  text:"Выбираешь категории и режим: по памяти, варианты или игра. В игре сочетание показано — успей нажать его, пока кактус не доехал. Длину игры можно выбрать: 10, 25 или все гейты программы. Прогресс сохраняется в браузере."},
  {target:"#pgBtn",title:"Прогресс",
   text:"Интервальное повторение: программа сама предлагает команды, которые пора повторить, а статистику можно выгрузить в файл и перенести в другой браузер."},
  {view:"list",target:".lbar",title:"Список",
