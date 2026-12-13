@@ -86,7 +86,7 @@ text{pointer-events:none;fill:var(--fg)}
 #tourTip .tb{font-size:15px;font-weight:600;padding:7px 15px}
 #tourTip #tourPrev[disabled]{display:none}
 @media(max-width:520px){#tourTip{padding:15px 16px 14px}#tourTip .tb{font-size:14px;padding:7px 12px;border-radius:10px}}
-.tc{position:relative;background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:33px;width:min(760px,calc(100vw - 100px));max-height:90vh;overflow:auto;text-align:center;font-size:21px}
+.tc{position:relative;background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:33px;width:min(760px,calc(100vw - 100px));max-height:90vh;overflow:auto;text-align:center;font-size:21px;box-sizing:border-box}
 .tc .top{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:29px;margin-bottom:12px}
 .tc kbd{font-size:.95em}
 .tc .top #trProg{flex:0 0 auto}
@@ -132,14 +132,14 @@ text{pointer-events:none;fill:var(--fg)}
 #trSetup[hidden]{display:none}
 #trSetup>*{margin-top:0;margin-bottom:0}
 #trSetup>.tbtns{position:static;padding:0;background:none}
-#trSetupChips .chip{font-size:14px}
+#trSetupChips .chip,#trSetupChips .popchip{font-size:14px}
 .mclabel{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;font-size:19px;cursor:pointer}
 .mclabel input{position:absolute;width:1px;height:1px;opacity:0;padding:0;border:0}
 .mcmark{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:38px;height:38px;box-sizing:border-box;border:1.5px solid var(--bd);border-radius:9px;background:var(--pn);color:transparent;font-size:23px;line-height:1}
 .mcmark::after{content:"✓"}
 .mclabel input:checked+.mcmark{background:var(--accent);border-color:var(--accent);color:#111}
 .mclabel input:focus-visible+.mcmark{outline:2px solid var(--accent);outline-offset:2px}
-#trOpts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+#trOpts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:0}
 #trOpts:empty{display:none}
 #trOpts .mckey,#trGameKeys .mckey{box-sizing:border-box;min-width:52px;height:46px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #3fbf8a;border-radius:8px;background:var(--pn);color:var(--fg);font:inherit;font-size:18px;font-weight:600}
 #trQuiz{display:flex;flex-direction:column;gap:calc(1.45em)}
@@ -148,24 +148,42 @@ text{pointer-events:none;fill:var(--fg)}
 #trQuiz>.tbtns{position:static;padding:0;background:none}
 #trQuiz #trKbWrap{margin-top:0}
 #trCmp:empty{display:none}
-#trOpts{margin-bottom:17px}
 #trMeta .cat{white-space:nowrap}
 @media(max-width:700px){#trOpts .mckey,#trGameKeys .mckey{height:38px;font-size:15px;padding:0 10px}}
 /* ---- Режим «Игра» (этап 2: статичная сцена на canvas 480×160) ---- */
 #trGame{display:none}
 #trGame[hidden]{display:none}
-#tr.game #trGame{display:block}
+#tr.game #trGame{display:contents}                 /* ключи, полотно и сообщение — такие же блоки общей сетки */
 #tr.game #trKbWrap{display:none}
 #tr.game #trD{display:none}
-/* на столкновении возвращаем справку и подсвеченную клавиатуру (см. showWrong) */
+/* на столкновении показываем подсвеченную клавиатуру (см. showWrong); описание в игре не показываем */
 #tr.game.crash #trKbWrap{display:flex}
-#tr.game.crash #trD{display:block}
+#tr.game #trGameKeys{margin:0}
+#tr.game #trGameCv{width:min(100%,480px);max-width:100%;height:auto;margin:0 auto}
+#tr.game #trGameMsg{margin:0}
+/* Окно тренажёра — одно и то же во всех режимах: компактное, статичное, с общим ритмом */
+#tr .tc{display:flex;flex-direction:column;height:auto;max-height:calc(100vh - 16px);padding:16px 33px 14px;box-sizing:border-box}
+#tr .tc .top{margin-bottom:8px}
+#tr #trQuiz{flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-start;gap:12px}
+#tr #trQuiz>*{margin-top:0;margin-bottom:0}
+#tr #trQuiz>.tbtns:empty{display:none}
+#tr #trCmp .cmp{margin:0 0 4px}
+@media(max-width:700px){#tr .tc{padding:12px 16px 10px}}
+/* Результаты: та же компактная статичная раскладка */
+#tr.res #trD{max-height:24vh;overflow:auto}
+/* скрытые части окна не должны показываться из-за правил выше */
+#tr #trQuiz[hidden],#tr #trGame[hidden],#tr #trSetup[hidden]{display:none}
+/* клавиатура: чуть больше воздуха сверху и снизу в «По памяти» и «Вариантах» */
+#tr:not(.game) #trKbWrap{margin-top:12px;margin-bottom:12px}
+/* в игре клавиатура появляется на столкновении — добавляем воздух сверху и снизу */
+#tr.game.crash #trKbWrap{margin-top:12px;margin-bottom:12px}
+/* на столкновении сообщение под полем пустое — прячем его, чтобы окно влезало в экран */
+#tr.game.crash #trGameMsg{display:none}
 #trGameKeys{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:12px 0 6px}
 #trGameCv{display:block;width:100%;max-width:720px;margin:2px auto 0;aspect-ratio:3/1;height:auto;image-rendering:pixelated;border:1px solid var(--bd);border-radius:10px;background:var(--pn)}
 #trGameMsg{min-height:1.3em;margin:6px 0 0;color:var(--mut)}
 #trKbWrap{margin-top:14px;overflow-x:auto;display:flex;justify-content:safe center}
-@media(max-width:900px){#trKbRows{zoom:.8}}
-@media(max-width:700px){#trKbRows{zoom:.5}.tc{padding:20px;width:calc(100vw - 40px)}}
+@media(max-width:700px){.tc{padding:20px;width:calc(100vw - 40px)}}
 #trKbRows{display:flex;gap:10px;align-items:flex-end}
 #trKbRows .kbkey{height:31px;font-size:11px;cursor:default;border-width:1.5px}
 #trKbRows .kbkey.hk{box-shadow:inset 0 0 0 2px var(--accent)}
@@ -433,7 +451,7 @@ body:not(.vlist) #lTop{display:none}
 <li>Каждое сочетание живёт в «коробке» от 0 до 5. Верный ответ переносит его на коробку выше и откладывает повтор на 1, 3, 7, 14 или 30 дней. Ошибка возвращает его в коробку 0, и оно снова станет вопросом сразу. В игре верный ответ коробку не поднимает (сочетание и так показано), а ошибка, как обычно, возвращает в коробку 0.</li>
 <li>Порядок вопросов в сессии: сначала просроченные, затем новые, затем остальные.</li>
 <li>«Выучено» значит, что сочетание введено верно 4 раза подряд (коробка 4–5). «Повторить слабые» в окне «Прогресс» запускает тренировку только по тем, которым пора повторение.</li>
-<li>История хранится только в этом браузере на этом адресе. Чтобы перенести её на другой компьютер или сохранить копию, используй «Экспорт JSON» и «Импорт JSON» в окне «Прогресс»; при импорте записи объединяются, побеждает более свежая. «Сбросить всё» необратимо стирает историю по всем программам.</li>
+<li>История хранится только в этом браузере на этом адресе. Чтобы перенести её на другой компьютер или сохранить копию, используй «Экспорт JSON» и «Импорт JSON» в окне «Прогресс»; при импорте записи объединяются, побеждает более свежая. «Сбросить всё» необратимо стирает историю по всем программам вместе с рекордом игры (сам рекорд в экспорт не входит).</li>
 </ul>
 
 <h4>Что не попадает в тренажёр</h4>
@@ -1008,6 +1026,17 @@ function buildTrKeyboard(){
  root.appendChild(kbRowsEl([KB_FROW,...KB_MAIN],28,null,true));
  root.appendChild(kbRowsEl(KB_NAV,28,null));
  root.appendChild(kbGridEl(KB_NUMPAD_GRID,4,5,28,31,null));
+ trainKbFit();
+}
+/* Один размер клавиатуры во всех режимах: подгоняем по ширине окна, чтобы не было горизонтальной прокрутки */
+function trainKbFit(){
+ const wrap=$("#trKbWrap"),kb=$("#trKbRows");
+ if(!wrap||!kb||!wrap.clientWidth)return;
+ kb.style.zoom="1";
+ const natural=kb.scrollWidth;
+ if(!natural){kb.style.zoom="";return}
+ const z=Math.min(.8,Math.floor(((wrap.clientWidth-2)/natural)*100)/100);
+ kb.style.zoom=z>0?String(z):"";
 }
 function paintKeyboard(rootSel,layers){
  const kmap=new Map();
@@ -1307,10 +1336,10 @@ function gameTheme(){                              // перерисовка к�
  if(trGame&&!$("#trGame").hidden){gamePalette();gameDraw()}
 }
 /* ---------- Игра: окно на ответ, кадры, таймаут, пауза (этап 3) ---------- */
-const GAME_PASS_MS=500,GAME_GRACE_MS=600,GAME_RESUME_GRACE_MS=500,GAME_REPLAY_MS=420;
+const GAME_PASS_MS=500,GAME_GRACE_MS=600,GAME_RESUME_GRACE_MS=500;
 let gameOn=false,gamePaused=false,gameState="idle";
 let gameWindow=0,gameDeadline=0,gamePausedAt=0,gameGraceUntil=0,gameRaf=0;
-let gameJumpStart=0,gameStunUntil=0,gamePassAt=0,gameReplayStart=0,gamePuffAt=0;
+let gameJumpStart=0,gameStunUntil=0,gamePassAt=0,gamePuffAt=0;
 let gameAwaitRelease=false,gameHeldMods=new Set();
 /* Окно на гейт: база 4.2 с, +0.7 с за каждый модификатор, Numpad/F-клавиши/стрелки — дольше; итог 2.6–6.5 с */
 function gameWindowFor(cb){
@@ -1326,7 +1355,7 @@ function gameStopTimer(){if(gameRaf)cancelAnimationFrame(gameRaf);gameRaf=0}
 function gameStart(){                              // один раз из startTrainer
  gameOn=true;gamePaused=false;gameState="idle";
  gameDeadline=0;gameGraceUntil=0;gamePausedAt=0;gameCactusX=GAME_START_X;gameCactusN=1;
- gameJumpStart=0;gameStunUntil=0;gamePassAt=0;gameReplayStart=0;gamePuffAt=0;
+ gameJumpStart=0;gameStunUntil=0;gamePassAt=0;gamePuffAt=0;
  gameAwaitRelease=false;gameHeldMods=new Set();
  gamePalette();gameDraw();
  document.addEventListener("visibilitychange",gameVisibility);
@@ -1337,7 +1366,7 @@ function gameStop(){                               // закрытие и кон
  gameStopTimer();
  gameOn=false;gamePaused=false;gameState="idle";
  gameDeadline=0;gameGraceUntil=0;gamePausedAt=0;
- gameJumpStart=0;gameStunUntil=0;gamePassAt=0;gameReplayStart=0;gamePuffAt=0;
+ gameJumpStart=0;gameStunUntil=0;gamePassAt=0;gamePuffAt=0;
  gameAwaitRelease=false;gameHeldMods=new Set();
  document.removeEventListener("visibilitychange",gameVisibility);
  removeEventListener("blur",gameBlur);removeEventListener("focus",gameFocus);
@@ -1346,7 +1375,7 @@ function gameNextGate(){                           // вызывается в к
  gameStopTimer();
  gamePaused=false;gameState="ready";gameCactusX=GAME_START_X;
  gameCactusN=Math.random()<0.4?2:1;                 // иногда пара кактусов, как в Chrome
- gameJumpStart=0;gamePassAt=0;gameReplayStart=0;gamePuffAt=0;
+ gameJumpStart=0;gamePassAt=0;gamePuffAt=0;
  gameWindow=gameWindowFor(trQ&&trQ.cb)+(trI===0?1500:0);   // первый гейт длиннее на 1.5 с
  gameGraceUntil=performance.now()+GAME_GRACE_MS;           // пока obstacle не поехал — ученик читает вопрос
  gameAwaitRelease=gameHeldMods.size>0;                     // после успеха модификатор мог остаться зажатым
@@ -1381,16 +1410,10 @@ function gameLoop(){
  gameRaf=0;
  if(!gameOn||gamePaused)return;
  const now=performance.now();
- if(gameState==="crash"){                           // «Повторить» и вспышка после неверной клавиши в исправлении
-  if(!gameReplayStart&&now>=gameStunUntil)return;
-  if(gameReplayStart){
-   const p=(now-gameReplayStart)/GAME_REPLAY_MS;
-   if(p>=1){gameReplayStart=0;gameCactusX=GAME_HIT_X;gameDraw(now);return}
-   const e=1-Math.pow(1-p,3);
-   gameCactusX=Math.round(GAME_HIT_X+30*(1-e));     // кактус снова въезжает в динозавра
-  }
+ if(gameState==="crash"){                           // вспышка после неверной клавиши в исправлении
+  if(now>=gameStunUntil)return;
   gameDraw(now);
-  if(gameReplayStart||now<gameStunUntil)gameRaf=requestAnimationFrame(gameLoop);
+  gameRaf=requestAnimationFrame(gameLoop);
   return;
  }
  if(gameState==="pass"){                            // перепрыгнул: кактус уезжает влево, динозавр приземляется
@@ -1442,11 +1465,6 @@ function gameTimeout(){
  if(gameState!=="ask"||!trQ)return;
  say("Столкновение. Правильное сочетание: "+trQ.d.k+". Нажми его, чтобы продолжить.");
  showWrong(null);           // сам ставит gameState="crash", гасит RAF и рисует кадр столкновения
-}
-function gameReplayCrash(){ // «Повторить» на экране столкновения: анимация заново, таймер и состояние не меняются
- if(!trGame||gameState!=="crash")return;
- gameReplayStart=performance.now();
- if(!gameRaf)gameRaf=requestAnimationFrame(gameLoop);
 }
 function gameWrongKey(){    // неверная клавиша: стан 220 мс и красная вспышка, ошибку не засчитываем
  gameStunUntil=performance.now()+GAME_STUN_MS;
@@ -1588,13 +1606,7 @@ function renderBtns(){
   b.innerHTML='<span class="asktxt askq">Выйти из тренировки? Прогресс не сохранится.</span><button class="tb" id="trStay">Остаться</button><button class="tb pri" id="trLeave">Выйти</button>';
   $("#trStay").onclick=()=>{trAsk=0;renderBtns();if(trGame){if(gameState==="pass"&&!trTimer)trTimer=setTimeout(nextQ,GAME_PASS_MS);else gameResume()}};$("#trLeave").onclick=closeTrainer;return;
  }
- if(trGame){
-  if(trWait){
-   b.innerHTML='<span class="asktxt">Столкновение. Нажми правильное сочетание, чтобы продолжить</span><button class="tb" id="trGameReplay">Повторить</button>';
-   $("#trGameReplay").onclick=gameReplayCrash;   // только анимация столкновения, таймер не включается
-  }else b.innerHTML="";
-  return;
- }
+ if(trGame){b.innerHTML="";return}       // в игре после столкновения ничего не показываем: продолжение — верным сочетанием
  if(trWait){
   b.innerHTML='<span class="asktxt">Нажми правильное сочетание на клавиатуре, чтобы продолжить</span>';return;
  }
@@ -1618,7 +1630,7 @@ function startTrainer(poolOverride,catSet,mode){
  trI=-1;trSc={c:0,w:0};trMissed=[];
  trSetupOpen=false;$("#trSetup").hidden=true;$("#trQuiz").hidden=false;$("#tr").setAttribute("aria-labelledby","trN");
  $("#tr").classList.toggle("game",trGame);
- $("#tr").classList.remove("crash");
+ $("#tr").classList.remove("crash","res");
  $("#trGame").hidden=!trGame;
  if(trGame)gameStart();
  $("#trBest").hidden=true;
@@ -1626,12 +1638,13 @@ function startTrainer(poolOverride,catSet,mode){
  $("#trFb").setAttribute("aria-live",trGame?"off":"polite");
  addEventListener("keydown",onTrKey,true);addEventListener("keyup",onTrKey,true);
  nextQ();
+ trainKbFit();
  const tc=document.querySelector("#tr .tc");if(tc)tc.focus();
 }
 function closeTrainer(){
  clearTimeout(trTimer);trTimer=null;trLock=0;trAsk=0;trSetupOpen=false;
  gameStop();
- trGame=false;$("#tr").classList.remove("game","crash");$("#trGame").hidden=true;
+ trGame=false;$("#tr").classList.remove("game","crash","res");$("#trGame").hidden=true;
  $("#trFb").setAttribute("aria-live","polite");
  $("#tr").classList.add("off");
  removeEventListener("keydown",onTrKey,true);removeEventListener("keyup",onTrKey,true);
@@ -1725,14 +1738,15 @@ function showWrong(pressed){
  const lgParts=lg?lg.split("\n\n"):null;
  const lgRest=lgParts&&lgParts.length>1?lgParts.slice(1).join("\n\n"):(lgParts?lgParts[0]:null);
  const explain=lgRest?`<div class="lg" style="--cc:${ink(C[trQ.d.c][1])}">${mdh(lgRest)}</div>`:`<p>${trQ.d.d}</p>`;
- $("#trFb").innerHTML=`<span class="verdict bad">✕ ${trGame?"Столкновение":(pressed?"Неверно":"Правильный ответ")}</span>`;
- $("#trCmp").innerHTML=`<div class="cmp">${pressed?`<span>Ты нажал <kbd class="k-bad">${comboLabel(pressed)}</kbd></span>`:""}<span>Правильно <kbd class="k-good">${trQ.d.k}</kbd></span></div><div class="lgwrap">${explain}</div>`;
+ $("#trFb").innerHTML=`<span class="verdict bad">✕ ${trGame?"Нажми правильное сочетание, чтобы продолжить":(pressed?"Неверно":"Правильный ответ")}</span>`;
+ $("#trCmp").innerHTML=trGame?"":`<div class="cmp">${pressed?`<span>Ты нажал <kbd class="k-bad">${comboLabel(pressed)}</kbd></span>`:""}<span>Правильно <kbd class="k-good">${trQ.d.k}</kbd></span></div><div class="lgwrap">${explain}</div>`;
  if(trGame){                       // кадр столкновения: динозавр на земле, препятствие у его лица, таймер погашен
-  $("#tr").classList.add("crash"); // возвращает #trKbWrap и #trD (см. CSS #tr.game.crash)
-  gameState="crash";gameStopTimer();gameCactusX=GAME_HIT_X;gameJumpStart=0;gameReplayStart=0;gameDraw();
-  $("#trGameMsg").textContent="Столкновение";
+  $("#tr").classList.add("crash"); // возвращает подсвеченную клавиатуру (см. CSS #tr.game.crash)
+  gameState="crash";gameStopTimer();gameCactusX=GAME_HIT_X;gameJumpStart=0;gameDraw();
+  $("#trGameMsg").textContent="";
  }
  renderBtns();
+ trainKbFit();
 }
 function trGiveUp(){if(!trQ||trLock||trWait||trDone)return;showWrong(null)}
 function trHint(){
@@ -1753,6 +1767,7 @@ function endSession(){
  clearTimeout(trTimer);trTimer=null;trLock=0;trDone=1;trAsk=0;
  gameStop();gameState="done";
  $("#tr").classList.remove("game","crash");
+ $("#tr").classList.add("res");
  $("#trGame").hidden=true;
  $("#trFb").setAttribute("aria-live","polite");
  $("#trBest").hidden=true;
@@ -1776,13 +1791,17 @@ function endSession(){
  if(trMissed.length)$("#trMiss").onclick=()=>startTrainer(trMissed,null,"recall");
  renderBtns();
  say(sayText);
+ trainKbFit();
  const rb=$("#trRetry");if(rb&&rb.focus)rb.focus({preventScroll:true});
 }
 $("#trainBtn").onclick=openTrainerSetup;
 $("#trX").onclick=requestClose;
 function renderTrSetup(){
  const box=$("#trSetupChips");
- box.innerHTML=Object.entries(C).map(([c,[n,col]])=>`<button class="chip${trainCats.has(c)?" sel":""}" data-c="${c}" aria-pressed="${trainCats.has(c)}"><i style="background:${col}"></i>${lEsc(n)}</button>`).join("");
+ const all=Object.keys(C).every(c=>trainCats.has(c));
+ box.innerHTML=`<button class="popchip" id="trAllChips" aria-pressed="${all}" title="Выбрать все категории"><span class="popstar">★</span> Выбрать все</button>`
+  +`<span class="chsep" aria-hidden="true"></span>`
+  +Object.entries(C).map(([c,[n,col]])=>`<button class="chip${trainCats.has(c)?" sel":""}" data-c="${c}" aria-pressed="${trainCats.has(c)}"><i style="background:${col}"></i>${lEsc(n)}</button>`).join("");
  const cnt=trainPool(trainCats,trMode,trNoNumpad).length;
  $("#trSetupCnt").textContent=!trainCats.size?"Выбери категории для тренировки":cnt?(trMode==="game"?`Доступно гейтов: ${cnt}`:`Доступно вопросов: ${cnt}`):(trMode==="game"?"Нет сочетаний для игры в выбранных категориях":"Нет сочетаний для тренировки в выбранных категориях");
  $("#trSetupStart").disabled=!cnt;
@@ -1799,12 +1818,17 @@ function openTrainerSetup(){
  $("#trProg").textContent="";$("#trScore").innerHTML="";setBar(0,10);   // не тащим итоги прошлой сессии в настройку
  $("#trSetupNoNumpad").checked=trNoNumpad;
  $("#tr").setAttribute("aria-labelledby","trSetupTitle");
+ $("#tr").classList.remove("res");
  $("#trQuiz").hidden=true;$("#trSetup").hidden=false;
  renderTrSetup();
  $("#tr").classList.remove("off");
  const tc=document.querySelector("#tr .tc");if(tc)tc.focus();
 }
 $("#trSetupChips").addEventListener("click",e=>{
+ if(e.target.closest("#trAllChips")){                                        // «★ Выбрать все»: все выбраны → снять, иначе выбрать все
+  trainCats=Object.keys(C).every(c=>trainCats.has(c))?new Set():new Set(Object.keys(C));
+  renderTrSetup();return;
+ }
  const b=e.target.closest(".chip");if(!b)return;
  const c=b.dataset.c,next=new Set(trainCats);
  next.has(c)?next.delete(c):next.add(c);
@@ -1922,7 +1946,7 @@ function pgRender(){
  $("#pgExp").onclick=prExport;
  $("#pgImp").onclick=()=>$("#pgFile").click();
  $("#pgFile").onchange=e=>{const f=e.target.files[0];if(f)prImport(f);e.target.value=""};
- $("#pgRes").onclick=()=>{if(confirm("Удалить всю историю по всем программам? Это нельзя отменить.")){PR={items:{},sess:[]};prSave();pgRender()}};
+ $("#pgRes").onclick=()=>{if(confirm("Удалить всю историю и рекорд игры по всем программам? Это нельзя отменить.")){PR={items:{},sess:[]};prSave();GB={v:1,items:{}};gbSave();const sb=$("#trSetupBest");if(sb)sb.textContent=trMode==="game"?`Рекорд в игре: ${gbText()}`:"";pgRender()}};
  $("#pgX").onclick=pgClose;
 }
 function pgOpen(){pgRender();$("#pg").classList.remove("off");const t=document.querySelector("#pg .tc");if(t)t.focus()}
@@ -2332,6 +2356,7 @@ if(matchMedia("(pointer:coarse) and (hover:none)").matches){
  addEventListener("keydown",back,true);
 }
 buildKeyboard();buildTrKeyboard();
+addEventListener("resize",trainKbFit);
 $("#kbToggle").onclick=()=>{$("#kbWrap").classList.toggle("off");$("#kbToggle").classList.toggle("on");kbFit()};
 (function(){
  const b=$("#themeBtn"),mq=matchMedia("(prefers-color-scheme: dark)");
