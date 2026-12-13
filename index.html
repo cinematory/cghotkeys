@@ -1170,10 +1170,12 @@ function trainPool(catSet,mode,noNumpad){
 const GAME_W=480,GAME_H=160,PX=4,GAME_GROUND=136;  // линия земли — 34-я клетка сверху
 const GAME_CHAR_X=14,GAME_START_X=126;             // динозавр и старт препятствия, в арт-клетках
 const GAME_HIT_X=GAME_CHAR_X+11;                   // кактус доезжает до «лица» динозавра (спрайт занимает 11 клеток)
-const GAME_JUMP_MS=420,GAME_JUMP_H=72,GAME_STUN_MS=220;  // прыжок: парабола 420 мс, высота 18 клеток (72 px)
+const GAME_JUMP_MS=620,GAME_JUMP_H=80,GAME_STUN_MS=220;  // прыжок: парабола 620 мс, высота 20 клеток (80 px)
 const GAME_CLEAR_H=40;      // верхушка кактуса 40 px: ступни динозавра должны быть выше неё
 const GAME_CUE_MS=340;      // «Прыгай!» за столько мс до столкновения — внутри окна прыжка
-const GAME_EXIT_MS=320;     // кактус уезжает влево после успешного перепрыгивания
+const GAME_EXIT_MS=300;     // кактус уезжает влево после успешного перепрыгивания
+const GAME_CLEAR_MS=Math.round(GAME_EXIT_MS*0.55);  // засчитываем только если кактус успеет уйти из-под динозавра
+const GAME_CLEAR_T=(1+Math.sqrt(1-GAME_CLEAR_H/GAME_JUMP_H))/2;  // доля прыжка, с которой ступни уже ниже верхушки
 const GAME_DANGER=0.25;     // остаток окна, с которого включается опасная зона
 const GAME_PUFF_MS=260;     // пыль из-под ног при прыжке
 const GAME_FLASH_MS=220;    // длительность зелёной вспышки в reduce-motion
@@ -1336,7 +1338,7 @@ function gameTheme(){                              // перерисовка к�
  if(trGame&&!$("#trGame").hidden){gamePalette();gameDraw()}
 }
 /* ---------- Игра: окно на ответ, кадры, таймаут, пауза (этап 3) ---------- */
-const GAME_PASS_MS=500,GAME_GRACE_MS=600,GAME_RESUME_GRACE_MS=500;
+const GAME_PASS_MS=560,GAME_GRACE_MS=600,GAME_RESUME_GRACE_MS=500;
 let gameOn=false,gamePaused=false,gameState="idle";
 let gameWindow=0,gameDeadline=0,gamePausedAt=0,gameGraceUntil=0,gameRaf=0;
 let gameJumpStart=0,gameStunUntil=0,gamePassAt=0,gamePuffAt=0;
@@ -1406,6 +1408,10 @@ function gameHeight(now){                          // высота ступне�
  if(t<=0||t>=1)return 0;
  return Math.round(GAME_JUMP_H*4*t*(1-t));
 }
+function gameAboveLeft(now){                       // сколько мс ступни ещё пробудут выше верхушки кактуса
+ if(!gameJumpStart)return 0;
+ return Math.max(0,Math.round((GAME_CLEAR_T-(now-gameJumpStart)/GAME_JUMP_MS)*GAME_JUMP_MS));
+}
 function gameLoop(){
  gameRaf=0;
  if(!gameOn||gamePaused)return;
@@ -1428,7 +1434,9 @@ function gameLoop(){
  if(rem<=0){                                        // кактус доехал: перепрыгнул или столкновение
   gameCactusX=GAME_HIT_X;
   gameDraw(now);
-  if(gameHeight(now)>=GAME_CLEAR_H)gameCross(now);else gameTimeout();
+  // засчитываем только если динозавр не только выше кактуса сейчас, но и останется выше,
+  // пока кактус не пройдёт под ним: иначе он приземлялся прямо в кактус
+  if(gameHeight(now)>=GAME_CLEAR_H&&gameAboveLeft(now)>=GAME_CLEAR_MS)gameCross(now);else gameTimeout();
   return;
  }
  const k=Math.max(0,rem/gameWindow);                                              // до старта (grace) k>1 — кактус ещё за краем
