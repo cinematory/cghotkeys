@@ -1630,7 +1630,7 @@ function renderBtns(){
   if(trGame&&gameState==="pass"){clearTimeout(trTimer);trTimer=null}   // пауза на подтверждении не должна сама перескакивать на новый гейт
   if(trGame)gamePause();
   b.innerHTML='<span class="asktxt askq">Выйти из тренировки? Прогресс не сохранится.</span><button class="tb" id="trStay">Остаться</button><button class="tb pri" id="trLeave">Выйти</button>';
-  $("#trStay").onclick=()=>{trAsk=0;renderBtns();if(trGame){if(gameState==="pass"&&!trTimer)trTimer=setTimeout(nextQ,GAME_PASS_MS);else gameResume()}};$("#trLeave").onclick=closeTrainer;return;
+  $("#trStay").onclick=trStay;$("#trLeave").onclick=closeTrainer;return;
  }
  if(trGame){b.innerHTML="";return}       // в игре после столкновения ничего не показываем: продолжение — верным сочетанием
  if(trWait){
@@ -1681,6 +1681,10 @@ function requestClose(){
  if(trSetupOpen){closeTrainer();return}
  if(!trDone&&!trAsk&&trSc.c+trSc.w>0){trAsk=1;renderBtns();return}
  closeTrainer();
+}
+function trStay(){                  // «Остаться» в вопросе о выходе: снимаем диалог и возвращаемся к тренировке
+ trAsk=0;renderBtns();
+ if(trGame){if(gameState==="pass"&&!trTimer)trTimer=setTimeout(nextQ,GAME_PASS_MS);else gameResume()}
 }
 const heldMods=new Set();
 function renderHeld(e){
@@ -1822,6 +1826,9 @@ function endSession(){
 }
 $("#trainBtn").onclick=openTrainerSetup;
 $("#trX").onclick=requestClose;
+/* Клик по фону вне окна тренажёра — как ✕ (в настройке и на итогах закрывает сразу, в середине сессии спрашивает).
+   Если вопрос «Выйти?» уже открыт, клик по фону работает как «Остаться»: случайный клик не теряет прогресс. */
+$("#tr").addEventListener("mousedown",e=>{if(e.target!==$("#tr"))return;if(trAsk)trStay();else requestClose()});
 function renderTrSetup(){
  const box=$("#trSetupChips");
  const all=Object.keys(C).every(c=>trainCats.has(c));
