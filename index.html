@@ -239,8 +239,8 @@ body.vlist #gwrap,body.vlist #resizer,body.vlist aside{display:none}
 .popchip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .popstar{color:var(--accent)}
 .chsep{width:1px;height:18px;background:var(--bd);margin:0 6px 0 2px}
-#lTopics{background:var(--accent);border-color:var(--accent);color:#111;font-weight:500}
-#lTopics[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--fg)}
+#lTopics{margin-left:16px;font-weight:500}
+#lTopics[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#111}
 #lCnt{color:var(--mut);font-size:1em;margin-left:auto}
 .lsz{display:inline-flex;gap:4px}
 #lbody{display:flex;align-items:flex-start;gap:24px;padding:20px var(--lside) 32px;font-size:calc(16px*var(--ls,1))}
@@ -364,7 +364,7 @@ body:not(.vlist) #lTop{display:none}
 
 /* ===== Темы (инструмент целиком) ===== */
 #lbody.ltopics{display:block}
-#lbody.ltopics .lcat{max-width:900px}
+#lbody.ltopics .lcat{max-width:900px;margin-left:auto;margin-right:auto}
 .topic{scroll-margin-top:calc(var(--lbarh,56px) + 12px)}
 .topic .lcc{margin-left:6px}
 .topic .lg ul{margin:8px 0}
@@ -380,13 +380,13 @@ body:not(.vlist) #lTop{display:none}
 <span class="vseg" role="group" aria-label="Вид"><button id="vG" class="on" aria-pressed="true" title="Граф: связи между командами">Граф</button><button id="vL" aria-pressed="false" title="Список: команды по категориям">Список</button></span>
 <span class="gtools"><input id="gq" type="search" placeholder="Поиск: название, клавиша, описание" aria-label="Поиск по сочетаниям в графе"><button id="gPress" aria-pressed="false" title="Нажми сочетание клавиш: граф приблизит найденные команды">⌨ Нажми</button></span>
 <span class="ltools"><input id="lq" type="search" placeholder="Поиск: название, клавиша, описание" aria-label="Поиск по сочетаниям"><button id="lPress" aria-pressed="false" title="Нажми сочетание клавиш — покажет, что на него назначено">⌨ Нажми</button></span>
-<button id="trainBtn" title="Тренажёр: проверка сочетаний по названиям команд">Тренажёр</button><button id="pgBtn" title="Прогресс: повторение и статистика ответов">Прогресс</button>
+<button id="lTopics" aria-pressed="false" hidden title="Темы: инструмент целиком — клавиши, модификаторы, пример и упражнение">Темы</button><button id="trainBtn" title="Тренажёр: проверка сочетаний по названиям команд">Тренажёр</button><button id="pgBtn" title="Прогресс: повторение и статистика ответов">Прогресс</button>
 <button id="themeBtn" aria-label="Переключить тему"></button>
 <button id="tourBtn" aria-haspopup="dialog" title="Обзор: интерактивный тур по интерфейсу">Обзор</button><button id="hpBtn" aria-haspopup="dialog" title="Справка: как пользоваться и обратная связь">Справка</button>
 <div class="row" id="chips"></div>
 </header>
 <div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
-<main><div id="lwrap" class="lv-cards"><div id="d3warn" role="status" hidden>Граф недоступен: не загрузилась библиотека d3 (обычно из-за сети). Список и тренажёр работают. <button id="d3retry">Обновить страницу</button></div><div class="lbar"><button id="lTopics" aria-pressed="false" hidden title="Темы: инструмент целиком — клавиши, модификаторы, пример и упражнение">Темы</button><span class="vseg" id="lCollExp" role="group" aria-label="Свернуть или развернуть все группы"><button id="lColl" class="on" aria-pressed="true">Свернуть все</button><button id="lExp" aria-pressed="false">Развернуть все</button></span><span id="lCnt" aria-live="polite"></span><span class="vseg" role="group" aria-label="Раскладка списка"><button data-lv="cards" class="on" aria-pressed="true">Карточки</button><button data-lv="compact" aria-pressed="false">Компактно</button><button data-lv="table" aria-pressed="false">Таблица</button></span><span class="lsz"><button id="lMinus" aria-label="Мельче">A−</button><button id="lPlus" aria-label="Крупнее">A+</button></span></div><div id="lPressSt" aria-live="polite"></div><div id="lbody"></div><button id="lTop" hidden aria-label="Наверх">↑ Наверх</button></div><div id="gwrap"><svg id="g" role="group" aria-label="Граф сочетаний" aria-describedby="gHint"></svg><span id="gHint" class="sr">Tab входит в граф. Стрелки перебирают узлы, PageUp и PageDown переходят между категориями, Home и End к первому и последнему, Enter выбирает узел, I переходит к описанию, Esc снимает выбор.</span><div id="scaleBar">
+<main><div id="lwrap" class="lv-cards"><div id="d3warn" role="status" hidden>Граф недоступен: не загрузилась библиотека d3 (обычно из-за сети). Список и тренажёр работают. <button id="d3retry">Обновить страницу</button></div><div class="lbar"><span class="vseg" id="lCollExp" role="group" aria-label="Свернуть или развернуть все группы"><button id="lColl" class="on" aria-pressed="true">Свернуть все</button><button id="lExp" aria-pressed="false">Развернуть все</button></span><span id="lCnt" aria-live="polite"></span><span class="vseg" role="group" aria-label="Раскладка списка"><button data-lv="cards" class="on" aria-pressed="true">Карточки</button><button data-lv="compact" aria-pressed="false">Компактно</button><button data-lv="table" aria-pressed="false">Таблица</button></span><span class="lsz"><button id="lMinus" aria-label="Мельче">A−</button><button id="lPlus" aria-label="Крупнее">A+</button></span></div><div id="lPressSt" aria-live="polite"></div><div id="lbody"></div><button id="lTop" hidden aria-label="Наверх">↑ Наверх</button></div><div id="gwrap"><svg id="g" role="group" aria-label="Граф сочетаний" aria-describedby="gHint"></svg><span id="gHint" class="sr">Tab входит в граф. Стрелки перебирают узлы, PageUp и PageDown переходят между категориями, Home и End к первому и последнему, Enter выбирает узел, I переходит к описанию, Esc снимает выбор.</span><div id="scaleBar">
 <span>Размер подписей</span><input id="scaleR" type="range" min="60" max="220" value="60" step="10">
 <span>Расстояние</span><input id="distR" type="range" min="40" max="220" value="130" step="10">
 <span>Разброс</span><input id="jitR" type="range" min="0" max="100" value="100" step="10">
@@ -2173,6 +2173,7 @@ function renderList(){
  $("#lCnt").textContent=`Показано ${shown} из ${D.length}`;
  $("#lColl").disabled=$("#lExp").disabled=forced;
  $("#lColl").title=$("#lExp").title=forced?"Недоступно, пока идёт поиск или фильтр":"";
+ document.querySelectorAll("[data-lv]").forEach(b=>{b.disabled=false;b.title=""});
 }
 addEventListener("resize",()=>{
  if(view!=="list"||lst.topics||lst.layout==="table"||lColsRaf)return;
@@ -2206,6 +2207,7 @@ function renderTopics(){
  $("#lCnt").textContent=`Тем: ${T.length}`;
  $("#lColl").disabled=$("#lExp").disabled=true;
  $("#lColl").title=$("#lExp").title="Недоступно в режиме тем";
+ document.querySelectorAll("[data-lv]").forEach(b=>{b.disabled=true;b.title="Недоступно в режиме тем"});
 }
 function setTopics(on){
  lst.topics=on;const b=$("#lTopics");if(b)b.setAttribute("aria-pressed",on);
@@ -2233,7 +2235,10 @@ function lGoto(id){
 $("#vL").onclick=()=>setView("list");$("#vG").onclick=()=>setView("graph");
 $("#lq").addEventListener("input",e=>{lst.q=e.target.value.trim().toLowerCase();renderList()});
 $("#lq").addEventListener("keydown",e=>{if(e.key==="Escape"){e.target.value="";lst.q="";renderList();e.target.blur()}});
-$("#lTopics").onclick=()=>setTopics(!lst.topics);
+$("#lTopics").onclick=()=>{                                             // из графа — сразу в список с темами
+ if(view!=="list"){setView("list");if(!lst.topics)setTopics(true);return}
+ setTopics(!lst.topics);
+};
 function syncPop(){
  const b=$("#popBtn");if(!b)return;
  b.setAttribute("aria-pressed",popOnly);
@@ -2426,7 +2431,7 @@ const TOUR=[
  {target:"#pgBtn",title:"Прогресс",
   text:"Интервальное повторение: программа сама предлагает команды, которые пора повторить, а статистику можно выгрузить в файл и перенести в другой браузер."},
  {view:"list",target:".lbar",title:"Список",
-  text:"В списке те же команды сгруппированы по категориям. На панели — «Темы», сворачивание групп, раскладки (карточки, компактно, таблица), размер шрифта и «Наверх». Поиск и «Нажми» теперь в шапке."},
+  text:"В списке те же команды сгруппированы по категориям. На панели — сворачивание групп, раскладки (карточки, компактно, таблица), размер шрифта и «Наверх». Поиск и «Нажми» — в шапке, «Темы» — рядом с «Тренажёром»."},
  {view:"list",target:()=>$("#lTopics").hidden?null:$("#lTopics"),title:"Готовые темы",
   text:"Темы собирают команды одного приёма — например, маску слоя или UV-развёртку — в объяснение с примером и упражнением. Отметки о выполнении сохраняются."},
  {target:"#themeBtn",title:"Тема оформления",
