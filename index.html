@@ -228,6 +228,8 @@ body.nokb #trainBtn,body.nokb #prB,body.nokb .ltr{display:none}
 .vseg button.on{background:var(--fg);color:var(--bg)}
 .vseg button:disabled{opacity:.45;cursor:not-allowed}
 .vseg button:focus-visible,#lwrap button:focus-visible,#lwrap input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Вертикальные разделители внутри переключателей тренажёра: режим (Игра / Варианты / По памяти) и длина сессии */
+#trMode button+button,#trLen button+button{box-shadow:inset 1px 0 0 var(--bd)}
 #lwrap{display:none}
 body.vlist #lwrap{display:block;flex:1;min-width:0;overflow:auto;font-size:16px;line-height:1.45}
 body.vlist #gwrap,body.vlist #resizer,body.vlist aside{display:none}
@@ -426,7 +428,7 @@ body:not(.vlist) #lTop{display:none}
 <p class="m" id="trSetupCnt"></p>
 <div class="row" id="trSetupChips" style="justify-content:center"></div>
 <div class="row" style="justify-content:center;flex-wrap:wrap;gap:10px"><span class="vseg" id="trMode" role="group" aria-label="Режим тренировки">
-<button data-mode="recall" class="on" aria-pressed="true">По памяти</button><button data-mode="mc" aria-pressed="false">Варианты</button><button data-mode="game" aria-pressed="false">Игра</button>
+<button data-mode="game" aria-pressed="false">Игра</button><button data-mode="mc" aria-pressed="false">Варианты</button><button data-mode="recall" class="on" aria-pressed="true">По памяти</button>
 </span><span class="vseg" id="trLen" role="group" aria-label="Длина тренировки" hidden>
 <button data-len="10" class="on" aria-pressed="true">10</button><button data-len="25" aria-pressed="false">25</button><button data-len="all" aria-pressed="false">Все</button>
 </span></div>
