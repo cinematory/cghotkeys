@@ -1442,7 +1442,9 @@ function gameLoop(){
   const p=Math.min(1,(now-gamePassAt)/GAME_EXIT_MS);
   gameCactusX=Math.round(GAME_HIT_X-(GAME_HIT_X+8)*p);
   gameDraw(now);
-  if(p<1||gameJumpLeft(now)>0)gameRaf=requestAnimationFrame(gameLoop);
+  // Сцену рисуем до самой смены гейта (её гасит gameStopTimer() в gameNextGate): кактус уходит,
+  // а динозавр продолжает бежать. Иначе кадр замирал на всё время ожидания nextQ (до ~0,3 с).
+  if(!trAsk)gameRaf=requestAnimationFrame(gameLoop);
   return;
  }
  if(gameState!=="ask")return;
