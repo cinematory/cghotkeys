@@ -93,7 +93,7 @@ text{pointer-events:none;fill:var(--fg)}
 .tc .top #trScore{flex:0 0 auto;font-weight:600;font-size:24px}
 .tc .top .bar{flex:1;height:7px;background:var(--bd);border-radius:4px;overflow:hidden;min-width:40px}
 .tc .top .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
-.tc .top .close{flex:0 0 auto;position:static;padding:1px 8px}
+.tc .top .close{flex:0 0 auto;position:static}
 .tc .ctx{display:inline-block;margin-left:10px;color:var(--mut);font-size:18px}
 .tc .ctx:empty{display:none}
 .tc .cat{display:inline-block;padding:3px 15px;border-radius:10px;font-size:18px;font-weight:600}
@@ -119,7 +119,7 @@ text{pointer-events:none;fill:var(--fg)}
 .asktxt.askq{margin-bottom:24px}
 #trCmp .cmp{margin-top:14px}
 #trFb button{font-size:17px;font-weight:600;padding:10px 22px;border-radius:999px}
-.close{position:absolute;top:10px;right:12px}
+.close{position:absolute;top:10px;right:12px;width:42px;height:42px;padding:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1}
 #prB{display:block;width:100%;margin:12px 0 0;padding:8px 16px;font-weight:600;font-size:.9em;border-radius:999px;color:#fff;border-width:1px;box-sizing:border-box}
 .lg .sub{font-weight:700;margin:20px 0 7px;font-size:.95em;color:var(--cc,var(--fg))}
 .lg p{margin:13px 0}
@@ -198,6 +198,15 @@ body.nokb #trainBtn,body.nokb #prB,body.nokb .ltr{display:none}
 #kbToggle.on{background:var(--accent);color:#111;border-color:var(--accent);font-weight:500}
 .pgc .top .sc{flex:0 0 auto;font-weight:600;font-size:24px}
 .pgc .sc .o{color:var(--ok);font-weight:700}.pgc .sc .x{color:var(--bad);font-weight:700}
+.pgc #pgB{display:flex;flex-direction:column;gap:12px}          /* тот же вертикальный ритм, что в тренажёре */
+.pgc #pgB>*{margin-top:0;margin-bottom:0}
+.pgc #pgB>.cat{align-self:center;margin-bottom:8px}
+.pgc #pgB>h3{margin-bottom:8px}
+.pgc #pgB>.st{margin-bottom:8px}
+.pgc #pgB>p.dsc:first-of-type{margin-bottom:8px}
+.pgc #pgB>.tbtns{position:static;padding:0;background:none;gap:8px;flex-wrap:nowrap;margin-top:8px}
+.pgc .tb{font-size:15px;padding:7px 12px;white-space:nowrap}
+@media(max-width:560px){.pgc #pgB>.tbtns{flex-wrap:wrap}}
 .pgc .st{display:flex;gap:14px 30px;flex-wrap:wrap;justify-content:center;margin:14px 0;color:var(--mut);font-size:19px}
 .pgc .st span{display:flex;flex-direction:column;align-items:center;gap:2px}
 .pgc .st b{font-size:29px;line-height:1.1;color:var(--fg)}
@@ -415,7 +424,6 @@ body:not(.vlist) #lTop{display:none}
 <div id="trSetup" hidden>
 <h3 id="trSetupTitle">Тренажёр</h3>
 <p class="m" id="trSetupCnt"></p>
-<p class="m" id="trSetupBest" hidden></p>
 <div class="row" id="trSetupChips" style="justify-content:center"></div>
 <div class="row" style="justify-content:center;flex-wrap:wrap;gap:10px"><span class="vseg" id="trMode" role="group" aria-label="Режим тренировки">
 <button data-mode="recall" class="on" aria-pressed="true">По памяти</button><button data-mode="mc" aria-pressed="false">Варианты</button><button data-mode="game" aria-pressed="false">Игра</button>
@@ -1825,8 +1833,6 @@ function renderTrSetup(){
  $("#trLen").hidden=false;
  $("#trLen").querySelectorAll("button").forEach(b=>{const on=b.dataset.len===(trLen==="all"?"all":String(trLen));b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false")});
  $("#trModeHint").textContent=MODE_HINT[trMode];
- $("#trSetupBest").hidden=trMode!=="game";
- $("#trSetupBest").textContent=trMode==="game"?gbSetupText():"";
  $("#trSetupStart").textContent=trMode==="game"?"Играть":"Начать";
 }
 function openTrainerSetup(){
@@ -1947,7 +1953,6 @@ function gbLoad(){
 function gbSave(){try{localStorage.setItem(GBK,JSON.stringify({v:1,items:GB.items}))}catch(e){}}
 function gbGet(k){const it=GB.items[k||gbKey()];return it&&it.n>0?it:null}
 function gbText(){const it=gbGet();return it?`${it.c}/${it.n}`:"—"}
-function gbSetupText(){return `Рекорд (${gbLenName(trLen)}): ${gbText()}`}
 function gbUpdate(c,n){                      // true — новый рекорд; n<5 не пишем (защита от рекорда 1/1)
  if(!cur||n<5)return false;
  const it=gbGet();
@@ -1979,7 +1984,7 @@ function pgRender(){
  $("#pgExp").onclick=prExport;
  $("#pgImp").onclick=()=>$("#pgFile").click();
  $("#pgFile").onchange=e=>{const f=e.target.files[0];if(f)prImport(f);e.target.value=""};
- $("#pgRes").onclick=()=>{if(confirm("Удалить всю историю и рекорд игры по всем программам? Это нельзя отменить.")){PR={items:{},sess:[]};prSave();GB={v:1,items:{}};gbSave();const sb=$("#trSetupBest");if(sb)sb.textContent=trMode==="game"?gbSetupText():"";pgRender()}};
+ $("#pgRes").onclick=()=>{if(confirm("Удалить всю историю и рекорд игры по всем программам? Это нельзя отменить.")){PR={items:{},sess:[]};prSave();GB={v:1,items:{}};gbSave();pgRender()}};
  $("#pgX").onclick=pgClose;
 }
 function pgOpen(){pgRender();$("#pg").classList.remove("off");const t=document.querySelector("#pg .tc");if(t)t.focus()}
@@ -2019,6 +2024,7 @@ const FEEDBACK_EMAIL="zbrushcinematory@gmail.com";
 function hpOpen(){$("#hp").classList.remove("off");const t=document.querySelector("#hp .tc");if(t)t.focus()}
 function hpClose(){$("#hp").classList.add("off");const b=$("#hpBtn");if(b)b.focus()}
 $("#hpBtn").onclick=hpOpen;$("#hpX").onclick=hpClose;
+$("#hp").addEventListener("mousedown",e=>{if(e.target===$("#hp"))hpClose()});   // клик по фону вне окна справки закрывает его
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#hp").classList.contains("off")){e.preventDefault();hpClose()}});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#pg").classList.contains("off")){e.preventDefault();pgClose()}});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&trSetupOpen){e.preventDefault();closeTrainer()}});
