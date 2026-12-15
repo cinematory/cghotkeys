@@ -3324,12 +3324,14 @@ const TOUR=[
   text:"В списке те же команды сгруппированы по категориям. На панели — сворачивание групп, раскладки (карточки, компактно, таблица), размер шрифта и «Наверх». Поиск и «Нажми» — в шапке."},
  {view:"list",topics:true,target:()=>{const b=$("#vT");return b&&!b.hidden?b:null},title:"Справочник тем",
    text:"Справочник собирает команды одного приёма — например, маску слоя или UV-развёртку — в объяснение с примером и упражнением. Отметки о выполнении сохраняются."},
+ {view:"list",panic:true,target:"#panicBtn",title:"Что сломалось?",
+  text:"Быстрый справочник симптомов: нажал не ту клавишу и что-то пропало или изменилось — выбери симптом и увидишь причину и как вернуть. Работает поиск по симптомам."},
  {target:"#themeBtn",title:"Тема оформления",
   text:"Светлая и тёмная тема. Выбор действует до перезагрузки: при следующем открытии снова тёмная."},
  {target:"#hpBtn",title:"Справка и обратная связь",
   text:"В «Справке» — как пользоваться справочником, счётчики и почта для обратной связи. Тур можно запустить снова кнопкой «Обзор» в шапке."}
 ];
-let tourOpen=false,tourIdx=0,tourTimer=0,tourElCur=null,tourPrevView=null,tourPrevTopics=false;
+let tourOpen=false,tourIdx=0,tourTimer=0,tourElCur=null,tourPrevView=null,tourPrevTopics=false,tourPrevPanic=false;
 function tourSeen(){try{return!!localStorage.getItem(TOUR_KEY)}catch(e){return false}}
 function tourMark(){try{localStorage.setItem(TOUR_KEY,String(Date.now()))}catch(e){}}
 function tourResolve(st){
@@ -3356,11 +3358,12 @@ function tourShow(i){
  if(i<0)i=0;
  tourIdx=i;const st=TOUR[i];
  const wantTopics=!!st.topics;
+ const wantPanic=!!st.panic;
  if(st.view==="graph"&&HAS_D3){
-  const changed=lst.topics; lst.topics=false;
+  const changed=lst.topics||lst.panic; lst.topics=false; lst.panic=false;
   if(view!=="graph")setView("graph"); else if(changed)applyView("graph");
  } else if(st.view==="list"){
-  const changed=lst.topics!==wantTopics; lst.topics=wantTopics;
+  const changed=lst.topics!==wantTopics||lst.panic!==wantPanic; lst.topics=wantTopics; lst.panic=wantPanic;
   if(view!=="list")setView("list"); else if(changed)applyView("list");
  }
  tourHide();clearTimeout(tourTimer);
@@ -3402,7 +3405,7 @@ function tourPlace(){
 function startTour(){
  if(tourOpen)return;
  if(!$("#tour").classList.contains("off"))return;
- tourOpen=true;tourPrevView=view;tourPrevTopics=!!lst.topics;
+ tourOpen=true;tourPrevView=view;tourPrevTopics=!!lst.topics;tourPrevPanic=!!lst.panic;
  $("#tour").classList.remove("off");
  tourShow(0);
  setTimeout(()=>{const b=$("#tourNext");if(b)b.focus({preventScroll:true})},60);
@@ -3414,12 +3417,13 @@ function tourEnd(mark){
  tourElCur=null;
  if(tourPrevView!==null){
   const needTopics=!!tourPrevTopics;
-  const topicsChanged=lst.topics!==needTopics;
-  lst.topics=needTopics;
+  const needPanic=!!tourPrevPanic;
+  const changed=lst.topics!==needTopics||lst.panic!==needPanic;
+  lst.topics=needTopics; lst.panic=needPanic;
   if(tourPrevView!==view) setView(tourPrevView);
-  else if(topicsChanged) applyView(view);
+  else if(changed) applyView(view);
  }
- tourPrevView=null;tourPrevTopics=false;
+ tourPrevView=null;tourPrevTopics=false;tourPrevPanic=false;
  if(mark)tourMark();
  const b=$("#tourBtn");if(b&&b.focus)b.focus({preventScroll:true});
 }
