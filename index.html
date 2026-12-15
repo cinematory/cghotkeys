@@ -94,7 +94,8 @@ text{pointer-events:none;fill:var(--fg)}
 .tc .top .bar{flex:1;height:7px;background:var(--bd);border-radius:4px;overflow:hidden;min-width:40px}
 .tc .top .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
 .tc .top .close{flex:0 0 auto;position:static}
-.tc .ctx{display:inline-block;margin-left:10px;color:var(--mut);font-size:18px}
+.tc .ctx{display:block;margin-top:8px;color:var(--fg);font-size:18px;font-weight:600;opacity:.82}
+.tc .ctx:empty{display:none}
 .tc .ctx:empty{display:none}
 .tc .cat{display:inline-block;padding:3px 15px;border-radius:10px;font-size:18px;font-weight:600}
 .tc:focus{outline:none}
@@ -204,9 +205,8 @@ body.nokb #trainBtn,body.nokb #prB,body.nokb .ltr{display:none}
 .pgc #pgB>h3{margin-bottom:8px}
 .pgc #pgB>.st{margin-bottom:8px}
 .pgc #pgB>p.dsc:first-of-type{margin-bottom:8px}
-.pgc #pgB>.tbtns{position:static;padding:0;background:none;gap:8px;flex-wrap:nowrap;margin-top:8px}
-.pgc .tb{font-size:15px;padding:7px 12px;white-space:nowrap}
-@media(max-width:560px){.pgc #pgB>.tbtns{flex-wrap:wrap}}
+.pgc #pgB>.tbtns{position:static;padding:0;background:none;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pgc .tb{font-size:13px;padding:6px 10px;white-space:nowrap}
 .pgc .st{display:flex;gap:14px 30px;flex-wrap:wrap;justify-content:center;margin:14px 0;color:var(--mut);font-size:19px}
 .pgc .st span{display:flex;flex-direction:column;align-items:center;gap:2px}
 .pgc .st b{font-size:29px;line-height:1.1;color:var(--fg)}
@@ -241,8 +241,7 @@ body.vlist #gwrap,body.vlist #resizer,body.vlist aside{display:none}
 .popchip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .popstar{color:var(--accent)}
 .chsep{width:1px;height:18px;background:var(--bd);margin:0 6px 0 2px}
-#lTopics{margin-left:16px;font-weight:500}
-#lTopics[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#111}
+
 #lCnt{color:var(--mut);font-size:1em;margin-left:auto}
 .lsz{display:inline-flex;gap:4px}
 #lbody{display:flex;align-items:flex-start;gap:24px;padding:20px var(--lside) 32px;font-size:calc(16px*var(--ls,1))}
@@ -379,10 +378,10 @@ body:not(.vlist) #lTop{display:none}
 <header>
 <h1>CG Hotkeys</h1>
 <span id="progs" style="display:flex;gap:6px;flex-wrap:wrap;margin-right:16px"></span>
-<span class="vseg" role="group" aria-label="Вид"><button id="vG" class="on" aria-pressed="true" title="Граф: связи между командами">Граф</button><button id="vL" aria-pressed="false" title="Список: команды по категориям">Список</button></span>
+<span class="vseg" role="group" aria-label="Вид"><button id="vG" class="on" aria-pressed="true" title="Граф: связи между командами">Граф</button><button id="vL" aria-pressed="false" title="Список: команды по категориям">Список</button><button id="vT" aria-pressed="false" hidden title="Справочник: темы с объяснениями, примерами и упражнениями">Справочник</button></span>
 <span class="gtools"><input id="gq" type="search" placeholder="Поиск: название, клавиша, описание" aria-label="Поиск по сочетаниям в графе"><button id="gPress" aria-pressed="false" title="Нажми сочетание клавиш: граф приблизит найденные команды">⌨ Нажми</button></span>
 <span class="ltools"><input id="lq" type="search" placeholder="Поиск: название, клавиша, описание" aria-label="Поиск по сочетаниям"><button id="lPress" aria-pressed="false" title="Нажми сочетание клавиш — покажет, что на него назначено">⌨ Нажми</button></span>
-<button id="lTopics" aria-pressed="false" hidden title="Темы: инструмент целиком — клавиши, модификаторы, пример и упражнение">Темы</button><button id="trainBtn" title="Тренажёр: проверка сочетаний по названиям команд">Тренажёр</button><button id="pgBtn" title="Прогресс: повторение и статистика ответов">Прогресс</button>
+<button id="trainBtn" title="Тренажёр: проверка сочетаний по названиям команд">Тренажёр</button><button id="pgBtn" title="Прогресс: повторение и статистика ответов">Прогресс</button>
 <button id="themeBtn" aria-label="Переключить тему"></button>
 <button id="tourBtn" aria-haspopup="dialog" title="Обзор: интерактивный тур по интерфейсу">Обзор</button><button id="hpBtn" aria-haspopup="dialog" title="Справка: как пользоваться и обратная связь">Справка</button>
 <div class="row" id="chips"></div>
@@ -461,16 +460,16 @@ body:not(.vlist) #lTop{display:none}
 <ul>
 <li>Ответ проверяется по физической клавише (<kbd>e.code</kbd>), сразу при нажатии, без подтверждения. Раскладка клавиатуры (русская или английская) значения не имеет.</li>
 <li>После ошибки кнопки «Далее» нет: чтобы перейти к следующему вопросу, нужно повторить верное сочетание на клавиатуре — оно само откроет следующий вопрос.</li>
-<li><b>Три режима.</b> «По памяти» — вспомни сочетание по названию команды, подсказка подсветит зону клавиатуры. «Варианты» — на экране три сочетания, верное нужно набрать на клавиатуре; подсказки здесь нет. «Игра» — сочетание показано, клавиатура и справка скрыты: успей нажать его, пока кактус не доехал до динозавра. Рядом с режимом — длина игры: 10 гейтов, 25 или все вопросы программы (до 153 в Photoshop и 193 в Blender); рекорд хранится отдельно для каждой длины, поэтому длинная игра не соревнуется с короткой.</li>
+<li><b>Три режима.</b> «По памяти» — вспомни сочетание по названию команды, подсказка подсветит зону клавиатуры. «Варианты» — на экране три сочетания, верное нужно набрать на клавиатуре; подсказки здесь нет, а ответы в прогресс не записываются. «Игра» — сочетание показано, клавиатура и справка скрыты: успей нажать его, пока кактус не доехал до динозавра. Рядом с режимом — длина тренировки: 10, 25 или все вопросы программы (в игре пул меньше, потому что часть сочетаний перехватывает браузер); рекорд игры хранится отдельно для каждой длины.</li>
 <li><b>Не знаю</b> сразу засчитывается как ошибка и показывает разбор. <b>Пропустить</b> не идёт в историю и не тратит попытку. Если цифрового блока нет, отметь «У меня нет цифрового блока» в настройке тренажёра — вопросы с Numpad не попадут ни в счётчик, ни в сессию.</li>
 <li>Каждое сочетание живёт в «коробке» от 0 до 5. Верный ответ переносит его на коробку выше и откладывает повтор на 1, 3, 7, 14 или 30 дней. Ошибка возвращает его в коробку 0, и оно снова станет вопросом сразу. В игре верный ответ коробку не поднимает (сочетание и так показано), а ошибка, как обычно, возвращает в коробку 0.</li>
 <li>Порядок вопросов в сессии: сначала просроченные, затем новые, затем остальные.</li>
-<li>«Выучено» значит, что сочетание введено верно 4 раза подряд (коробка 4–5). «Повторить слабые» в окне «Прогресс» запускает тренировку только по тем, которым пора повторение.</li>
+<li>«Выучено» значит, что сочетание введено верно 4 раза подряд (коробка 4–5). «Повторить к сроку» в окне «Прогресс» запускает тренировку по тем, которым пора повторение, а «Работа над ошибками» — по сочетаниям с ошибками.</li>
 <li>История хранится только в этом браузере на этом адресе. Чтобы перенести её на другой компьютер или сохранить копию, используй «Экспорт JSON» и «Импорт JSON» в окне «Прогресс»; при импорте записи объединяются, побеждает более свежая. «Сбросить всё» необратимо стирает историю по всем программам вместе с рекордом игры (сам рекорд в экспорт не входит).</li>
 </ul>
 
 <h4>Что не попадает в тренажёр</h4>
-<p>Часть сочетаний тренировать нельзя: те, что перехватывает браузер (Ctrl+N, Ctrl+W, Ctrl+T, Ctrl+Shift+T, Ctrl+Shift+N, Ctrl+Tab, Esc, F5, F1), команды с мышью (клики, колесо), а также записи, неоднозначные для клавиатуры. Таких сочетаний <b id="hpExcl"></b>. В режиме «Игра» пул ещё меньше: из него убираются сочетания, которые перехватывает браузер (вкладки, DevTools, F11/F12 и подобные). Их по-прежнему можно найти в графе и в списке. Все клавиши указаны для Windows, Mac не поддерживается.</p>
+<p>Часть сочетаний тренировать нельзя: те, что перехватывает браузер или система (например Ctrl+N/W/T/Tab, F1/F5/F12, Ctrl+Shift+I/J/C, Ctrl+0–9, Alt+←/→), команды с мышью (клики, колесо), а также записи, неоднозначные для клавиатуры. Таких сочетаний <b id="hpExcl"></b>. В режиме «Игра» пул ещё меньше: дополнительно убираются ещё и сочетания, конфликтующие с браузером (Alt+F4, Ctrl+L, Ctrl+H, адресная строка и т.п.). Их по-прежнему можно найти в графе и в списке. Все клавиши указаны для Windows, Mac не поддерживается.</p>
 
 <h4>Клавиатура и граф</h4>
 <ul>
@@ -494,7 +493,7 @@ const HAS_D3=typeof d3!=="undefined";
 const svg=HAS_D3?d3.select("#g"):null,root=HAS_D3?svg.append("g"):null;
 const POP={"ai":new Set(["T:V","T:A","T:P","T:T","T:M","T:Shift+M","F:Ctrl+S","F:Ctrl+Z","E:Ctrl+C / X / V","O:Ctrl+G","V:Ctrl+0","A:Ctrl+D"]),"ps":new Set(["T:V","T:M","T:L","T:W","T:B","E:Ctrl+T","E:Ctrl+C","E:Ctrl+V","L:Ctrl+J","F:Ctrl+S","S:Ctrl+D","O:Shift+Alt+M","O:Shift+Alt+O","F:Ctrl+Z"]),"ae":new Set(["T:V","W:Space","S:P","S:S","S:R","S:T","O:Ctrl+D","K:F9","F:Ctrl+S"]),"bl":new Set(["T:G","T:R","T:S","O:Tab","O:Shift+A","O:A","O:X","O:Shift+D","M:E","M:Ctrl+R","M:Ctrl+B","V:СКМ","F:Ctrl+Z"])};
 const EN={"ps":{"T":{"V":"Move","M":"Rectangular Marquee","L":"Lasso","W":"Quick Selection","C":"Crop","I":"Eyedropper","J":"Spot Healing Brush","B":"Brush","S":"Clone Stamp","Y":"History Brush","E":"Eraser","G":"Gradient","O":"Dodge","P":"Pen","T":"Type","A":"Path Selection","U":"Shape Tools","H":"Hand","Z":"Zoom","Space":"Temporary Hand Tool","Q":"Quick Mask Mode","D":"Default Colors","X":"Switch Colors","K":"Frame Tool","R":"Rotate View Tool","Shift+M":"Elliptical Marquee Tool","Shift+L":"Polygonal / Magnetic Lasso","Shift+W":"Object Selection / Magic Wand","Shift+J":"Healing Brush / Patch","Shift+B":"Pencil / Mixer Brush","Shift+G":"Paint Bucket Tool","Shift+O":"Burn / Sponge","Shift+T":"Vertical Type Tool","Shift+E":"Background / Magic Eraser","Shift+I":"Color Sampler / Ruler"},"B":{"[":"Decrease Brush Size","]":"Increase Brush Size","Shift+[":"Decrease Hardness","Shift+]":"Increase Hardness","1…0":"Set Opacity","Alt (удерж.)":"Temporary Eyedropper","Alt+Backspace":"Fill with Foreground Color","Ctrl+Backspace":"Fill with Background Color","Alt+Shift+Backspace":"Fill Foreground, Preserve Transparency","Shift+F5":"Fill","Shift+клик":"Straight Line","Caps Lock":"Precise Cursor","Alt+ПКМ":"Drag Brush Size / Hardness","Shift++":"Next Blend Mode","Shift+-":"Previous Blend Mode"},"F":{"Ctrl+N":"New","Ctrl+O":"Open","Ctrl+S":"Save","Ctrl+Shift+S":"Save As","Ctrl+Alt+Shift+S":"Save for Web (Legacy)","Ctrl+W":"Close","Ctrl+P":"Print","Ctrl+Alt+I":"Image Size","Ctrl+Alt+C":"Canvas Size","Ctrl+K":"Preferences","Ctrl+Alt+Shift+W":"Export As","Ctrl+Shift+P":"Page Setup","F12":"Revert","F1":"Help","Ctrl+Z":"Undo","Ctrl+Alt+Z":"Toggle Last State","Ctrl+Shift+Z":"Redo"},"E":{"Ctrl+X":"Cut","Ctrl+C":"Copy","Ctrl+Shift+C":"Copy Merged","Ctrl+V":"Paste","Ctrl+Shift+V":"Paste in Place","Ctrl+T":"Free Transform","Ctrl+Shift+T":"Transform Again","Ctrl+Shift+F":"Fade","Ctrl+Alt+Shift+V":"Paste Into","Ctrl+Alt+Shift+C":"Content-Aware Scale","Ctrl+Alt+T":"Transform Copy"},"S":{"Ctrl+A":"Select All","Ctrl+D":"Deselect","Ctrl+Shift+D":"Reselect","Ctrl+Shift+I":"Inverse","Ctrl+Alt+A":"Select All Layers","Shift+F6":"Feather","Ctrl+Alt+R":"Select and Mask","Ctrl+клик по миниатюре":"Load Selection from Layer","Shift (выделяя)":"Add to Selection","Alt (выделяя)":"Subtract from Selection","Space (выделяя)":"Reposition Marquee","Shift+F7":"Inverse"},"L":{"Ctrl+J":"Layer via Copy","Ctrl+Shift+J":"Layer via Cut","Ctrl+Shift+N":"New Layer","Ctrl+Alt+Shift+N":"New Layer (no dialog)","Ctrl+G":"Group Layers","Ctrl+Shift+G":"Ungroup Layers","Ctrl+E":"Merge Down","Ctrl+Shift+E":"Merge Visible","Ctrl+Alt+Shift+E":"Stamp Visible","Ctrl+]":"Bring Forward","Ctrl+[":"Send Backward","Ctrl+Shift+]":"Bring to Front","Ctrl+Shift+[":"Send to Back","Ctrl+Alt+G":"Create Clipping Mask","Alt+клик по глазу":"Show Only This Layer","/":"Lock Transparent Pixels","Alt+]":"Select Forward Layer","Alt+[":"Select Backward Layer","Ctrl+Alt+J":"Duplicate Layer (dialog)","Двойной клик по строке слоя":"Blending Options (Layer Style)","Двойной клик по миниатюре смарт-объекта":"Edit Smart Object Contents"},"C":{"Ctrl+L":"Levels","Ctrl+M":"Curves","Ctrl+U":"Hue/Saturation","Ctrl+B":"Color Balance","Ctrl+Shift+U":"Desaturate","Ctrl+Shift+L":"Auto Tone","Ctrl+Alt+Shift+L":"Auto Contrast","Ctrl+Shift+B":"Auto Color","Ctrl+I":"Invert","Ctrl+Alt+Shift+B":"Black & White","Ctrl+2 / 3 / 4 / 5":"Select Channel: RGB / Red / Green / Blue"},"V":{"Ctrl+0":"Fit on Screen","Ctrl+1":"100% (Actual Pixels)","Ctrl++":"Zoom In","Ctrl+-":"Zoom Out","Ctrl+Space":"Temporary Zoom In","Ctrl+Alt+Space":"Temporary Zoom Out","Ctrl+R":"Rulers","Ctrl+;":"Guides","Ctrl+'":"Grid","Ctrl+H":"Show Extras","Ctrl+Shift+;":"Snap","Ctrl+Alt+;":"Lock Guides","Ctrl+Tab":"Next Document","F":"Cycle Screen Modes","Tab":"Hide Panels"},"X":{"Ctrl+F":"Repeat Last Filter","Ctrl+Alt+F":"Last Filter (with dialog)","Ctrl+Shift+A":"Camera Raw Filter","Ctrl+Shift+X":"Liquify","Ctrl+Alt+V":"Vanishing Point"},"M":{"Enter":"Commit Transform","Esc":"Cancel Transform","Shift (в Ctrl+T)":"Constrain Proportions","Alt (в Ctrl+T)":"Transform from Center","Ctrl+Alt+Shift (в Ctrl+T)":"Perspective Transform","Ctrl (в Ctrl+T)":"Distort","Ctrl+Shift (в Ctrl+T)":"Skew"},"N":{"Ctrl+Enter":"Commit Text","Ctrl+Shift+L":"Align Left","Ctrl+Shift+C":"Align Center","Ctrl+Shift+R":"Align Right","Ctrl+Shift+J":"Justify Last Line Left","Ctrl+Shift+F":"Justify All","Ctrl+Shift+>":"Increase Font Size","Ctrl+Shift+H":"Small Caps","Ctrl+Shift+K":"All Caps","Ctrl+Shift+U":"Underline","Ctrl+Shift+/":"Strikethrough","Ctrl+Shift++":"Superscript","Ctrl+Alt+Shift++":"Subscript","Alt+←":"Decrease Kerning / Tracking","Alt+→":"Increase Kerning / Tracking","Alt+↑":"Decrease Leading","Alt+↓":"Increase Leading","Ctrl+Alt+Shift+H":"Toggle Hyphenation"},"K":{"клик по кнопке маски":"Reveal All","Alt+клик по кнопке маски":"Hide All","клик по кнопке маски (с выделением)":"Reveal Selection","Alt+клик по кнопке маски (с выделением)":"Hide Selection","Меню: From Transparency":"From Transparency","ПКМ по маске → Delete":"Delete Layer Mask","ПКМ по маске → Apply":"Apply Layer Mask","Shift+клик по маске":"Disable Mask","клик по цепочке":"Unlink Mask","\\":"Rubylith Overlay","Alt+клик по маске":"View Mask","Shift+Alt+клик по маске":"View Mask as Rubylith","Ctrl+клик по маске":"Load Mask as Selection","Ctrl+Shift+клик по маске":"Add Mask to Selection","Ctrl+Alt+клик по маске":"Subtract Mask from Selection","Ctrl+Shift+Alt+клик по маске":"Intersect Mask with Selection","Ctrl+I":"Invert Mask","Alt (перетаскивая маску)":"Copy Mask to Another Layer","клик по кнопке маски (контур активен)":"Vector Mask: Reveal All","Меню: Rasterize Vector Mask":"Rasterize Vector Mask"},"O":{"Shift+Alt+N":"Normal","Shift+Alt+I":"Dissolve","Shift+Alt+Q":"Behind","Shift+Alt+R":"Clear","Shift+Alt+K":"Darken","Shift+Alt+M":"Multiply","Shift+Alt+B":"Color Burn","Shift+Alt+A":"Linear Burn","Shift+Alt+G":"Lighten","Shift+Alt+S":"Screen","Shift+Alt+D":"Color Dodge","Shift+Alt+W":"Linear Dodge (Add)","Shift+Alt+O":"Overlay","Shift+Alt+F":"Soft Light","Shift+Alt+H":"Hard Light","Shift+Alt+V":"Vivid Light","Shift+Alt+J":"Linear Light","Shift+Alt+Z":"Pin Light","Shift+Alt+L":"Hard Mix","Shift+Alt+E":"Difference","Shift+Alt+X":"Exclusion","Shift+Alt+U":"Hue","Shift+Alt+T":"Saturation","Shift+Alt+C":"Color","Shift+Alt+Y":"Luminosity"},"P":{"F5":"Brush Settings","F6":"Color","F7":"Layers Panel","F8":"Info","Alt+F9":"Actions"}},"ai":{"T":{"V":"Selection","A":"Direct Selection","P":"Pen","Shift+~":"Curvature","Shift+C":"Anchor Point","T":"Type","M":"Rectangle","L":"Ellipse","B":"Paintbrush","Shift+B":"Blob Brush","N":"Pencil","R":"Rotate","O":"Reflect","S":"Scale","E":"Free Transform","Shift+W":"Width","Shift+M":"Shape Builder","G":"Gradient","I":"Eyedropper","C":"Scissors","Shift+O":"Artboard","Z":"Zoom","H":"Hand","U":"Gradient Mesh","Shift+E":"Eraser Tool","K":"Live Paint Bucket","Shift+L":"Live Paint Selection","Shift+R":"Warp Tool","Shift+S":"Symbol Sprayer","Shift+P":"Perspective Grid Tool","Shift+V":"Perspective Selection","Y":"Magic Wand","Q":"Lasso Tool"},"P":{"+ / -":"Add / Delete Anchor Point","Alt (удерж.)":"Convert Anchor Point (temporary)","Ctrl (удерж.)":"Direct Selection (temporary)","Shift+клик":"Constrain to 45°","Ctrl+J":"Join","Ctrl+Alt+J":"Average","Ctrl+Alt+Shift+J":"Average and Join"},"C":{"D":"Default Fill and Stroke","X":"Toggle Fill / Stroke","Shift+X":"Swap Fill and Stroke","Shift+D":"Drawing Modes","/":"None","[ / ]":"Brush Size",",":"Apply Color",".":"Apply Gradient"},"O":{"Ctrl+G":"Group","Ctrl+Shift+G":"Ungroup","Ctrl+7":"Make Clipping Mask","Ctrl+8":"Make Compound Path","Ctrl+Alt+B":"Make Blend","Двойной клик по группе":"Isolation Mode","Esc":"Exit Isolation Mode","Ctrl+Alt+7":"Release Clipping Mask","Ctrl+Alt+8":"Release Compound Path","Ctrl+Alt+Shift+B":"Release Blend"},"E":{"Ctrl+C / X / V":"Copy / Cut / Paste","Ctrl+F":"Paste in Front","Ctrl+B":"Paste in Back","Ctrl+Shift+V":"Paste in Place","Ctrl+Alt+Shift+V":"Paste on All Artboards"},"F":{"Ctrl+N":"New","Ctrl+Shift+N":"New from Template","Ctrl+O":"Open","Ctrl+S":"Save","Ctrl+Shift+S":"Save As","Ctrl+Alt+S":"Save a Copy","Ctrl+Alt+Shift+S":"Save for Web (Legacy)","Ctrl+Shift+P":"Place","Ctrl+Alt+P":"Document Setup","Ctrl+W":"Close","Ctrl+K":"Preferences","Ctrl+Z":"Undo","Ctrl+Shift+Z":"Redo","Ctrl+Alt+Shift+K":"Keyboard Shortcuts","F12":"Revert"},"V":{"Ctrl+0":"Fit Artboard in Window","Ctrl+Alt+0":"Fit All in Window","Ctrl+1":"Actual Size","Ctrl++":"Zoom In","Ctrl+-":"Zoom Out","Space":"Temporary Hand Tool","Ctrl+Space":"Temporary Zoom Tool","Alt+колесо":"Zoom with Mouse Wheel","Ctrl+Y":"Outline / Preview","Ctrl+R":"Rulers","Ctrl+;":"Guides","Ctrl+U":"Smart Guides","Ctrl+'":"Grid","Tab":"Hide Panels","F":"Cycle Screen Modes","Ctrl+Shift+H":"Show / Hide Artboards","Ctrl+Alt+Y":"Pixel Preview","Ctrl+Alt+Shift+Y":"Overprint Preview","Ctrl+Shift+I":"Show / Hide Perspective Grid","Ctrl+5":"Make Guides","Ctrl+Alt+5":"Release Guides","Ctrl+Alt+;":"Lock Guides","Ctrl+Shift+'":"Snap to Grid","Ctrl+Alt+'":"Snap to Point","Ctrl+H":"Hide Edges","Ctrl+Shift+B":"Show / Hide Bounding Box"},"W":{"F5":"Brushes","F6":"Color","F7":"Layers","Ctrl+F9":"Gradient","Ctrl+F10":"Stroke","Shift+F6":"Appearance","Shift+F7":"Align","Shift+F8":"Transform","Ctrl+Shift+F9":"Pathfinder","Ctrl+Shift+F10":"Transparency","Shift+F5":"Graphic Styles","Ctrl+Shift+F11":"Symbols","Ctrl+Alt+6":"Control Panel"},"X":{"Ctrl+T":"Character","Ctrl+Alt+T":"Paragraph","Ctrl+Shift+O":"Create Outlines","Ctrl+Shift+>":"Increase Font Size","Alt+← / →":"Kerning / Tracking","Alt+↑ / ↓":"Leading","Ctrl+Shift+L / C / R":"Align Left / Center / Right","Ctrl+Shift+J":"Justify (last line left)","Ctrl+Shift+F":"Justify All Lines","Ctrl+Alt+Shift+H":"Toggle Auto Hyphenation","Shift+Alt+↑ / ↓":"Baseline Shift","Ctrl+Alt+Q":"Reset Kerning and Tracking","Ctrl+Shift+K":"All Caps","Ctrl+Shift+H":"Small Caps","Ctrl+Shift+U":"Underline","Ctrl+Shift+/":"Strikethrough","Ctrl+Shift++":"Superscript","Ctrl+Alt+Shift++":"Subscript","Ctrl+Shift+X":"Reset Horizontal Scale","Ctrl+Alt+I":"Show Hidden Characters"},"A":{"Shift (перетаскивая)":"Constrain Proportions","Alt (перетаскивая)":"Drag a Copy","Alt+клик":"Set Origin and Open Dialog","Стрелки":"Nudge","Space (рисуя)":"Reposition While Drawing","Ctrl+D":"Transform Again","Ctrl+Alt+Shift+D":"Transform Each","Ctrl+Shift+M":"Move"},"Q":{"Ctrl+Shift+E":"Apply Last Effect","Ctrl+Alt+Shift+E":"Last Effect (with dialog)","Ctrl+Alt+Shift+W":"Make Envelope with Warp","Ctrl+Alt+M":"Make Envelope with Mesh","Ctrl+Alt+C":"Make Envelope with Top Object"},"S":{"Ctrl+A":"Select All","Ctrl+Shift+A":"Deselect","Ctrl+Alt+A":"Select All Artboards","Ctrl+6":"Reselect","Shift+клик":"Add to Selection","Ctrl+Alt+]":"Select Next Object Above","Ctrl+Alt+[":"Select Next Object Below"},"L":{"Alt+клик по глазу":"Show Only This Layer","Ctrl+клик по глазу":"Outline Mode for One Layer","Alt+клик по названию слоя":"Select All Objects in Layer","Ctrl+]":"Bring Forward","Ctrl+[":"Send Backward","Ctrl+Shift+]":"Bring to Front","Ctrl+Shift+[":"Send to Back","Ctrl+2":"Lock Selection","Ctrl+3":"Hide Selection","Ctrl+Alt+2":"Unlock All","Ctrl+Alt+3":"Show All"}},"ae":{"T":{"V":"Selection","H":"Hand","Z":"Zoom","W":"Rotation","Y":"Pan Behind (Anchor Point)","C":"Camera Tools","Q":"Shape Tools","G":"Pen","T":"Type","Ctrl+P":"Puppet Pin","Ctrl+B":"Brush / Clone Stamp / Eraser","Alt+W":"Roto Brush","Space (удерж.)":"Temporary Hand Tool"},"S":{"P":"Position","S":"Scale","R":"Rotation","T":"Opacity","A":"Anchor Point","U":"Show Animated Properties","UU":"Show Modified Properties","E":"Effects","L":"Audio Levels","Shift+клавиша":"Add Property to View"},"K":{"Alt+Shift+P / S / R / T":"Set Keyframe at Current Time","F9":"Easy Ease","Shift+F9":"Easy Ease In","Ctrl+Shift+F9":"Easy Ease Out","J":"Previous Keyframe","K":"Next Keyframe","Shift+F3":"Graph Editor","Ctrl+Alt+K":"Keyframe Interpolation","Ctrl+Alt+R":"Time-Reverse Layer","Ctrl+Alt+T":"Enable Time Remapping","Alt+клик по секундомеру":"Enable Expression","Ctrl+Alt+F":"Freeze Frame"},"O":{"Enter":"Rename Layer","Ctrl+D":"Duplicate","Ctrl+Shift+D":"Split Layer","Ctrl+Shift+C":"Pre-compose","[":"Move Layer In Point to Current Time","]":"Move Layer Out Point to Current Time","Alt+[":"Trim In Point to Current Time","Alt+]":"Trim Out Point to Current Time","Ctrl+]":"Bring Layer Forward","Ctrl+[":"Send Layer Backward","Ctrl+Shift+]":"Bring Layer to Front","Ctrl+Shift+[":"Send Layer to Back","Ctrl+L":"Lock Layer","Ctrl+Y":"New Solid","Ctrl+Alt+Y":"New Adjustment Layer","Ctrl+Alt+Shift+Y":"New Null Object","Ctrl+Alt+Shift+C":"New Camera","Ctrl+Alt+Shift+T":"New Text Layer","Ctrl+Alt+Home":"Center Anchor Point in Layer Content","Ctrl+Shift+Y":"Solid Settings","0…9":"Set Layer Marker","F2":"Deselect All"},"M":{"M":"Mask Path","MM":"Mask Properties","F":"Mask Feather","Ctrl+Shift+I":"Invert Mask","Ctrl+G":"Group Shapes","Ctrl+Shift+G":"Ungroup Shapes","Двойной клик по инструменту":"Create Mask from Layer Bounds"},"W":{"Space":"Play/Pause","Numpad 0":"RAM Preview","B":"Work Area Start","N":"Work Area End","Home":"Go to Start","End":"Go to End","PgUp / PgDn":"Previous / Next Frame","Ctrl+← / →":"Previous / Next Frame","Shift+PgUp / PgDn":"Jump 10 Frames","I":"Go to Layer In Point","O":"Go to Layer Out Point",";":"Zoom Timeline (Frames / Full)","+ / -":"Zoom Timeline In / Out","Ctrl+0…9":"Set Composition Marker","Shift+0…9":"Go to Marker","Numpad *":"Add Marker During Preview","Ctrl+Shift+X":"Trim Comp to Work Area"},"V":{"Колесо мыши":"Zoom with Mouse Wheel",", / .":"Zoom Out / In","/":"100% Zoom","Shift+/":"Fit to Window","Ctrl+R":"Rulers","Ctrl+'":"Grid","Ctrl+;":"Guides","'":"Title/Action Safe","Ctrl+Shift+H":"Layer Controls","Tab":"Composition Mini-Flowchart","~":"Maximize Panel","Caps Lock":"Pause Preview Updates","Ctrl+\\":"Resize Window to Fit Screen","Ctrl+Alt+\\":"Move Window to Main Monitor and Resize","\\":"Toggle Composition/Timeline Panel","Shift+, / .":"Previous/Next Item in Active Viewer","СКМ":"Activate View in Multi-View (Middle-Click)"},"F":{"Ctrl+Alt+N":"New Project","Ctrl+N":"New Composition","Ctrl+K":"Composition Settings","Ctrl+O":"Open Project","Ctrl+S":"Save","Ctrl+Shift+S":"Save As","Ctrl+Alt+Shift+S":"Increment and Save","Ctrl+I":"Import File","Ctrl+Alt+I":"Import Multiple Files","Ctrl+/":"Add Footage to Composition","Ctrl+M":"Add to Render Queue","Ctrl+Alt+M":"Add to Adobe Media Encoder Queue","Ctrl+Z":"Undo","Ctrl+Shift+Z":"Redo","Ctrl+Alt+'":"Keyboard Shortcut Editor"},"E":{"F3":"Effect Controls","Ctrl+Shift+E":"Remove All Effects"},"P":{"F4":"Toggle Switches / Modes","Ctrl+0":"Project Panel","Ctrl+Alt+0":"Render Queue Panel","Ctrl+1":"Tools Panel","Ctrl+2":"Info Panel","Ctrl+3":"Preview Panel","Ctrl+4":"Audio Panel","Ctrl+5":"Effects & Presets Panel","Ctrl+6":"Character Panel","Ctrl+7":"Paragraph Panel","Ctrl+8":"Paint Panel","Ctrl+9":"Brushes Panel","Ctrl+F11":"Flowchart Panel","Shift+F10 / F11 / F12":"Go to Workspace","Ctrl+W":"Close Active Panel/Viewer","Ctrl+Shift+W":"Close All Panels of Active Type","Ctrl+Alt+Shift+N":"Create New Frame (Undocked)","Alt+Shift+, / .":"Previous/Next Panel in Active Frame"},"C":{"Ctrl+C":"Copy","Ctrl+X":"Cut","Ctrl+V":"Paste"}},"bl":{"V":{"СКМ":"Orbit","Shift+СКМ":"Pan","Numpad 1":"Front View","Numpad 3":"Right View","Numpad 7":"Top View","Numpad 5":"Perspective / Orthographic","Numpad 0":"Camera View","Numpad .":"View Selected","Home":"View All","Numpad /":"Local View","~":"View Pie Menu","Z":"Shading Pie Menu","Shift+Z":"Toggle Wireframe","Alt+Z":"Toggle X-Ray","Shift+C":"View All and Reset Cursor","Shift+ПКМ":"Place 3D Cursor","Shift+S":"Snap Pie Menu",".":"Pivot Point Pie Menu","N":"Sidebar","T":"Toolbar","Alt+B":"Clipping Border","Ctrl+Alt+Numpad 0":"Align Active Camera to View","Numpad 2":"Orbit Down","Numpad 4":"Orbit Left","Numpad 6":"Orbit Right","Numpad 8":"Orbit Up","Numpad +":"Zoom In (Numpad)","Numpad -":"Zoom Out (Numpad)","Ctrl+B":"Render Border","Ctrl+Alt+B":"Clear Render Border","Shift+~":"Fly/Walk Navigation",",":"Transform Orientation Pie","Ctrl+Numpad 1":"Back View","Ctrl+Numpad 3":"Left View","Ctrl+Numpad 7":"Bottom View","Ctrl+Numpad 0":"Set Active Object as Camera","Shift+Numpad 7":"Align View to Active (Top)","Shift+Numpad 1":"Align View to Active (Front)","Shift+Numpad 3":"Align View to Active (Right)","Alt+СКМ":"Orbit Snap to Axis","Shift+B":"Zoom Border","Shift+Alt+Z":"Toggle Overlays","Ctrl+Alt+Q":"Toggle Quad View"},"F":{"Ctrl+N":"New File","Ctrl+O":"Open","Ctrl+S":"Save","Ctrl+Shift+S":"Save As","Ctrl+Z":"Undo","Ctrl+Shift+Z":"Redo","F3":"Menu Search","F9":"Adjust Last Operation","Shift+R":"Repeat Last","F12":"Render Image","Ctrl+F12":"Render Animation","Ctrl+Space":"Toggle Maximize Area","Shift+F3":"Node Editor","Shift+F6":"Graph Editor","Shift+F10":"UV/Image Editor","Q":"Quick Favourites","Ctrl+PgUp / PgDn":"Switch Workspace","F1":"Context Help","F4":"File Context Menu","ПКМ":"Context Menu","Ctrl+Alt+Space":"Toggle Fullscreen Area","Ctrl+Alt+S":"Save Incremental","Ctrl+Q":"Quit","Ctrl+F11":"Play Rendered Animation","Shift+F1":"File Browser","Shift+F2":"Movie Clip Editor","Shift+F4":"Python Console","Shift+F5":"3D Viewport","Shift+F7":"Properties","Shift+F8":"Video Sequencer","Shift+F9":"Outliner","Shift+F11":"Text Editor","Shift+F12":"Dope Sheet"},"O":{"Tab":"Edit Mode","Ctrl+Tab":"Mode Pie Menu","A":"Select All","Alt+A":"Select None","B":"Box Select","Shift+A":"Add","Shift+D":"Duplicate Objects","X":"Delete","H":"Hide","M":"Move to Collection","Ctrl+J":"Join","Ctrl+P":"Parent","Ctrl+A":"Apply","Alt+G":"Clear Location","Ctrl+1…5":"Subdivision Surface","Alt+D":"Duplicate Linked","F2":"Rename Active Item","C":"Circle Select","Ctrl+I":"Select Inverse","Alt+P":"Clear Parent","Shift+H":"Hide Unselected","Alt+H":"Reveal Hidden","Shift+G":"Select Grouped","Shift+L":"Select Linked","Ctrl+L":"Link/Transfer Data","Alt+R":"Clear Rotation","Alt+S":"Clear Scale"},"M":{"1 / 2 / 3":"Vertex / Edge / Face Select Mode","Alt+клик":"Edge Loop Select","Ctrl+Alt+клик":"Edge Ring Select","L":"Select Linked Pick","Ctrl+Numpad +":"Select More","Shift+G":"Select Similar","E":"Extrude","I":"Inset Faces","Ctrl+R":"Loop Cut","Ctrl+B":"Bevel","K":"Knife","F":"Make Edge/Face","M":"Merge","X":"Delete","Ctrl+X":"Dissolve","P":"Separate","J":"Connect Vertex Path","Alt+S":"Shrink / Fatten","Ctrl+E":"Edge Menu","Shift+N":"Recalculate Normals","Alt+N":"Normals Menu","Ctrl+Shift+B":"Bevel Vertices","Ctrl+L":"Select Linked","Shift+L":"Deselect Linked","Alt+E":"Extrude Menu","V":"Rip","Y":"Split","Ctrl+V":"Vertex Context Menu","Ctrl+F":"Face Context Menu","Ctrl+T":"Triangulate Faces","Alt+V":"Rip Fill","I, I":"Inset Individual","Ctrl+Shift+M":"Select Mirror","Ctrl+клик":"Shortest Path Select","Ctrl+G":"Assign to Vertex Group","Ctrl+Alt+G":"Remove from Vertex Group"},"T":{"G":"Move","R":"Rotate","S":"Resize","X / Y / Z":"Constrain to Axis","Shift+X / Y / Z":"Exclude Axis (Plane Constraint)","Цифры":"Numeric Input","Ctrl (удерж.)":"Snap (hold)","Shift (удерж.)":"Precision Mode","Shift+Tab":"Toggle Snapping","O":"Proportional Editing","G, G":"Edge / Vertex Slide","Ctrl+M":"Mirror","Ctrl+Shift+Alt+S":"Shear","Shift+Alt+S":"To Sphere","R, R":"Trackball Rotation","B":"Set Snap Base","Alt+O":"Proportional Editing: Connected Only","Shift+O":"Proportional Falloff Pie"},"U":{"U":"UV Menu (Unwrap)","Ctrl+E":"Mark Seam","A":"Select All (UV)","L":"Select Linked Pick (UV)","1…4":"UV Select Modes","G / R / S":"Transform UV Islands","P":"Pin","Ctrl+P":"Pack Islands","Numpad .":"View Selected (UV)","Alt+V":"Stitch","Y":"Select Split","Shift+W":"Align Menu","Alt+N":"New Image","Alt+O":"Open Image","Alt+S":"Save Image","Shift+Alt+S":"Save Image As"},"S":{"Shift+A":"Add Node","Shift+D":"Duplicate Nodes","X":"Delete Nodes","Ctrl+X":"Cut Nodes","Shift+X":"Dissolve Nodes","Ctrl+C / Ctrl+V":"Copy / Paste Nodes","Ctrl+G":"Group Nodes","Tab":"Edit Group","Ctrl+J":"Frame Selected Nodes","M":"Mute Nodes","Ctrl+ПКМ":"Cut Links","Ctrl+Alt+G":"Ungroup Nodes","Ctrl+Alt+ПКМ":"Mute Links","Shift+ПКМ":"Insert Reroute","Shift+S":"Swap Node","Ctrl+H":"Toggle Hidden Node Sockets","H":"Collapse Node","Alt (удерж.)":"Disable Auto-Insert","Home":"Frame All","Alt+СКМ":"Move Backdrop","Alt+V":"Backdrop Zoom In","V":"Backdrop Zoom Out"},"A":{"Space":"Play Animation","Shift+Ctrl+Space":"Play Reverse","← / →":"Previous / Next Frame","↑ / ↓":"Jump to Keyframe","Shift+← / →":"Jump to Endpoint","I":"Insert Keyframe","K":"Keying Set Menu","Alt+I":"Delete Keyframe","G / S":"Move / Scale Keyframes","Shift+D":"Duplicate Keyframes","Ctrl+T":"Toggle Frames / Seconds","Ctrl+M":"Mirror Keyframes","P":"Set Preview Range","Alt+P":"Clear Preview Range","L":"Select Linked Keyframes","Ctrl+G":"Jump to Keyframes","M":"Add Time Marker","F2":"Rename Marker","Ctrl+F":"Find Channels","Ctrl+D":"Add Driver","Ctrl+Alt+D":"Remove Driver"},"R":{"Home":"View All","T":"Interpolation Mode","V":"Handle Type","Shift+E":"Extrapolation Mode","Ctrl+ПКМ":"Insert Keyframe","G / R / S":"Transform Keyframes","Shift+D":"Duplicate Keyframes","X":"Delete Keyframes","H":"Hide Curves","Ctrl+C / Ctrl+V":"Copy / Paste Keyframes","Ctrl+Shift+M":"Add F-Curve Modifier","Ctrl+E":"Set Keyframe Easing Type"},"P":{"F":"Brush Size","Shift+F":"Brush Strength","Ctrl+F":"Brush Rotation","[ / ]":"Brush Size ±","X":"Swap Colors","S":"Sample Color","ПКМ":"Brush Settings Popup","Shift+Space":"Brush Assets Search","Ctrl (удерж.)":"Invert Brush"},"N":{"Shift+A":"Add Action Strip","Shift+T":"Add Transition","Shift+K":"Add Sound Clip","Ctrl+G":"Add Meta-Strips","Ctrl+Alt+G":"Remove Meta-Strips","Y":"Split Strips","H":"Toggle Muting"},"W":{"C":"New Collection","Shift+M":"Link to Collection","Shift (перетаскивая)":"Parent by Drag","Alt+← / →":"Previous / Next Folder","Alt+↑":"Parent Folder"}}};
-const CTX={"ps":{"T":{"_":"","Space":"Окно документа · любой инструмент","D":"Окно документа · на маске слоя те же цвета","X":"Окно документа · на маске слоя те же цвета"},"B":{"_":"Кисть и другие инструменты на основе кисти","Alt+Backspace":"Слой или выделение","Ctrl+Backspace":"Слой или выделение","Alt+Shift+Backspace":"Слой или выделение","Shift+F5":"Слой или выделение","Shift++":"Перемещение или инструмент на основе кисти","Shift+-":"Перемещение или инструмент на основе кисти"},"S":{"_":"","Ctrl+клик по миниатюре":"Панель Layers · миниатюра слоя или маски","Shift+F6":"Есть активное выделение","Ctrl+Shift+I":"Есть активное выделение","Shift (выделяя)":"Инструменты выделения · во время протяжки","Alt (выделяя)":"Инструменты выделения · во время протяжки","Space (выделяя)":"Инструменты выделения · во время протяжки","Shift+F7":"Есть активное выделение"},"L":{"_":"","Alt+клик по глазу":"Панель Layers · значок глаза","Ctrl+Alt+G":"Панель Layers · слой выше другого слоя","Alt+]":"Панель Layers","Alt+[":"Панель Layers","Двойной клик по строке слоя":"Панель Layers · свободная область строки, не миниатюра и не имя","Двойной клик по миниатюре смарт-объекта":"Панель Layers · миниатюра слоя со значком смарт-объекта в углу"},"M":{"_":"Режим Free Transform (после вызова трансформации)","Enter":"Free Transform или Crop","Esc":"Free Transform или Crop"},"N":{"_":"Текстовый слой · режим правки текста","Ctrl+Enter":"Текстовый слой · режим правки"},"E":{"_":"","Ctrl+Shift+F":"Сразу после фильтра, коррекции или мазка","Ctrl+Alt+Shift+V":"Есть выделение и содержимое в буфере","Ctrl+Alt+Shift+C":"Слой, не «Задний план»","Ctrl+Alt+T":"Активный слой"},"V":{"_":"","Ctrl+Tab":"Открыто несколько документов"},"C":{"_":"","Ctrl+2 / 3 / 4 / 5":"Панель Channels · документ RGB"},"F":{"_":"","F12":"Документ сохранён хотя бы раз"},"K":{"_":"Панель Layers · миниатюра маски слоя","клик по кнопке маски":"Панель Layers · кнопка «Добавить маску», выделения нет","Alt+клик по кнопке маски":"Панель Layers · кнопка «Добавить маску», выделения нет","клик по кнопке маски (с выделением)":"Панель Layers · кнопка «Добавить маску», есть активное выделение","Alt+клик по кнопке маски (с выделением)":"Панель Layers · кнопка «Добавить маску», есть активное выделение","Меню: From Transparency":"Меню Layer → Layer Mask · слой с прозрачными областями","клик по цепочке":"Панель Layers · значок цепочки между миниатюрами слоя и маски","\\":"Выбрана маска слоя, окно документа","Ctrl+I":"Панель Layers · выбрана миниатюра маски","Alt (перетаскивая маску)":"Панель Layers · перетаскивание миниатюры маски на другой слой","клик по кнопке маски (контур активен)":"Активен рабочий контур (Work Path) или инструмент Перо/Фигура в режиме Path","Меню: Rasterize Vector Mask":"Layer → Rasterize → Vector Mask · у слоя есть векторная маска"},"O":{"_":"Активный инструмент на основе кисти или Перемещение · фокус не в поле ввода режима наложения","Shift+Alt+Q":"Инструмент на основе кисти · слой с разрешённой прозрачностью, не «Задний план»","Shift+Alt+R":"Инструмент на основе кисти · слой с разрешённой прозрачностью, не «Задний план»"}},"ai":{"P":{"_":"Инструмент «Перо»","+ / -":"Контур на холсте","Ctrl+J":"Выделены концы открытых контуров","Ctrl+Alt+J":"Выделены опорные точки","Ctrl+Alt+Shift+J":"Выделены концевые точки открытых контуров"},"C":{"_":"","[ / ]":"Кисть, Клякса, Ластик","/":"Активный атрибут: заливка или обводка",",":"Выделен объект · активна заливка или обводка",".":"Выделен объект · активна заливка или обводка"},"O":{"_":"","Ctrl+7":"Выделены маскирующий объект и содержимое","Ctrl+8":"Выделены два и больше контура","Ctrl+Alt+B":"Выделены два и больше объекта","Двойной клик по группе":"Окно документа · группа","Esc":"Режим изоляции","Ctrl+Alt+7":"Выделена обтравочная группа","Ctrl+Alt+8":"Выделен составной контур","Ctrl+Alt+Shift+B":"Выделен переход (Blend)"},"E":{"_":"","Ctrl+F":"Объект в буфере обмена","Ctrl+B":"Объект в буфере обмена","Ctrl+Shift+V":"Объект в буфере обмена","Ctrl+Alt+Shift+V":"Объект в буфере обмена, несколько артбордов"},"V":{"_":"","Space":"Окно документа · любой инструмент, кроме ввода текста","Ctrl+Space":"Окно документа · любой инструмент","Alt+колесо":"Окно документа","Ctrl+5":"Выделен объект","Ctrl+Alt+5":"Выбраны направляющие · они не закреплены","Ctrl+Alt+;":"Окно документа","Ctrl+Shift+'":"Окно документа","Ctrl+Alt+'":"Окно документа","Ctrl+H":"Выделен объект","Ctrl+Shift+B":"Выделен объект"},"X":{"_":"Выделенный текст или текстовый курсор","Ctrl+T":"","Ctrl+Alt+T":"","Ctrl+Shift+O":"Выделен текстовый объект","Ctrl+Alt+I":"Документ с текстом"},"A":{"_":"Во время перетаскивания объекта","Alt+клик":"Инструменты «Поворот», «Масштаб», «Отражение»","Стрелки":"Выделен объект","Space (рисуя)":"Во время рисования фигуры","Ctrl+D":"После трансформации объекта"},"Q":{"_":"","Ctrl+Shift+E":"Выделен объект · в сессии уже применялся эффект","Ctrl+Alt+Shift+E":"Выделен объект · в сессии уже применялся эффект","Ctrl+Alt+Shift+W":"Выделен объект","Ctrl+Alt+M":"Выделен объект","Ctrl+Alt+C":"Выделены объект и верхняя фигура-оболочка"},"F":{"_":"","F12":"Документ сохранён хотя бы раз"},"W":{"_":""},"S":{"Ctrl+Alt+A":"Монтажные области","Ctrl+6":"После выделения по признаку (Select → Same)","Shift+клик":"Инструмент «Выделение»","Ctrl+Alt+]":"Выделен объект","Ctrl+Alt+[":"Выделен объект"},"L":{"Alt+клик по глазу":"Панель Layers · значок глаза","Ctrl+клик по глазу":"Панель Layers · значок глаза","Alt+клик по названию слоя":"Панель Layers · название слоя"}},"ae":{"T":{"_":"","Space (удерж.)":"Окно Composition · любой инструмент","G":"Окно Composition · обычный или Shape-слой","Q":"Окно Composition · Shape-слой","C":"Окно Composition · 3D-слой","Alt+W":"Окно Composition · слой с видео","Ctrl+P":"Окно Composition · выделен слой","Ctrl+B":"Окно Composition · выделен слой"},"S":{"_":"Timeline · выделен слой"},"K":{"_":"Timeline · выделен слой","F9":"Timeline · выделены ключи","Shift+F9":"Timeline · выделены ключи","Ctrl+Shift+F9":"Timeline · выделены ключи","Ctrl+Alt+K":"Timeline · выделены ключи","J":"Timeline · свойство с ключами","K":"Timeline · свойство с ключами","Shift+F3":"Timeline","Alt+клик по секундомеру":"Timeline · свойство слоя"},"O":{"_":"Timeline · выделен слой","Ctrl+Y":"Окно Composition или Timeline","Ctrl+Alt+Y":"Окно Composition или Timeline","Ctrl+Alt+Shift+Y":"Окно Composition или Timeline","Ctrl+Alt+Shift+C":"Окно Composition или Timeline","Ctrl+Alt+Shift+T":"Окно Composition или Timeline","F2":"Timeline"},"M":{"_":"Timeline · выделена маска","Ctrl+G":"Timeline · Shape-слой","Ctrl+Shift+G":"Timeline · Shape-слой","Двойной клик по инструменту":"Панель инструментов · выделен слой"},"W":{"_":"Timeline или Composition","I":"Timeline · выделен слой","O":"Timeline · выделен слой",";":"Timeline","+ / -":"Timeline"},"V":{"_":"Окно Composition","~":"Панель под курсором","Caps Lock":""},"F":{"_":"","Ctrl+/":"Панель Project · выделен элемент"},"E":{"_":"","F3":"Timeline · выделен слой","Ctrl+Shift+E":"Timeline · выделен слой"},"P":{"F4":"Timeline"}},"bl":{"V":{"_":"3D Viewport","Shift+Numpad 7":"3D Viewport · Edit Mode, есть активная грань","Shift+Numpad 1":"3D Viewport · Edit Mode, есть активная грань","Shift+Numpad 3":"3D Viewport · Edit Mode, есть активная грань"},"F":{"_":"Любой редактор","F4":"Outliner или File Browser"},"O":{"_":"3D Viewport · Object Mode","Tab":"3D Viewport","Ctrl+Tab":"3D Viewport"},"M":{"_":"3D Viewport · Edit Mode","I, I":"3D Viewport · Edit Mode, во время Inset"},"T":{"_":"3D Viewport","G, G":"3D Viewport · Edit Mode","Shift+Alt+S":"3D Viewport · Edit Mode","R, R":"3D Viewport · во время поворота (R)","B":"3D Viewport · во время перемещения, привязка включена","Alt+O":"3D Viewport · Edit Mode","Shift+O":"3D Viewport · Edit Mode"},"U":{"_":"UV Editor","U":"3D Viewport · Edit Mode","Ctrl+E":"3D Viewport · Edit Mode","Alt+N":"Image Editor","Alt+O":"Image Editor","Alt+S":"Image Editor","Shift+Alt+S":"Image Editor"},"S":{"_":"Node Editor (Shader Editor)","Alt+СКМ":"Compositor · включён Backdrop","Alt+V":"Compositor · включён Backdrop","V":"Compositor · включён Backdrop"},"A":{"_":"Timeline / 3D Viewport","G / S":"Dope Sheet","Shift+D":"Dope Sheet","I":"3D Viewport","K":"3D Viewport","Alt+I":"3D Viewport","Ctrl+T":"Timeline / Dope Sheet","Ctrl+M":"Timeline / Dope Sheet","P":"Timeline / Dope Sheet","Alt+P":"Timeline / Dope Sheet","L":"Timeline / Dope Sheet","Ctrl+G":"Timeline / Dope Sheet","M":"Timeline / Dope Sheet","F2":"Timeline / Dope Sheet","Ctrl+F":"Timeline / Dope Sheet","Ctrl+D":"Любой редактор · курсор над полем свойства","Ctrl+Alt+D":"Любой редактор · курсор над полем свойства"},"R":{"_":"Graph Editor"},"P":{"_":"3D Viewport · Texture Paint"},"N":{"_":"NLA Editor"},"W":{"_":"Outliner","C":"Outliner · Scene Collection","Shift+M":"3D Viewport или Outliner","Shift (перетаскивая)":"Outliner","Alt+← / →":"File Browser","Alt+↑":"File Browser"}}};
+const CTX={"ps":{"T":{"_":"","Space":"Окно документа · любой инструмент","D":"Окно документа · на маске слоя те же цвета","X":"Окно документа · на маске слоя те же цвета"},"B":{"_":"Кисть и другие инструменты на основе кисти","Alt+Backspace":"Слой или выделение","Ctrl+Backspace":"Слой или выделение","Alt+Shift+Backspace":"Слой или выделение","Shift+F5":"Слой или выделение","Shift++":"Перемещение или инструмент на основе кисти","Shift+-":"Перемещение или инструмент на основе кисти"},"S":{"_":"","Ctrl+клик по миниатюре":"Панель Layers · миниатюра слоя или маски","Shift+F6":"Есть активное выделение","Ctrl+Shift+I":"Есть активное выделение","Shift (выделяя)":"Инструменты выделения · во время протяжки","Alt (выделяя)":"Инструменты выделения · во время протяжки","Space (выделяя)":"Инструменты выделения · во время протяжки","Shift+F7":"Есть активное выделение"},"L":{"_":"","Ctrl+Shift+J":"Окно документа · есть выделение (не режим правки текста)","Alt+клик по глазу":"Панель Layers · значок глаза","Ctrl+Alt+G":"Панель Layers · слой выше другого слоя","Alt+]":"Панель Layers","Alt+[":"Панель Layers","Двойной клик по строке слоя":"Панель Layers · свободная область строки, не миниатюра и не имя","Двойной клик по миниатюре смарт-объекта":"Панель Layers · миниатюра слоя со значком смарт-объекта в углу"},"M":{"_":"Режим Free Transform (после вызова трансформации)","Enter":"Free Transform или Crop","Esc":"Free Transform или Crop"},"N":{"_":"Текстовый слой · режим правки текста","Ctrl+Enter":"Текстовый слой · режим правки"},"E":{"_":"","Ctrl+Shift+F":"Сразу после фильтра, коррекции или мазка","Ctrl+Shift+C":"Окно документа · не режим правки текста","Ctrl+Alt+Shift+V":"Есть выделение и содержимое в буфере","Ctrl+Alt+Shift+C":"Слой, не «Задний план»","Ctrl+Alt+T":"Активный слой"},"V":{"_":"","Ctrl+Tab":"Открыто несколько документов"},"C":{"_":"","Ctrl+I":"Окно документа · выбран слой/изображение (не маска)","Ctrl+Shift+U":"Окно документа · не режим правки текста","Ctrl+Shift+L":"Окно документа · не режим правки текста","Ctrl+2 / 3 / 4 / 5":"Панель Channels · документ RGB"},"F":{"_":"","F12":"Документ сохранён хотя бы раз"},"K":{"_":"Панель Layers · миниатюра маски слоя","клик по кнопке маски":"Панель Layers · кнопка «Добавить маску», выделения нет","Alt+клик по кнопке маски":"Панель Layers · кнопка «Добавить маску», выделения нет","клик по кнопке маски (с выделением)":"Панель Layers · кнопка «Добавить маску», есть активное выделение","Alt+клик по кнопке маски (с выделением)":"Панель Layers · кнопка «Добавить маску», есть активное выделение","Меню: From Transparency":"Меню Layer → Layer Mask · слой с прозрачными областями","клик по цепочке":"Панель Layers · значок цепочки между миниатюрами слоя и маски","\\":"Выбрана маска слоя, окно документа","Ctrl+I":"Панель Layers · выбрана миниатюра маски","Alt (перетаскивая маску)":"Панель Layers · перетаскивание миниатюры маски на другой слой","клик по кнопке маски (контур активен)":"Активен рабочий контур (Work Path) или инструмент Перо/Фигура в режиме Path","Меню: Rasterize Vector Mask":"Layer → Rasterize → Vector Mask · у слоя есть векторная маска"},"O":{"_":"Активный инструмент на основе кисти или Перемещение · фокус не в поле ввода режима наложения","Shift+Alt+Q":"Инструмент на основе кисти · слой с разрешённой прозрачностью, не «Задний план»","Shift+Alt+R":"Инструмент на основе кисти · слой с разрешённой прозрачностью, не «Задний план»"}},"ai":{"P":{"_":"Инструмент «Перо»","+ / -":"Контур на холсте","Ctrl+J":"Выделены концы открытых контуров","Ctrl+Alt+J":"Выделены опорные точки","Ctrl+Alt+Shift+J":"Выделены концевые точки открытых контуров"},"C":{"_":"","[ / ]":"Кисть, Клякса, Ластик","/":"Активный атрибут: заливка или обводка",",":"Выделен объект · активна заливка или обводка",".":"Выделен объект · активна заливка или обводка"},"O":{"_":"","Ctrl+7":"Выделены маскирующий объект и содержимое","Ctrl+8":"Выделены два и больше контура","Ctrl+Alt+B":"Выделены два и больше объекта","Двойной клик по группе":"Окно документа · группа","Esc":"Режим изоляции","Ctrl+Alt+7":"Выделена обтравочная группа","Ctrl+Alt+8":"Выделен составной контур","Ctrl+Alt+Shift+B":"Выделен переход (Blend)"},"E":{"_":"","Ctrl+F":"Объект в буфере обмена","Ctrl+B":"Объект в буфере обмена","Ctrl+Shift+V":"Объект в буфере обмена","Ctrl+Alt+Shift+V":"Объект в буфере обмена, несколько артбордов"},"V":{"_":"","Space":"Окно документа · любой инструмент, кроме ввода текста","Ctrl+Space":"Окно документа · любой инструмент","Alt+колесо":"Окно документа","Ctrl+5":"Выделен объект","Ctrl+Alt+5":"Выбраны направляющие · они не закреплены","Ctrl+Alt+;":"Окно документа","Ctrl+Shift+'":"Окно документа","Ctrl+Alt+'":"Окно документа","Ctrl+H":"Выделен объект","Ctrl+Shift+B":"Выделен объект"},"X":{"_":"Выделенный текст или текстовый курсор","Ctrl+T":"","Ctrl+Alt+T":"","Ctrl+Shift+O":"Выделен текстовый объект","Ctrl+Alt+I":"Документ с текстом"},"A":{"_":"Во время перетаскивания объекта","Alt+клик":"Инструменты «Поворот», «Масштаб», «Отражение»","Стрелки":"Выделен объект","Space (рисуя)":"Во время рисования фигуры","Ctrl+D":"После трансформации объекта"},"Q":{"_":"","Ctrl+Shift+E":"Выделен объект · в сессии уже применялся эффект","Ctrl+Alt+Shift+E":"Выделен объект · в сессии уже применялся эффект","Ctrl+Alt+Shift+W":"Выделен объект","Ctrl+Alt+M":"Выделен объект","Ctrl+Alt+C":"Выделены объект и верхняя фигура-оболочка"},"F":{"_":"","F12":"Документ сохранён хотя бы раз"},"W":{"_":""},"S":{"Ctrl+Alt+A":"Монтажные области","Ctrl+6":"После выделения по признаку (Select → Same)","Shift+клик":"Инструмент «Выделение»","Ctrl+Alt+]":"Выделен объект","Ctrl+Alt+[":"Выделен объект"},"L":{"Alt+клик по глазу":"Панель Layers · значок глаза","Ctrl+клик по глазу":"Панель Layers · значок глаза","Alt+клик по названию слоя":"Панель Layers · название слоя"}},"ae":{"T":{"_":"","Space (удерж.)":"Окно Composition · любой инструмент","G":"Окно Composition · обычный или Shape-слой","Q":"Окно Composition · Shape-слой","C":"Окно Composition · 3D-слой","Alt+W":"Окно Composition · слой с видео","Ctrl+P":"Окно Composition · выделен слой","Ctrl+B":"Окно Composition · выделен слой"},"S":{"_":"Timeline · выделен слой"},"K":{"_":"Timeline · выделен слой","F9":"Timeline · выделены ключи","Shift+F9":"Timeline · выделены ключи","Ctrl+Shift+F9":"Timeline · выделены ключи","Ctrl+Alt+K":"Timeline · выделены ключи","J":"Timeline · свойство с ключами","K":"Timeline · свойство с ключами","Shift+F3":"Timeline","Alt+клик по секундомеру":"Timeline · свойство слоя"},"O":{"_":"Timeline · выделен слой","Ctrl+Y":"Окно Composition или Timeline","Ctrl+Alt+Y":"Окно Composition или Timeline","Ctrl+Alt+Shift+Y":"Окно Composition или Timeline","Ctrl+Alt+Shift+C":"Окно Composition или Timeline","Ctrl+Alt+Shift+T":"Окно Composition или Timeline","F2":"Timeline"},"M":{"_":"Timeline · выделена маска","Ctrl+G":"Timeline · Shape-слой","Ctrl+Shift+G":"Timeline · Shape-слой","Двойной клик по инструменту":"Панель инструментов · выделен слой"},"W":{"_":"Timeline или Composition","I":"Timeline · выделен слой","O":"Timeline · выделен слой",";":"Timeline","+ / -":"Timeline"},"V":{"_":"Окно Composition","~":"Панель под курсором","Caps Lock":""},"F":{"_":"","Ctrl+/":"Панель Project · выделен элемент"},"E":{"_":"","F3":"Timeline · выделен слой","Ctrl+Shift+E":"Timeline · выделен слой"},"P":{"F4":"Timeline"}},"bl":{"V":{"_":"3D Viewport","Shift+Numpad 7":"3D Viewport · Edit Mode, есть активная грань","Shift+Numpad 1":"3D Viewport · Edit Mode, есть активная грань","Shift+Numpad 3":"3D Viewport · Edit Mode, есть активная грань"},"F":{"_":"Любой редактор","F4":"Outliner или File Browser"},"O":{"_":"3D Viewport · Object Mode","Tab":"3D Viewport","Ctrl+Tab":"3D Viewport"},"M":{"_":"3D Viewport · Edit Mode","I, I":"3D Viewport · Edit Mode, во время Inset"},"T":{"_":"3D Viewport","G, G":"3D Viewport · Edit Mode","Shift+Alt+S":"3D Viewport · Edit Mode","R, R":"3D Viewport · во время поворота (R)","B":"3D Viewport · во время перемещения, привязка включена","Alt+O":"3D Viewport · Edit Mode","Shift+O":"3D Viewport · Edit Mode"},"U":{"_":"UV Editor","U":"3D Viewport · Edit Mode","Ctrl+E":"3D Viewport · Edit Mode","Alt+N":"Image Editor","Alt+O":"Image Editor","Alt+S":"Image Editor","Shift+Alt+S":"Image Editor"},"S":{"_":"Node Editor (Shader Editor)","Alt+СКМ":"Compositor · включён Backdrop","Alt+V":"Compositor · включён Backdrop","V":"Compositor · включён Backdrop"},"A":{"_":"Timeline / 3D Viewport","G / S":"Dope Sheet","Shift+D":"Dope Sheet","I":"3D Viewport","K":"3D Viewport","Alt+I":"3D Viewport","Ctrl+T":"Timeline / Dope Sheet","Ctrl+M":"Timeline / Dope Sheet","P":"Timeline / Dope Sheet","Alt+P":"Timeline / Dope Sheet","L":"Timeline / Dope Sheet","Ctrl+G":"Timeline / Dope Sheet","M":"Timeline / Dope Sheet","F2":"Timeline / Dope Sheet","Ctrl+F":"Timeline / Dope Sheet","Ctrl+D":"Любой редактор · курсор над полем свойства","Ctrl+Alt+D":"Любой редактор · курсор над полем свойства"},"R":{"_":"Graph Editor"},"P":{"_":"3D Viewport · Texture Paint"},"N":{"_":"NLA Editor"},"W":{"_":"Outliner","C":"Outliner · Scene Collection","Shift+M":"3D Viewport или Outliner","Shift (перетаскивая)":"Outliner","Alt+← / →":"File Browser","Alt+↑":"File Browser"}}};
 const zoom=HAS_D3?d3.zoom().scaleExtent([.2,4]).on("zoom",e=>{root.attr("transform",e.transform);wiggle(e.transform.k)}):null;
 if(HAS_D3){svg.call(zoom);svg.on("click",()=>{if(sel)say("Выбор снят");gClear();sel=null;info();refresh();autoView()})}
 let popOnly=false;
@@ -771,6 +770,7 @@ function load(key){
  const pop=POP[key]||new Set();
  D=p.D.map(([c,k,n,d])=>{const id=c+":"+k;const cx=CTX[key]&&CTX[key][c];const ctx=cx?(cx[k]!==undefined?cx[k]:(cx._||"")):"";return{id,c,k,n,d,ctx,pop:pop.has(id)}});
  active=new Set(Object.keys(C));sel=null;hov=null;kbSel=null;gHits=null;kbHits=null;{const q=$("#gq");if(q)q.value=""}graphStale=(view==="list");resetList();
+ trainCats=null;trCats=null;   // категории прошлой программы к новой не относятся
  const hubs=Object.keys(C).map(c=>({id:"hub:"+c,hub:1,c}));
  nodes=[...hubs,...D];byId=new Map(nodes.map(n=>[n.id,n]));
  navOrder=Object.keys(C).flatMap(c=>[byId.get("hub:"+c),...D.filter(d=>d.c===c)]);rov=navOrder[0]?navOrder[0].id:null;
@@ -847,7 +847,7 @@ function refresh(){
  if(!byId.get(rov)||!navList().some(x=>x.id===rov)){const l=navList();rov=l.length?l[0].id:null}
  node.attr("tabindex",d=>d.id===rov?0:-1).attr("aria-pressed",d=>sel&&sel.id===d.id?"true":"false").attr("aria-hidden",d=>active.has(d.c)&&(!popOnly||d.hub||d.pop)?null:"true");
 }
-const btn=x=>`<button class="r" data-i="${x.id}"><kbd>${x.k}</kbd> ${colorParens(x.n,ink(C[x.c][1]))}</button>`;
+const btn=x=>`<button class="r" data-i="${x.id}"><kbd>${lEsc(x.k)}</kbd> ${colorParens(lEsc(x.n),ink(C[x.c][1]))}</button>`;
 function info(){
  kbSel=null;kbHits=null;
  const d=sel;
@@ -858,10 +858,10 @@ function info(){
   const pr=parseCombo(d.k)?`<button id="prB" style="background:${cc};border-color:${cc};color:${inkOn(cc)}">Потренировать эту клавишу ►</button>`:`<p class="m">${/^Меню/.test(d.k)?"У этой команды нет горячей клавиши: она вызывается только из меню, поэтому в тренажёр не попадает.":"Тренировка для этого сочетания недоступна (неоднозначно для клавиатуры или перехватывается браузером)."}</p>`;
   const toList=LIST_OK[cur]?`<button id="toListB" class="lgr">Показать в списке</button>`:"";
   const lg=LONG[cur]&&LONG[cur][d.c]&&LONG[cur][d.c][d.k];
-   const desc=colorParens(lg?`<div class="lg" style="--cc:${ct}">${mdh(lg)}</div>`:`<p>${d.d}</p>`,ct);
+   const desc=colorParens(lg?`<div class="lg" style="--cc:${ct}">${mdh(lg)}</div>`:`<p>${lEsc(d.d)}</p>`,ct);
   const en=EN[cur]&&EN[cur][d.c]&&EN[cur][d.c][d.k];
-  const title=colorParens(en?`${d.n} <span style="color:var(--mut);font-weight:400">/ ${en}</span>`:d.n,ct);
-  P.innerHTML=`<p class="m">${PROG[cur].name} · ${C[d.c][0]}</p>${d.ctx?`<p class="m">Где: ${colorParens(d.ctx,ct)}</p>`:""}<kbd>${d.k}</kbd><h2 style="color:${ct}">${title}</h2>${desc}`+pr+toList+(topicsOf(d.id).length?`<p class="m">Входит в тему</p>`+topicsOf(d.id).map(t=>`<button class="r" data-totopic="${t.id}">${t.name} →</button>`).join(""):"")+(r.length?`<p class="m">Связано</p>`+r.map(btn).join(""):"")}
+  const title=colorParens(en?`${lEsc(d.n)} <span style="color:var(--mut);font-weight:400">/ ${lEsc(en)}</span>`:lEsc(d.n),ct);
+  P.innerHTML=`<p class="m">${PROG[cur].name} · ${C[d.c][0]}</p>${d.ctx?`<p class="m">Где: ${colorParens(lEsc(d.ctx),ct)}</p>`:""}<kbd>${lEsc(d.k)}</kbd><h2 style="color:${ct}">${title}</h2>${desc}`+pr+toList+(topicsOf(d.id).length?`<p class="m">Входит в тему</p>`+topicsOf(d.id).map(t=>`<button class="r" data-totopic="${lEsc(t.id)}">${lEsc(t.name)} →</button>`).join(""):"")+(r.length?`<p class="m">Связано</p>`+r.map(btn).join(""):"")}
  P.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>selectNode(byId.get(b.dataset.i),true));
  const pb=$("#prB");if(pb)pb.onclick=()=>startTrainer([d],null,"recall");
  P.querySelectorAll("[data-totopic]").forEach(b=>b.onclick=()=>showTopic(b.dataset.totopic));
@@ -920,7 +920,7 @@ document.querySelectorAll("#scaleBar input[type=range],#pscale input[type=range]
 
 /* ---- Тренажёр ---- */
 const MODC=new Set(["ControlLeft","ControlRight","ShiftLeft","ShiftRight","AltLeft","AltRight","MetaLeft","MetaRight"]);
-const NAMED={"Tab":"Tab","Enter":"Enter","Esc":"Escape","Space":"Space","Backspace":"Backspace","Home":"Home","End":"End","CapsLock":"CapsLock","Caps Lock":"CapsLock","PgUp":"PageUp","PgDn":"PageDown","~":"Backquote","[":"BracketLeft","]":"BracketRight",";":"Semicolon",".":"Period","/":"Slash","\\":"Backslash","-":"Minus","+":"Equal","'":"Quote",">":"Period","<":"Comma","Numpad +":"NumpadAdd","Numpad -":"NumpadSubtract","Numpad .":"NumpadDecimal","Numpad /":"NumpadDivide",",":"Comma","↑":"ArrowUp","↓":"ArrowDown","←":"ArrowLeft","→":"ArrowRight"};
+const NAMED={"Tab":"Tab","Enter":"Enter","Esc":"Escape","Space":"Space","Backspace":"Backspace","Home":"Home","End":"End","CapsLock":"CapsLock","Caps Lock":"CapsLock","PgUp":"PageUp","PgDn":"PageDown","~":"Backquote","[":"BracketLeft","]":"BracketRight",";":"Semicolon",".":"Period","/":"Slash","\\":"Backslash","-":"Minus","+":"Equal","'":"Quote",">":"Period","<":"Comma","Numpad +":"NumpadAdd","Numpad -":"NumpadSubtract","Numpad .":"NumpadDecimal","Numpad /":"NumpadDivide","Numpad *":"NumpadMultiply",",":"Comma","↑":"ArrowUp","↓":"ArrowDown","←":"ArrowLeft","→":"ArrowRight"};
 const EXCL=/\s\/\s|…|\(|(\w+),\s*\1\b|клик|ПКМ|ЛКМ|СКМ|олесо|Стрелки|Цифры|клавиша/i;
 function tok2code(t){
  if(NAMED[t])return NAMED[t];
@@ -930,7 +930,7 @@ function tok2code(t){
  const m=t.match(/^Numpad\s*([0-9])$/);if(m)return"Numpad"+m[1];
  return null;
 }
-const RESERVED=new Set(["Ctrl+N","Ctrl+W","Ctrl+T","Ctrl+Shift+T","Ctrl+Shift+N","Ctrl+Tab","Esc","F5","F1","Ctrl+Shift+P"]);
+const RESERVED=new Set(["Ctrl+N","Ctrl+W","Ctrl+T","Ctrl+Shift+T","Ctrl+Shift+N","Ctrl+Tab","Esc","F1","F5","F11","F12","Ctrl+Shift+P","Ctrl+Shift+I","Ctrl+Shift+J","Ctrl+Shift+C"]);
 function parseCombo(k){
  if(RESERVED.has(k)||EXCL.test(k)||/^(\w)\1$/.test(k))return null;
  let s=k,ctrl=0,shift=0,alt=0;
@@ -942,7 +942,10 @@ function parseCombo(k){
  }
  if(!s)return null;
  const code=tok2code(s);
- return code?{code,ctrl,shift,alt}:null;
+ if(!code)return null;
+ if(ctrl&&!alt&&/^Digit[0-9]$/.test(code))return null; // вкладки/зум браузера (Ctrl+0…9)
+ if(alt&&!ctrl&&!shift&&(code==="ArrowLeft"||code==="ArrowRight"))return null; // назад/вперёд в браузере
+ return {code,ctrl,shift,alt};
 }
 function splitCombo(k){let s=k,ctrl=0,shift=0,alt=0;for(;;){if(s.startsWith("Ctrl+")){ctrl=1;s=s.slice(5)}else if(s.startsWith("Shift+")){shift=1;s=s.slice(6)}else if(s.startsWith("Alt+")){alt=1;s=s.slice(4)}else break}return{ctrl,shift,alt,main:s}}
 (function(){let n=0,t=0;Object.keys(PROG).forEach(p=>PROG[p].D.forEach(d=>{t++;if(!parseCombo(d[1]))n++}));const e=document.getElementById("hpExcl");if(e)e.textContent=n+" из "+t})();
@@ -975,6 +978,8 @@ function resolveKeys(k){
  return{ctrl,shift,alt,keys,mouse};
 }
 function hexA(hex,a){const h=hex.replace("#","");const r=parseInt(h.substring(0,2),16),g=parseInt(h.substring(2,4),16),b=parseInt(h.substring(4,6),16);return`rgba(${r},${g},${b},${a})`}
+/* Экранирование текста перед вставкой в innerHTML: в данных не должно быть сырых < > & " */
+const escHTML=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 
 /* ---- Клавиатура и мышь ---- */
 const KB_FROW=[{c:"Escape",l:"Esc"},null,{c:"F1",l:"F1"},{c:"F2",l:"F2"},{c:"F3",l:"F3"},{c:"F4",l:"F4"},null,{c:"F5",l:"F5"},{c:"F6",l:"F6"},{c:"F7",l:"F7"},{c:"F8",l:"F8"},null,{c:"F9",l:"F9"},{c:"F10",l:"F10"},{c:"F11",l:"F11"},{c:"F12",l:"F12"}];
@@ -1081,7 +1086,7 @@ function comboLabel(rk){
  parts.push(CODE2LABEL.get(rk.keys[0])||rk.keys[0]);
  return parts.join("+");
 }
-function btnHit(x){const c=C[x.c][1];return`<button class="r hit" data-i="${x.id}" style="background:${hexA(c,.24)};border-color:${c}"><kbd>${x.k}</kbd> <span style="color:${ink(c)}">${x.n}</span></button>`}
+function btnHit(x){const c=C[x.c][1];return`<button class="r hit" data-i="${x.id}" style="background:${hexA(c,.24)};border-color:${c}"><kbd>${lEsc(x.k)}</kbd> <span style="color:${ink(c)}">${lEsc(x.n)}</span></button>`}
 function kbLookup(code,mouseZone){
  if(kbSel&&kbSel.code===code&&kbSel.mouse===mouseZone){info();refresh();autoView();say("Выбор клавиши снят");return}
  gClear();
@@ -1115,7 +1120,7 @@ function updateKB(){
  let caption="";
  if(sel&&!sel.hub){
   applySel(resolveKeys(sel.k),C[sel.c][1]);
-  caption=`<kbd>${sel.k}</kbd> — ${sel.n}`;
+  caption=`<kbd>${lEsc(sel.k)}</kbd> — ${lEsc(sel.n)}`;
  }else if(sel&&sel.hub){
   const col=C[sel.c][1],list=D.filter(d=>d.c===sel.c);
   list.forEach(d=>applySel(resolveKeys(d.k),col));
@@ -1147,12 +1152,16 @@ function updateKB(){
  const capEl=$("#kbCaption");if(capEl)capEl.innerHTML=caption;
 }
 let trPool=[],trI=0,trSc={c:0,w:0},trQ=null,trWait=0,trMissed=[],trLock=0,trTimer=null,trDone=0,trSkipped=[],trAsk=0;
-let trSetupOpen=false,trainCats=null,trMC=false;
+let trSetupOpen=false,trainCats=null,trCats=null,trMC=false;   // trainCats — выбор в настройке, trCats — категории текущей сессии (для «Новая тренировка»)
+const TCATS_KEY="cgh_train_cats_v1";
+function tcLoad(){try{return JSON.parse(localStorage.getItem(TCATS_KEY)||"{}")}catch(e){return{}}}
+function tcGet(){const o=tcLoad(),a=o[cur];return Array.isArray(a)?a.filter(c=>C&&C[c]):[]}
+function tcSet(set){const o=tcLoad();o[cur]=[...set];try{localStorage.setItem(TCATS_KEY,JSON.stringify(o))}catch(e){}}
 /* Режимы тренажёра: recall (по памяти) | mc (варианты) | game (игра). trMode живёт до перезагрузки страницы */
-let trMode="recall",trGame=false,trNoNumpad=false,trLen=10;
+let trMode="game",trGame=false,trNoNumpad=false,trLen=10;
 const MODE_HINT={
  recall:"Вспомни сочетание по названию команды. Подсказка подсветит зону клавиатуры.",
- mc:"Показаны три варианта. Набери верный на клавиатуре.",
+ mc:"Показаны три варианта. Набери верный на клавиатуре. Ответы в этом режиме в прогресс не записываются.",
  game:"Сочетание показано. Нажми его, когда кактус приблизится, — динозавр перепрыгнет."
 };
 /* Безопасный игровой пул: убираем сочетания, которые забирает браузер (вкладки, DevTools, F11/F12).
@@ -1604,12 +1613,17 @@ function inkOn(h){
 }
 /* Проверка ответа: «+» и «~» набираются через Shift, у «+»/«-» есть двойники на Numpad */
 const KEYALIAS={Equal:["Equal","NumpadAdd"],Minus:["Minus","NumpadSubtract"]};
+/* Одно правило проверки для тренажёра и режимов «Нажми»: «+» и «~» набираются через Shift,
+   у «+»/«-» есть двойники на Numpad. keys — коды клавиш записи, p — нажатие {ctrl,shift,alt,code}. */
+function keysMatch(ctrl,shift,alt,keys,p){
+ if(!!ctrl!==!!p.ctrl||!!alt!==!!p.alt)return false;
+ const loose=!shift&&keys.some(k=>k==="Equal"||k==="Backquote");
+ if(!loose&&!!shift!==!!p.shift)return false;
+ return keys.some(k=>(KEYALIAS[k]||[k]).includes(p.code));
+}
 function matchCombo(e,cb){
  if(!cb)return false;
- if(!!e.ctrlKey!==!!cb.ctrl||!!e.altKey!==!!cb.alt)return false;
- const loose=!cb.shift&&(cb.code==="Equal"||cb.code==="Backquote");
- if(!loose&&!!e.shiftKey!==!!cb.shift)return false;
- return(KEYALIAS[cb.code]||[cb.code]).includes(e.code);
+ return keysMatch(cb.ctrl,cb.shift,cb.alt,[cb.code],{ctrl:e.ctrlKey,shift:e.shiftKey,alt:e.altKey,code:e.code});
 }
 const trRk=()=>({ctrl:trQ.cb.ctrl,shift:trQ.cb.shift,alt:trQ.cb.alt,keys:[trQ.cb.code]});
 function hintKeys(code){
@@ -1653,6 +1667,9 @@ function startTrainer(poolOverride,catSet,mode){
   if(poolOverride)openTrainerSetup();
   return;
  }
+ /* Категории именно этой сессии: если startTrainer вызван без catSet (список, панель, «слабые»),
+    берём текущий фильтр чипов; снимок нужен кнопке «Новая тренировка», чтобы повтор не зависел от настроек. */
+ trCats=new Set(catSet||active);
  trPool=poolOverride?shuffle(trPool).slice(0,10):shuffle(trPool.slice(0,trLen==="all"?Infinity:trLen));
  clearTimeout(trTimer);trTimer=null;trLock=0;trDone=0;trAsk=0;trSkipped=[];
  trI=-1;trSc={c:0,w:0};trMissed=[];
@@ -1769,9 +1786,9 @@ function showWrong(pressed){
  const lg=LONG[cur]&&LONG[cur][trQ.d.c]&&LONG[cur][trQ.d.c][trQ.d.k];
  const lgParts=lg?lg.split("\n\n"):null;
  const lgRest=lgParts&&lgParts.length>1?lgParts.slice(1).join("\n\n"):(lgParts?lgParts[0]:null);
- const explain=lgRest?`<div class="lg" style="--cc:${ink(C[trQ.d.c][1])}">${mdh(lgRest)}</div>`:`<p>${trQ.d.d}</p>`;
+ const explain=lgRest?`<div class="lg" style="--cc:${ink(C[trQ.d.c][1])}">${mdh(lgRest)}</div>`:`<p>${lEsc(trQ.d.d)}</p>`;
  $("#trFb").innerHTML=`<span class="verdict bad">✕ ${trGame?"Нажми правильное сочетание, чтобы продолжить":(pressed?"Неверно":"Правильный ответ")}</span>`;
- $("#trCmp").innerHTML=trGame?"":`<div class="cmp">${pressed?`<span>Ты нажал <kbd class="k-bad">${comboLabel(pressed)}</kbd></span>`:""}<span>Правильно <kbd class="k-good">${trQ.d.k}</kbd></span></div><div class="lgwrap">${explain}</div>`;
+ $("#trCmp").innerHTML=trGame?"":`<div class="cmp">${pressed?`<span>Ты нажал <kbd class="k-bad">${comboLabel(pressed)}</kbd></span>`:""}<span>Правильно <kbd class="k-good">${lEsc(trQ.d.k)}</kbd></span></div><div class="lgwrap">${explain}</div>`;
  if(trGame){                       // кадр столкновения: динозавр на земле, препятствие у его лица, таймер погашен
   $("#tr").classList.add("crash"); // возвращает подсвеченную клавиатуру (см. CSS #tr.game.crash)
   gameState="crash";gameStopTimer();gameCactusX=GAME_HIT_X;gameJumpStart=0;gameDraw();
@@ -1787,10 +1804,16 @@ function trHint(){
 }
 function trSkip(){
  if(!trQ||trLock||trDone)return;
- if(/^Numpad/.test(trQ.cb.code)){            // нет цифрового блока: остальные Numpad-вопросы убираем
+ if(/^Numpad/.test(trQ.cb.code)&&!trNoNumpad){ // нет цифрового блока: скрываем Numpad-вопросы и добираем замену
+  trNoNumpad=true;
+  const box=$("#trSetupNoNumpad");if(box)box.checked=true;
   const keep=[],drop=[];
-  trPool.forEach((d,i)=>(i>trI&&/^Numpad/.test(parseCombo(d.k).code)?drop:keep).push(d));
-  trSkipped.push(...drop);trPool=keep;
+  trPool.forEach((d,i)=>(i>trI&&/^Numpad/.test((parseCombo(d.k)||{}).code||"")?drop:keep).push(d));
+  const used=new Set(keep.map(d=>d.id));
+  const fill=shuffle(trainPool(trCats,trMode,true).filter(d=>!used.has(d.id)));
+  for(let i=0;i<drop.length&&i<fill.length;i++)keep.push(fill[i]);
+  trPool=keep;
+  say("Numpad-вопросы скрыты в этой сессии");
  }
  if(trWait){nextQ();return}
  trSkipped.push(trQ.d);trPool.splice(trI,1);trI--;nextQ();
@@ -1817,9 +1840,9 @@ function endSession(){
   $("#trBest").innerHTML=(rec?'<b>Новый рекорд!</b> ':'')+`Лучший результат (${gbLenName(trLen)}): ${gbText()}`;
   if(rec)sayText="Новый рекорд: "+trSc.c+" из "+n;
  }
- $("#trD").innerHTML=(trMissed.length?"Ошибки: "+trMissed.map(d=>`<kbd>${d.k}</kbd> ${d.n}`).join(", "):(n?"Без единой ошибки — отлично.":""))+(trSkipped.length?`<br>Пропущено: ${trSkipped.length}`:"");
+ $("#trD").innerHTML=(trMissed.length?"Ошибки: "+trMissed.map(d=>`<kbd>${lEsc(d.k)}</kbd> ${lEsc(d.n)}`).join(", "):(n?"Без единой ошибки — отлично.":""))+(trSkipped.length?`<br>Пропущено: ${trSkipped.length}`:"");
  $("#trFb").innerHTML=`<button id="trRetry">${trGame?"Новая игра":"Новая тренировка"}</button>`+(trMissed.length?`<button id="trMiss">Повторить ошибки (${trMissed.length})</button>`:"");
- $("#trRetry").onclick=()=>startTrainer(null,trainCats,trMode);
+ $("#trRetry").onclick=()=>startTrainer(null,trCats,trMode);
  if(trMissed.length)$("#trMiss").onclick=()=>startTrainer(trMissed,null,"recall");
  renderBtns();
  say(sayText);
@@ -1847,7 +1870,8 @@ function renderTrSetup(){
  $("#trSetupStart").textContent=trMode==="game"?"Играть":"Начать";
 }
 function openTrainerSetup(){
- trainCats=new Set();
+ const saved=tcGet();
+ trainCats=saved.length?new Set(saved):new Set(active);
  trSetupOpen=true;
  trI=-1;trSc={c:0,w:0};trMissed=[];
  $("#trProg").textContent="";$("#trScore").innerHTML="";setBar(0,10);   // не тащим итоги прошлой сессии в настройку
@@ -1862,12 +1886,13 @@ function openTrainerSetup(){
 $("#trSetupChips").addEventListener("click",e=>{
  if(e.target.closest("#trAllChips")){                                        // «★ Выбрать все»: все выбраны → снять, иначе выбрать все
   trainCats=Object.keys(C).every(c=>trainCats.has(c))?new Set():new Set(Object.keys(C));
-  renderTrSetup();return;
+  tcSet(trainCats);renderTrSetup();return;
  }
  const b=e.target.closest(".chip");if(!b)return;
  const c=b.dataset.c,next=new Set(trainCats);
  next.has(c)?next.delete(c):next.add(c);
  trainCats=next;
+ tcSet(trainCats);
  renderTrSetup();
 });
 $("#trSetupStart").onclick=()=>{
@@ -1905,6 +1930,7 @@ function colorParens(html,color){
  return out;
 }
 function mdh(s){
+ s=escHTML(s);
  const lines=s.split("\n");let html="",list=null,tbl=0;
  const closeList=()=>{if(list){html+="</"+list+">";list=null}};
  for(const raw of lines){
@@ -1990,8 +2016,9 @@ function pgRender(){
  <div class="st"><span>Пройдено<b>${seen}</b></span><span class="o">Выучено<b>${mast}</b></span><span class="a">К повтору<b>${due}</b></span><span>Точность<b>${n?Math.round((n-w)/n*100)+"%":"—"}</b></span></div>
  <p class="dsc">Выучено: сочетание введено верно 4 раза подряд (коробка 4–5 из 5). Одна ошибка возвращает его в начало. Данные хранятся только в этом браузере; для переноса на другое устройство используй экспорт.</p>
  ${weak.length?`<p class="dsc">Чаще всего ошибки:</p><ul class="wl">${weak.map(d=>`<li><kbd class="k-bad">${lEsc(d.k)}</kbd> ${lEsc(d.n)} — <span class="bad">ошибок ${prGet(d).w} из ${prGet(d).n}</span></li>`).join("")}</ul>`:`<p class="dsc">Ошибок пока нет.</p>`}
- <div class="tbtns"><button class="tb pri" id="pgWeak">Повторить слабые (${due})</button><button class="tb" id="pgExp">Экспорт JSON</button><button class="tb" id="pgImp">Импорт JSON</button><button class="tb" id="pgRes">Сбросить всё</button><input type="file" id="pgFile" accept="application/json,.json" hidden></div>`;
+ <div class="tbtns"><button class="tb pri" id="pgWeak" ${due?"":"disabled"}>Повторить к сроку (${due})</button><button class="tb" id="pgMist" ${weak.length?"":"disabled"}>Работа над ошибками (${weak.length})</button><button class="tb" id="pgExp">Экспорт JSON</button><button class="tb" id="pgImp">Импорт JSON</button><button class="tb" id="pgRes">Сбросить всё</button><input type="file" id="pgFile" accept="application/json,.json" hidden></div>`;
  $("#pgWeak").onclick=()=>{pgClose();weakStart()};
+ $("#pgMist").onclick=()=>{pgClose();mistakesStart()};
  $("#pgExp").onclick=prExport;
  $("#pgImp").onclick=()=>$("#pgFile").click();
  $("#pgFile").onchange=e=>{const f=e.target.files[0];if(f)prImport(f);e.target.value=""};
@@ -2001,6 +2028,7 @@ function pgRender(){
 function pgOpen(){pgRender();$("#pg").classList.remove("off");const t=document.querySelector("#pg .tc");if(t)t.focus()}
 function pgClose(){$("#pg").classList.add("off");const b=$("#pgBtn");if(b)b.focus()}
 function weakStart(){const p=prPool().due;if(!p.length){alert("Сейчас нечего повторять. Пройди обычную тренировку или вернись позже.");return}startTrainer(p,null,"recall")}
+function mistakesStart(){const p=D.filter(d=>{const s=prGet(d);return s&&s.w>0&&parseCombo(d.k)}).sort((a,b)=>prGet(b).w/prGet(b).n-prGet(a).w/prGet(a).n||prGet(b).w-prGet(a).w);if(!p.length){alert("Ошибок пока нет.");return}startTrainer(p,null,"recall")}
 function prExport(){
  const blob=new Blob([JSON.stringify({app:"cg-hotkeys",v:1,exported:new Date().toISOString(),items:PR.items,sess:PR.sess},null,1)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="cg-hotkeys-progress-"+new Date().toISOString().slice(0,10)+".json";
@@ -2054,7 +2082,7 @@ function applyLayout(){
  document.querySelectorAll("[data-lv]").forEach(b=>{const on=b.dataset.lv===lst.layout;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
 }
 applyLayout();
-const lEsc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const lEsc=escHTML;
 /* Режим запроса, как в lMatch: "atom" — одна буква/цифра ищет саму клавишу, "exact" — знак препинания, "text" — полнотекстовый поиск (подсвечиваем только этот режим) */
 function qMode(q){
  if(/^[a-z0-9]$/.test(q))return"atom";
@@ -2070,11 +2098,15 @@ function lMark(text,q){
 function viewSync(){
  const ok=!!LIST_OK[cur];
  $("#vL").disabled=!ok;$("#vL").title=ok?"Список: команды по категориям":"Список для этой программы ещё готовится";
+ const hasT=!!(TOPICS[cur]&&TOPICS[cur].length);
+ const vT=$("#vT"); if(vT){vT.hidden=!hasT;vT.disabled=!ok;vT.title=ok?"Справочник: темы с объяснениями, примерами и упражнениями":"Справочник для этой программы ещё готовится"}
+ if(lst.topics&&!hasT)lst.topics=false;
  applyView(view==="list"&&!ok?"graph":view);
 }
 function applyView(v){
  view=v;document.body.classList.toggle("vlist",v==="list");syncPop();
- [["#vL","list"],["#vG","graph"]].forEach(([id,n])=>{$(id).classList.toggle("on",v===n);$(id).setAttribute("aria-pressed",v===n)});
+ const topicOn=v==="list"&&lst.topics;
+ [["#vG",v==="graph"],["#vL",v==="list"&&!topicOn],["#vT",topicOn]].forEach(([id,on])=>{const b=$(id);if(!b)return;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
  if(v==="list")renderList();
  else if(graphStale){graphStale=false;load(cur)}
 }
@@ -2084,13 +2116,21 @@ function setView(v){
  applyView(v);
 }
 function resetList(){
- lst.q="";popOnly=false;syncPop();lst.open.clear();lst.collapsed=new Set(Object.keys(C));lst.topics=false;lst.tOpen.clear();{const tb=$("#lTopics");if(tb){tb.hidden=!(TOPICS[cur]&&TOPICS[cur].length);tb.setAttribute("aria-pressed","false")}}
+ lst.q="";syncPop();lst.open.clear();lst.collapsed=new Set(Object.keys(C));lst.topics=false;lst.tOpen.clear();
  const q=$("#lq");if(q)q.value=""; if(pressMode)exitPress();
 }
-function lKeys(k){
+function lKeys(k,q){
+ const mark=x=>{
+  const esc=lEsc(x);
+  if(!q||qMode(q)!=="text")return esc;
+  const lx=x.toLowerCase(), lq=q.toLowerCase();
+  if(lx.includes(lq)) return esc.replace(new RegExp("("+reEsc(q)+")","ig"),"<mark>$1</mark>");
+  if(lq.includes(lx)&&lx.length>1) return "<mark>"+esc+"</mark>";
+  return esc;
+ };
  const m=k.match(/^((?:(?:Ctrl|Shift|Alt)\+)*)(.*)$/);
- const parts=m[1].split("+").filter(Boolean).map(x=>`<kbd>${x}</kbd>`);
- const rest=m[2]?m[2].split(" / ").map(x=>`<kbd${x.length>12?' class="wide"':""}>${lEsc(x)}</kbd>`).join("<i>/</i>"):"";
+ const parts=m[1].split("+").filter(Boolean).map(x=>`<kbd>${mark(x)}</kbd>`);
+ const rest=m[2]?m[2].split(" / ").map(x=>`<kbd${x.length>12?' class="wide"':""}>${mark(x)}</kbd>`).join("<i>/</i>"):"";
  return(rest?parts.concat(rest):parts).join("<i>+</i>");
 }
 function lClue(d){
@@ -2101,6 +2141,13 @@ function lClue(d){
  const m=t.match(/^[\s\S]{30,170}?[.!?](?=\s|$)/);                    // первое предложение
  if(m)t=m[0];else if(t.length>130)t=t.slice(0,130).replace(/\s+\S*$/,"")+"…";
  return t.charAt(0).toUpperCase()+t.slice(1);
+}
+/* Поиск понимает и составные записи: «Ctrl+C / X / V» находится по ctrl+x.
+   Тренажёру это не помогает — там такая запись по-прежнему не парсится целиком. */
+function keyVariants(k){
+ const m=k.match(/^((?:(?:Ctrl|Shift|Alt)\+)*)(.*)$/),pre=m[1],out=[k];
+ m[2].split(" / ").forEach(part=>{const v=/^(?:Ctrl|Shift|Alt)\+/.test(part)?part:pre+part;if(v!==k)out.push(v)});
+ return out;
 }
 function lMatch(d){
  if(!active.has(d.c))return false;
@@ -2120,7 +2167,8 @@ function lMatch(d){
  }
  const en=(EN[cur]&&EN[cur][d.c]&&EN[cur][d.c][d.k])||"";
  const al=(d.k.includes("СКМ")?" mmb":"")+(d.k.includes("ПКМ")?" rmb":"")+(d.k.includes("ЛКМ")?" lmb":"");
- return(d.n+" "+en+" "+d.k+" "+d.d+" "+(d.ctx||"")+al).toLowerCase().includes(q);
+ const hay=(d.n+" "+en+" "+d.k+" "+d.d+" "+(d.ctx||"")+al).toLowerCase();
+ return hay.includes(q)||keyVariants(d.k).some(v=>v.toLowerCase().includes(q));
 }
 function syncCollExp(){                     // переключатель «Свернуть все / Развернуть все»: активный сегмент = текущее состояние
   const c=$("#lColl"),e=$("#lExp");if(!c||!e)return;
@@ -2164,9 +2212,10 @@ function renderList(){
    const star=x.pop?'<span class="lpop" title="Популярное">★</span>':"",L=lst.layout;
    const mn=lMark(x.n,lst.q),men=lMark(en,lst.q),mclue=lMark(clue,lst.q),mctx=lMark(x.ctx||"",lst.q);
    let inner,tt="";
-   if(L==="table")inner=`<span class="lkeys">${lKeys(x.k)}</span><span class="lnm">${mn}${star}</span><span class="len">${men}</span><span class="lwh">${mctx}</span>`;
-   else if(L==="compact"){inner=`<span class="l1"><span class="lkeys">${lKeys(x.k)}</span><span class="lnm">${mn}${star}</span></span>`;const t=[x.ctx,en,clue].filter(Boolean).join(" · ");if(t)tt=` title="${lEsc(t)}"`}
-   else inner=`<span class="l1"><span class="lnm">${mn}${star}</span><span class="lkeys">${lKeys(x.k)}</span></span>${(en||clue||x.ctx)?`<span class="lds">${[mctx,men,mclue].filter(Boolean).join(" · ")}</span>`:""}`;
+   const mk=lKeys(x.k,lst.q);
+   if(L==="table")inner=`<span class="lkeys">${mk}</span><span class="lnm">${mn}${star}</span><span class="len">${men}</span><span class="lwh">${mctx}</span>`;
+   else if(L==="compact"){inner=`<span class="l1"><span class="lkeys">${mk}</span><span class="lnm">${mn}${star}</span></span>`;const t=[x.ctx,en,clue].filter(Boolean).join(" · ");if(t)tt=` title="${lEsc(t)}"`}
+   else inner=`<span class="l1"><span class="lnm">${mn}${star}</span><span class="lkeys">${mk}</span></span>${(en||clue||x.ctx)?`<span class="lds">${[mctx,men,mclue].filter(Boolean).join(" · ")}</span>`:""}`;
    return `<div class="lit${o?" open":""}"><button class="lrow" data-id="${lEsc(x.id)}" aria-expanded="${o}"${tt}>${inner}</button>${more}</div>`;
   }).join("")+`</section>`);
  });
@@ -2203,31 +2252,35 @@ function renderTopics(){
  const q=lst.q,hay=t=>[t.name,t.en,t.text,t.example||"",(t.extra||[]).map(x=>x.n+" "+x.where+" "+(x.d||"")).join(" ")].join(" ").toLowerCase(),T=(TOPICS[cur]||[]).filter(t=>!q||hay(t).includes(q));
  const col=ink("#e8934c");
  $("#lbody").innerHTML=T.map(t=>{
-  const o=lst.tOpen.has(t.id),done=!!TD[cur+"|"+t.id];
+  const matchQ=q&&hay(t).includes(q);
+  const o=lst.tOpen.has(t.id)||!!matchQ,done=!!TD[cur+"|"+t.id];
   const rel=t.ids.map(i=>byId.get(i)).filter(Boolean),ex=t.extra||[];
   let body="";
   if(o){
    body=`<div class="lmore"><div class="lg" style="--cc:${col}">${mdh(t.text)}</div>`+
-    (ex.length?`<div class="lg" style="--cc:${col}"><p class="sub">Без горячей клавиши (в тренажёр не входит)</p><ul>${ex.map(x=>`<li><b>${lEsc(x.n)}</b> — ${lEsc(x.where)}. ${lEsc(x.d||"")}</li>`).join("")}</ul></div>`:"")+
-    (t.example?`<div class="lg" style="--cc:${col}"><p class="sub">Пример из работы</p><p>${lEsc(t.example)}</p></div>`:"")+
-    (rel.length?`<div class="lrel">Команды темы: ${rel.map(y=>`<button data-go="${lEsc(y.id)}">${lEsc(y.n)} <kbd>${lEsc(y.k)}</kbd></button>`).join("")}</div>`:"")+
-    (t.exercise?`<div class="lex"><p><b>Упражнение.</b> ${lEsc(t.exercise)}</p><button data-tdone="${lEsc(t.id)}" aria-pressed="${done}">${done?"✓ Выполнено (снять отметку)":"Отметить выполненным"}</button></div>`:"")+`</div>`;
+    (ex.length?`<div class="lg" style="--cc:${col}"><p class="sub">Без горячей клавиши (в тренажёр не входит)</p><ul>${ex.map(x=>`<li><b>${lMark(x.n,q)}</b> — ${lMark(x.where,q)}. ${lMark(x.d||"",q)}</li>`).join("")}</ul></div>`:"")+
+    (t.example?`<div class="lg" style="--cc:${col}"><p class="sub">Пример из работы</p><p>${lMark(t.example,q)}</p></div>`:"")+
+    (rel.length?`<p class="sub">Команды темы (нажми — перейдёшь к строке в списке)</p><div class="lrel" style="--cc:${col}">${rel.map(r=>`<button data-totopic-id="${r.id}" data-go="${r.id}">${lKeys(r.k,q)} ${lMark(r.n,q)}</button>`).join("")}</div>`:"")+
+    (t.exercise?`<div class="lg lex" style="--cc:${col}"><p class="sub">Упражнение для самопроверки</p><p>${lMark(t.exercise,q)}</p><button data-tdone="${t.id}" aria-pressed="${done}">${done?"✓ Выполнено":"Отметить выполненным"}</button></div>`:"")+
+   `</div>`;
   }
-  return `<section class="lcat topic${o?"":" coll"}" data-topic="${lEsc(t.id)}" style="--c:var(--accent);--ct:${col}"><h3><button class="lch" data-ttoggle="${lEsc(t.id)}" aria-expanded="${o}"><span class="lcn">${lEsc(t.name)}<span class="lcc">/ ${lEsc(t.en)}</span></span><span class="lcc">${done?"✓ ":""}команд: ${rel.length+ex.length}</span></button></h3>${body}</section>`;
- }).join("")||'<div class="lempty">Тем не найдено. Сбрось поиск.</div>';
+  return `<section class="topic${o?" open":""}" data-topic="${t.id}"><h3><button class="lch" data-ttoggle="${t.id}" aria-expanded="${o}"><span class="tnm">${lMark(t.name,q)}</span>${t.en?`<span class="ten"> · ${lMark(t.en,q)}</span>`:""}${done?`<span class="tdone" title="Упражнение отмечено">✓</span>`:""}</button></h3>${body}</section>`;
+ }).join("")||`<p class="lem">Ничего не нашлось. ${q?`<button id="lClr">Сбросить поиск</button>`:""}</p>`;
  $("#lCnt").textContent=`Тем: ${T.length}`;
  $("#lColl").disabled=$("#lExp").disabled=true;
  $("#lColl").title=$("#lExp").title="Недоступно в режиме тем";
  document.querySelectorAll("[data-lv]").forEach(b=>{b.disabled=true;b.title="Недоступно в режиме тем"});
 }
 function setTopics(on){
- lst.topics=on;const b=$("#lTopics");if(b)b.setAttribute("aria-pressed",on);
- renderList();
+ lst.topics=on;
+ if(view==="list")applyView("list");
+ else{const b=$("#vT");if(b){b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}}
 }
 function showTopic(tid){
  lst.q="";$("#lq").value="";lst.tOpen.add(tid);
  if(pressMode)exitPress();
- setView("list");setTopics(true);
+ lst.topics=true;
+ setView("list");
  const el=document.querySelector('.topic[data-topic="'+tid+'"]');
  if(el){
   const w=$("#lwrap"),bar=document.querySelector(".lbar");
@@ -2237,19 +2290,19 @@ function showTopic(tid){
  }
 }
 function lGoto(id){
- lst.topics=false;{const tb=$("#lTopics");if(tb)tb.setAttribute("aria-pressed","false")}
+ lst.topics=false;
  lst.q="";$("#lq").value="";popOnly=false;syncPop();
  active=new Set(Object.keys(C));lst.open.add(id);const d0=byId.get(id);if(d0)lst.collapsed.delete(d0.c);syncChips();
+ setView("list");
  const row=[...document.querySelectorAll(".lrow")].find(z=>z.dataset.id===id);
  if(row){const it=row.parentElement;it.scrollIntoView({block:"center"});it.classList.remove("lflash");void it.offsetWidth;it.classList.add("lflash");row.focus({preventScroll:true})}
 }
-$("#vL").onclick=()=>setView("list");$("#vG").onclick=()=>setView("graph");
+$("#vG").onclick=()=>{lst.topics=false;setView("graph")};
+$("#vL").onclick=()=>{lst.topics=false;setView("list")};
+$("#vT").onclick=()=>{lst.topics=true;if(view!=="list")setView("list");else applyView("list")};
 $("#lq").addEventListener("input",e=>{lst.q=e.target.value.trim().toLowerCase();renderList()});
 $("#lq").addEventListener("keydown",e=>{if(e.key==="Escape"){e.target.value="";lst.q="";renderList();e.target.blur()}});
-$("#lTopics").onclick=()=>{                                             // из графа — сразу в список с темами
- if(view!=="list"){setView("list");if(!lst.topics)setTopics(true);return}
- setTopics(!lst.topics);
-};
+
 function syncPop(){
  const b=$("#popBtn");if(!b)return;
  b.setAttribute("aria-pressed",popOnly);
@@ -2274,7 +2327,7 @@ function showPressMatches(press){
  const matches=D.filter(d=>{
   if(!active.has(d.c))return false;
   const rk=resolveKeys(d.k);
-  return!!rk.ctrl===press.ctrl&&!!rk.shift===press.shift&&!!rk.alt===press.alt&&rk.keys.includes(press.code);
+  return keysMatch(rk.ctrl,rk.shift,rk.alt,rk.keys,press);
  });
  $("#lPressSt").innerHTML=`Нажато: <kbd>${lEsc(comboLabelFromPress(press))}</kbd> — найдено ${matches.length}. <button id="lPressClear">Esc — выйти</button>`;
  $("#lbody").innerHTML=matches.length?matches.map(x=>{
@@ -2364,7 +2417,8 @@ function gMatch(d,q){
  if(q.length===1&&!/[а-яё]/.test(q)){return d.k.replace(/^((?:Ctrl|Shift|Alt)\+)+/,"").split(" / ").some(x=>x.trim().toLowerCase()===q)}
  const en=(EN[cur]&&EN[cur][d.c]&&EN[cur][d.c][d.k])||"";
  const al=(d.k.includes("СКМ")?" mmb":"")+(d.k.includes("ПКМ")?" rmb":"")+(d.k.includes("ЛКМ")?" lmb":"");
- return(d.n+" "+en+" "+d.k+" "+d.d+" "+(d.ctx||"")+al).toLowerCase().includes(q);
+ const hay=(d.n+" "+en+" "+d.k+" "+d.d+" "+(d.ctx||"")+al).toLowerCase();
+ return hay.includes(q)||keyVariants(d.k).some(v=>v.toLowerCase().includes(q));
 }
 function gApply(all,title){
  const m=all.filter(d=>active.has(d.c)),hidden=all.length-m.length;
@@ -2397,7 +2451,7 @@ addEventListener("keydown",e=>{
  if(MODC.has(e.code)||e.repeat)return;
  e.preventDefault();e.stopPropagation();
  const p={ctrl:e.ctrlKey,shift:e.shiftKey,alt:e.altKey,code:e.code};
- const found=D.filter(d=>{const r=resolveKeys(d.k);return!!r.ctrl===p.ctrl&&!!r.shift===p.shift&&!!r.alt===p.alt&&r.keys.includes(p.code)});
+ const found=D.filter(d=>{const rk=resolveKeys(d.k);return keysMatch(rk.ctrl,rk.shift,rk.alt,rk.keys,p)});
  gApply(found,"Нажато "+comboLabelFromPress(p));
  kbSel={code:p.code,ctrl:p.ctrl,shift:p.shift,alt:p.alt,mouse:null,label:comboLabelFromPress(p),n:found.filter(d=>active.has(d.c)).length,press:true};
  updateKB();
@@ -2427,8 +2481,8 @@ const TOUR=[
   text:"Это справочник горячих клавиш Photoshop, Illustrator, After Effects и Blender. Вкладки переключают программу: у каждой свои категории, сочетания и справки. Дальше — короткий тур по интерфейсу."},
  {view:"graph",target:()=>tourUnion("#gq","#gPress"),title:"Поиск и режим «Нажми»",
   text:"Ищи команду по названию, сочетанию или описанию. Кнопка «⌨ Нажми» работает наоборот: нажми сочетание на клавиатуре — справочник покажет, что на него назначено."},
- {target:"header .vseg",title:"Граф или список",
-  text:"«Граф» показывает команды точками и связи между ними, «Список» — те же команды по категориям. Вид можно менять в любой момент."},
+ {target:"header .vseg",title:"Граф, список, справочник",
+   text:"«Граф» показывает команды точками и связи между ними, «Список» — те же команды по категориям, «Справочник» — готовые темы с объяснениями и упражнениями. Вид можно менять в любой момент."},
  {target:"#chips",title:"Категории и популярные",
   text:"Цветные чипы фильтруют граф и список по группам команд. «★ Популярные» оставляет только самые нужные сочетания. Повторный клик по выбранной категории возвращает все."},
  {view:"graph",target:"#gwrap",title:"Граф связей",
@@ -2442,9 +2496,9 @@ const TOUR=[
  {target:"#pgBtn",title:"Прогресс",
   text:"Интервальное повторение: программа сама предлагает команды, которые пора повторить, а статистику можно выгрузить в файл и перенести в другой браузер."},
  {view:"list",target:".lbar",title:"Список",
-  text:"В списке те же команды сгруппированы по категориям. На панели — сворачивание групп, раскладки (карточки, компактно, таблица), размер шрифта и «Наверх». Поиск и «Нажми» — в шапке, «Темы» — рядом с «Тренажёром»."},
- {view:"list",target:()=>$("#lTopics").hidden?null:$("#lTopics"),title:"Готовые темы",
-  text:"Темы собирают команды одного приёма — например, маску слоя или UV-развёртку — в объяснение с примером и упражнением. Отметки о выполнении сохраняются."},
+  text:"В списке те же команды сгруппированы по категориям. На панели — сворачивание групп, раскладки (карточки, компактно, таблица), размер шрифта и «Наверх». Поиск и «Нажми» — в шапке."},
+ {view:"list",topics:true,target:()=>{const b=$("#vT");return b&&!b.hidden?b:null},title:"Справочник тем",
+   text:"Справочник собирает команды одного приёма — например, маску слоя или UV-развёртку — в объяснение с примером и упражнением. Отметки о выполнении сохраняются."},
  {target:"#themeBtn",title:"Тема оформления",
   text:"Светлая и тёмная тема. Выбор действует до перезагрузки: при следующем открытии снова тёмная."},
  {target:"#hpBtn",title:"Справка и обратная связь",
@@ -2476,8 +2530,14 @@ function tourShow(i){
  if(i>=TOUR.length){tourEnd(true);return}
  if(i<0)i=0;
  tourIdx=i;const st=TOUR[i];
- if(st.view==="graph"&&HAS_D3&&view!=="graph")setView("graph");
- if(st.view==="list"&&view!=="list")setView("list");
+ const wantTopics=!!st.topics;
+ if(st.view==="graph"&&HAS_D3){
+  const changed=lst.topics; lst.topics=false;
+  if(view!=="graph")setView("graph"); else if(changed)applyView("graph");
+ } else if(st.view==="list"){
+  const changed=lst.topics!==wantTopics; lst.topics=wantTopics;
+  if(view!=="list")setView("list"); else if(changed)applyView("list");
+ }
  tourHide();clearTimeout(tourTimer);
  tourTimer=setTimeout(()=>tourPaint(),st.view?300:40);
 }
