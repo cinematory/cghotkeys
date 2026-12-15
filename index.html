@@ -195,7 +195,7 @@ text{pointer-events:none;fill:var(--fg)}
 #trKbRows .kbgrid{pointer-events:none}
 #trKbRows .kbgrid .kbkey{height:auto;width:auto;font-size:10px}
 body.nokb #trainBtn,body.nokb #prB,body.nokb .ltr{display:none}
-#trainBtn{margin-left:16px;background:var(--accent);border-color:var(--accent);color:#111;font-weight:500}
+#trainBtn{background:var(--accent);border-color:var(--accent);color:#111;font-weight:500}
 #kbToggle.on{background:var(--accent);color:#111;border-color:var(--accent);font-weight:500}
 .pgc .top .sc{flex:0 0 auto;font-weight:600;font-size:24px}
 .pgc .sc .o{color:var(--ok);font-weight:700}.pgc .sc .x{color:var(--bad);font-weight:700}
@@ -240,7 +240,9 @@ body.vlist #gwrap,body.vlist #resizer,body.vlist aside{display:none}
 .popchip:disabled{opacity:.45;cursor:not-allowed}
 .popchip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .popstar{color:var(--accent)}
-.chsep{width:1px;height:18px;background:var(--bd);margin:0 6px 0 2px}
+.chsep{width:1px;height:18px;background:var(--bd);margin:0 2px;flex:0 0 auto}
+.hg{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-left:16px}
+.hg2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
 #lCnt{color:var(--mut);font-size:1em;margin-left:auto}
 .lsz{display:inline-flex;gap:4px}
@@ -345,8 +347,8 @@ body:not(.vlist) #lTop{display:none}
 
 /* ===== Справка ===== */
 /* «Обзор» и «Справка» стоят после переключателя темы и отделены от него тем же большим отступом, что и «Тренажёр» от «Нажми» */
-#tourBtn{margin-left:40px;background:var(--accent);border-color:var(--accent);color:#111;font-weight:500}
-#themeBtn{margin-left:16px;background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#tourBtn{background:var(--accent);border-color:var(--accent);color:#111;font-weight:500}
+#themeBtn{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .hpc{text-align:left;font-size:17px;line-height:1.5}
 .hpc .top{margin-bottom:4px}
 .hpc .top h3{flex:1;margin:0;font-size:28px;color:var(--fg)}
@@ -360,7 +362,7 @@ body:not(.vlist) #lTop{display:none}
 .hpc .fbk p{margin:4px 0}
 .gtools{display:contents}.gtools[hidden]{display:none}body.vlist .gtools{display:none}
 .ltools{display:contents}body:not(.vlist) .ltools{display:none}
-#gq,#lq{width:264px;max-width:100%;margin-left:16px}#gPress[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#gq,#lq{width:264px;max-width:100%}#gPress[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .r.hit{font-weight:700}
 
 /* ===== Темы (инструмент целиком) ===== */
@@ -381,9 +383,11 @@ body:not(.vlist) #lTop{display:none}
 <span class="vseg" role="group" aria-label="Вид"><button id="vG" class="on" aria-pressed="true" title="Граф: связи между командами">Граф</button><button id="vL" aria-pressed="false" title="Список: команды по категориям">Список</button><button id="vT" aria-pressed="false" hidden title="Справочник: темы с объяснениями, примерами и упражнениями">Справочник</button></span>
 <span class="gtools"><input id="gq" type="search" placeholder="Поиск: название, клавиша, описание" aria-label="Поиск по сочетаниям в графе"><button id="gPress" aria-pressed="false" title="Нажми сочетание клавиш: граф приблизит найденные команды">⌨ Нажми</button></span>
 <span class="ltools"><input id="lq" type="search" placeholder="Поиск: название, клавиша, описание" aria-label="Поиск по сочетаниям"><button id="lPress" aria-pressed="false" title="Нажми сочетание клавиш — покажет, что на него назначено">⌨ Нажми</button></span>
-<button id="trainBtn" title="Тренажёр: проверка сочетаний по названиям команд">Тренажёр</button><button id="pgBtn" title="Прогресс: повторение и статистика ответов">Прогресс</button>
-<button id="themeBtn" aria-label="Переключить тему"></button>
-<button id="tourBtn" aria-haspopup="dialog" title="Обзор: интерактивный тур по интерфейсу">Обзор</button><button id="hpBtn" aria-haspopup="dialog" title="Справка: как пользоваться и обратная связь">Справка</button>
+<span class="hg">
+<span class="hg2"><button id="trainBtn" title="Тренажёр: проверка сочетаний по названиям команд">Тренажёр</button><button id="pgBtn" title="Прогресс: повторение и статистика ответов">Прогресс</button></span>
+<span class="hg2"><button id="themeBtn" aria-label="Переключить тему"></button></span>
+<span class="hg2"><button id="tourBtn" aria-haspopup="dialog" title="Обзор: интерактивный тур по интерфейсу">Обзор</button><button id="hpBtn" aria-haspopup="dialog" title="Справка: как пользоваться и обратная связь">Справка</button></span>
+</span>
 <div class="row" id="chips"></div>
 </header>
 <div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -865,7 +869,7 @@ function info(){
  P.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>selectNode(byId.get(b.dataset.i),true));
  const pb=$("#prB");if(pb)pb.onclick=()=>startTrainer([d],null,"recall");
  P.querySelectorAll("[data-totopic]").forEach(b=>b.onclick=()=>showTopic(b.dataset.totopic));
- const tl=$("#toListB");if(tl)tl.onclick=()=>{const id=d.id;setView("list");lGoto(id)};
+ const tl=$("#toListB");if(tl)tl.onclick=()=>{lGoto(d.id)};
  updateKB();
 }
 function chips(){
@@ -1040,9 +1044,9 @@ function buildKeyboard(){
  root.appendChild(kbRowsEl([KB_FROW,...KB_MAIN],36,c=>kbLookup(c,null),true));
  root.appendChild(kbRowsEl(KB_NAV,36,c=>kbLookup(c,null)));
  root.appendChild(kbGridEl(KB_NUMPAD_GRID,4,5,36,32,c=>kbLookup(c,null)));
- const mainH=root.children[2].getBoundingClientRect().height;
+ const mainH=root.children[2].getBoundingClientRect().height||(5*32+4*2);
  const mouse=$("#kbMouse");
- if(mainH>0){mouse.style.height=mainH+"px";mouse.style.width=Math.round(mainH*0.62)+"px"}
+ mouse.style.height=mainH+"px";mouse.style.width=Math.round(mainH*0.62)+"px";
 }
 function buildTrKeyboard(){
  const root=$("#trKbRows");if(!root)return;root.innerHTML="";
