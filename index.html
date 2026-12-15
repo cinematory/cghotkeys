@@ -2059,6 +2059,7 @@ function prImport(file){
 }
 prLoad();gbLoad();
 $("#pgBtn").onclick=pgOpen;
+$("#pg").addEventListener("mousedown",e=>{if(e.target===$("#pg"))pgClose()});
 /* ===== Справка ===== */
 const FEEDBACK_EMAIL="zbrushcinematory@gmail.com";
 (function(){
@@ -2095,9 +2096,11 @@ function qMode(q){
 }
 function reEsc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
 function lMark(text,q){
- const esc=lEsc(text);
- if(!q||qMode(q)!=="text")return esc;
- return esc.replace(new RegExp("("+reEsc(q)+")","ig"),"<mark>$1</mark>");
+ if(!q||qMode(q)!=="text")return lEsc(text);
+ const re=new RegExp(reEsc(q),"ig");
+ let out="",last=0,m;
+ while((m=re.exec(text))){ out+=lEsc(text.slice(last,m.index))+"<mark>"+lEsc(m[0])+"</mark>"; last=m.index+m[0].length; if(!m[0].length)re.lastIndex++; }
+ return out+lEsc(text.slice(last));
 }
 function viewSync(){
  const ok=!!LIST_OK[cur];
@@ -2264,12 +2267,12 @@ function renderTopics(){
    body=`<div class="lmore"><div class="lg" style="--cc:${col}">${mdh(t.text)}</div>`+
     (ex.length?`<div class="lg" style="--cc:${col}"><p class="sub">Без горячей клавиши (в тренажёр не входит)</p><ul>${ex.map(x=>`<li><b>${lMark(x.n,q)}</b> — ${lMark(x.where,q)}. ${lMark(x.d||"",q)}</li>`).join("")}</ul></div>`:"")+
     (t.example?`<div class="lg" style="--cc:${col}"><p class="sub">Пример из работы</p><p>${lMark(t.example,q)}</p></div>`:"")+
-    (rel.length?`<p class="sub">Команды темы (нажми — перейдёшь к строке в списке)</p><div class="lrel" style="--cc:${col}">${rel.map(r=>`<button data-totopic-id="${r.id}" data-go="${r.id}">${lKeys(r.k,q)} ${lMark(r.n,q)}</button>`).join("")}</div>`:"")+
-    (t.exercise?`<div class="lg lex" style="--cc:${col}"><p class="sub">Упражнение для самопроверки</p><p>${lMark(t.exercise,q)}</p><button data-tdone="${t.id}" aria-pressed="${done}">${done?"✓ Выполнено":"Отметить выполненным"}</button></div>`:"")+
+    (rel.length?`<p class="sub">Команды темы (нажми — перейдёшь к строке в списке)</p><div class="lrel" style="--cc:${col}">${rel.map(r=>`<button data-go="${lEsc(r.id)}">${lKeys(r.k,q)} ${lMark(r.n,q)}</button>`).join("")}</div>`:"")+
+    (t.exercise?`<div class="lg lex" style="--cc:${col}"><p class="sub">Упражнение для самопроверки</p><p>${lMark(t.exercise,q)}</p><button data-tdone="${lEsc(t.id)}" aria-pressed="${done}">${done?"✓ Выполнено":"Отметить выполненным"}</button></div>`:"")+
    `</div>`;
   }
-  return `<section class="topic${o?" open":""}" data-topic="${t.id}"><h3><button class="lch" data-ttoggle="${t.id}" aria-expanded="${o}"><span class="tnm">${lMark(t.name,q)}</span>${t.en?`<span class="ten"> · ${lMark(t.en,q)}</span>`:""}${done?`<span class="tdone" title="Упражнение отмечено">✓</span>`:""}</button></h3>${body}</section>`;
- }).join("")||`<p class="lem">Ничего не нашлось. ${q?`<button id="lClr">Сбросить поиск</button>`:""}</p>`;
+  return `<section class="lcat topic${o?"":" coll"}" data-topic="${lEsc(t.id)}" style="--c:var(--accent);--ct:${col}"><h3><button class="lch" data-ttoggle="${lEsc(t.id)}" aria-expanded="${o}"><span class="lcn">${lMark(t.name,q)}${t.en?`<span class="lcc"> / ${lMark(t.en,q)}</span>`:""}</span><span class="lcc">${done?"✓ ":""}команд: ${rel.length}</span></button></h3>${body}</section>`;
+ }).join("")||`<p class="lempty">Ничего не нашлось.${q?` <button id="lClr">Сбросить поиск</button>`:""}</p>`;
  $("#lCnt").textContent=`Тем: ${T.length}`;
  $("#lColl").disabled=$("#lExp").disabled=true;
  $("#lColl").title=$("#lExp").title="Недоступно в режиме тем";
@@ -2391,6 +2394,8 @@ function lToggleCat(btn){
 $("#lColl").onclick=()=>{lst.collapsed=new Set(Object.keys(C));renderList()};
 $("#lExp").onclick=()=>{lst.collapsed.clear();renderList()};
 $("#lbody").addEventListener("click",e=>{
+ const clr=e.target.closest("#lClr");
+ if(clr){lst.q="";const q=$("#lq");if(q)q.value="";renderList();if(q)q.focus();return}
  if(pressMode){
   const pr=e.target.closest(".lrow[data-id]");
   if(pr){const id=pr.dataset.id;exitPress();lGoto(id)}
@@ -2508,7 +2513,7 @@ const TOUR=[
  {target:"#hpBtn",title:"Справка и обратная связь",
   text:"В «Справке» — как пользоваться справочником, счётчики и почта для обратной связи. Тур можно запустить снова кнопкой «Обзор» в шапке."}
 ];
-let tourOpen=false,tourIdx=0,tourTimer=0,tourElCur=null,tourPrevView=null;
+let tourOpen=false,tourIdx=0,tourTimer=0,tourElCur=null,tourPrevView=null,tourPrevTopics=false;
 function tourSeen(){try{return!!localStorage.getItem(TOUR_KEY)}catch(e){return false}}
 function tourMark(){try{localStorage.setItem(TOUR_KEY,String(Date.now()))}catch(e){}}
 function tourResolve(st){
@@ -2581,7 +2586,7 @@ function tourPlace(){
 function startTour(){
  if(tourOpen)return;
  if(!$("#tour").classList.contains("off"))return;
- tourOpen=true;tourPrevView=view;
+ tourOpen=true;tourPrevView=view;tourPrevTopics=!!lst.topics;
  $("#tour").classList.remove("off");
  tourShow(0);
  setTimeout(()=>{const b=$("#tourNext");if(b)b.focus({preventScroll:true})},60);
@@ -2591,8 +2596,14 @@ function tourEnd(mark){
  tourOpen=false;clearTimeout(tourTimer);
  $("#tour").classList.add("off");
  tourElCur=null;
- if(tourPrevView&&tourPrevView!==view)setView(tourPrevView);
- tourPrevView=null;
+ if(tourPrevView!==null){
+  const needTopics=!!tourPrevTopics;
+  const topicsChanged=lst.topics!==needTopics;
+  lst.topics=needTopics;
+  if(tourPrevView!==view) setView(tourPrevView);
+  else if(topicsChanged) applyView(view);
+ }
+ tourPrevView=null;tourPrevTopics=false;
  if(mark)tourMark();
  const b=$("#tourBtn");if(b&&b.focus)b.focus({preventScroll:true});
 }
