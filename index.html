@@ -2653,6 +2653,16 @@ function onTrKey(e){
   trTimer=setTimeout(nextQ,trTask?1050:650);
  }else showWrong({ctrl:e.ctrlKey,shift:e.shiftKey,alt:e.altKey,keys:[e.code]});
 }
+function pressedMeaning(pressed){
+ if(!pressed) return null;
+ const e={ctrlKey:!!pressed.ctrl,shiftKey:!!pressed.shift,altKey:!!pressed.alt,code:pressed.keys[0]};
+ for(const d of D){
+  if(trQ&&d.id===trQ.d.id) continue;
+  const cb=parseCombo(d.k); if(!cb) continue;
+  if(matchCombo(e,cb)) return d;
+ }
+ return null;
+}
 /* Ошибка и разбор. pressed: что нажал пользователь (null, если нажал «Не знаю») */
 function showWrong(pressed){
  if(!trMC)prRec(trQ.d,false);trSc.w++;trMissed.push(trQ.d);trWait=1;updScore();
@@ -2668,8 +2678,10 @@ function showWrong(pressed){
  const lgParts=lg?lg.split("\n\n"):null;
  const lgRest=lgParts&&lgParts.length>1?lgParts.slice(1).join("\n\n"):(lgParts?lgParts[0]:null);
  const explain=lgRest?`<div class="lg" style="--cc:${ink(C[trQ.d.c][1])}">${mdh(lgRest)}</div>`:`<p>${lEsc(trQ.d.d)}</p>`;
+ const meant=pressedMeaning(pressed);
+ const meantHint=meant?` <span style="color:var(--mut);font-size:.9em">— ${lEsc(meant.n)}</span>`:"";
  $("#trFb").innerHTML=`<span class="verdict bad">✕ ${trGame?"Нажми правильное сочетание, чтобы продолжить":(pressed?"Неверно":"Правильный ответ")}</span>`;
- $("#trCmp").innerHTML=trGame?"":`<div class="cmp">${pressed?`<span>Ты нажал <kbd class="k-bad">${comboLabel(pressed)}</kbd></span>`:""}<span>Правильно <kbd class="k-good">${lEsc(trQ.d.k)}</kbd></span></div><div class="lgwrap">${explain}</div>`;
+ $("#trCmp").innerHTML=trGame?"":`<div class="cmp">${pressed?`<span>Ты нажал <kbd class="k-bad">${comboLabel(pressed)}</kbd>${meantHint}</span>`:""}<span>Правильно <kbd class="k-good">${lEsc(trQ.d.k)}</kbd></span></div><div class="lgwrap">${explain}</div>`;
  if(trGame){                       // кадр столкновения: динозавр на земле, препятствие у его лица, таймер погашен
   $("#tr").classList.add("crash"); // возвращает подсвеченную клавиатуру (см. CSS #tr.game.crash)
   gameState="crash";gameStopTimer();gameCactusX=GAME_HIT_X;gameJumpStart=0;gameDraw();
@@ -3253,6 +3265,35 @@ function keyVariants(k){
  m[2].split(" / ").forEach(part=>{const v=/^(?:Ctrl|Shift|Alt)\+/.test(part)?part:pre+part;if(v!==k)out.push(v)});
  return out;
 }
+const SYN=[ // синонимы для поиска (стеммы, чтобы ловить формы слов)
+ ["обрез","кадрир","crop","trim"],
+ ["стер","удал","delete","erase","clear"],
+ ["дубл","копи","duplicate","copy","clone"],
+ ["зум","масштаб","zoom","scale"],
+ ["отмен","undo"],
+ ["повтор","redo"],
+ ["поверн","вращ","rotat"],
+ ["перемещ","двиг","move","drag"],
+ ["выдел","select"],
+ ["кист","brush"],
+ ["текст","type tool","text"],
+ ["цвет","color","colour"],
+ ["направляющ","guide"],
+ ["прозрач","opacity","alpha"],
+ ["экспорт","export","сохран"],
+ ["импорт","import","place"],
+ ["градиент","gradient"],
+ ["маск","mask"],
+ ["групп","group"],
+ ["скрыт","hide"],
+ ["показ","show","видим"],
+];
+function synMatch(hay,q){
+ if(hay.includes(q)) return true;
+ if(q.length<3) return false;
+ for(const g of SYN){ if(g.some(s=>q.includes(s)||s.includes(q)) && g.some(s=>hay.includes(s))) return true; }
+ return false;
+}
 function lMatch(d){
  if(!active.has(d.c))return false;
  if(popOnly&&!d.pop)return false;
@@ -3274,7 +3315,7 @@ function lMatch(d){
  const en=(EN[cur]&&EN[cur][d.c]&&EN[cur][d.c][d.k])||"";
  const al=(d.k.includes("СКМ")?" mmb":"")+(d.k.includes("ПКМ")?" rmb":"")+(d.k.includes("ЛКМ")?" lmb":"");
  const hay=(d.n+" "+en+" "+d.k+" "+d.d+" "+(d.ctx||"")+al).toLowerCase();
- return hay.includes(q)||keyVariants(d.k).some(v=>v.toLowerCase().includes(q));
+ return synMatch(hay,q)||keyVariants(d.k).some(v=>synMatch(v.toLowerCase(),q));
 }
 function syncCollExp(){                     // переключатель «Свернуть все / Развернуть все»: активный сегмент = текущее состояние
   const c=$("#lColl"),e=$("#lExp");if(!c||!e)return;
@@ -3674,7 +3715,7 @@ function gMatch(d,q){
  const en=(EN[cur]&&EN[cur][d.c]&&EN[cur][d.c][d.k])||"";
  const al=(d.k.includes("СКМ")?" mmb":"")+(d.k.includes("ПКМ")?" rmb":"")+(d.k.includes("ЛКМ")?" lmb":"");
  const hay=(d.n+" "+en+" "+d.k+" "+d.d+" "+(d.ctx||"")+al).toLowerCase();
- return hay.includes(q)||keyVariants(d.k).some(v=>v.toLowerCase().includes(q));
+ return synMatch(hay,q)||keyVariants(d.k).some(v=>synMatch(v.toLowerCase(),q));
 }
 function gApply(all,title){
  const m=all.filter(d=>active.has(d.c)),hidden=all.length-m.length;
