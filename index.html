@@ -516,7 +516,7 @@ body:not(.vlist) .ltools{display:none}
 <div class="catwrap" id="catWrap"><div class="catscroll" id="catChips" role="group" aria-label="Категории"></div></div>
 </div>
 <div class="refbar" id="refbar" hidden>
-<span class="vseg" role="group" aria-label="Разделы справочника"><button id="rTopics" class="on" aria-pressed="true" title="Темы с объяснениями, примерами и упражнениями">Темы</button><button id="rCompare" aria-pressed="false" title="Похожие команды рядом: когда что выбирать">Сравнения</button><button id="rGloss" aria-pressed="false" title="Словарь терминов: маска, кернинг, прекомпоз, модификатор и другие">Словарь</button><button id="rPanic" aria-pressed="false" title="Быстрый справочник: случайно нажал клавишу и что-то сломалось">⚠ Что сломалось?</button></span>
+<span class="vseg" role="group" aria-label="Разделы справочника"><button id="rTopics" class="on" aria-pressed="true" title="Темы с объяснениями, примерами и упражнениями">Темы</button><button id="rCompare" aria-pressed="false" title="Похожие команды рядом: когда что выбирать">Сравнения</button><button id="rBridge" aria-pressed="false" title="Одно действие в разных программах">Аналоги</button><button id="rGloss" aria-pressed="false" title="Словарь терминов: маска, кернинг, прекомпоз, модификатор и другие">Словарь</button><button id="rPanic" aria-pressed="false" title="Быстрый справочник: случайно нажал клавишу и что-то сломалось">⚠ Что сломалось?</button></span>
 </div>
 </div>
 </header>
@@ -3146,6 +3146,26 @@ const GLOSS=[
  {g:"Blender",t:"Geometry Nodes",en:"Геометрические ноды",d:"Граф для процедурного создания и изменения геометрии. Ноды задают правила, по которым строится объект или его копии."},
  {g:"Blender",t:"Скульптинг",en:"Sculpt Mode",d:"Режим лепки, где кистями меняют форму плотной сетки. Похож на работу со скульптурой из глины."}
 ];
+const BRIDGE=[
+{id:"save",title:"Сохранить",map:{ps:"F:Ctrl+S",ai:"F:Ctrl+S",ae:"F:Ctrl+S",bl:"F:Ctrl+S"}},
+{id:"saveas",title:"Сохранить как",map:{ps:"F:Ctrl+Shift+S",ai:"F:Ctrl+Shift+S",ae:"F:Ctrl+Shift+S",bl:"F:Ctrl+Shift+S"}},
+{id:"undo",title:"Отменить",map:{ps:"F:Ctrl+Z",ai:"E:Ctrl+Z",ae:"F:Ctrl+Z",bl:"F:Ctrl+Z"}},
+{id:"redo",title:"Повторить / вернуть",map:{ps:"F:Ctrl+Shift+Z",ai:"E:Ctrl+Shift+Z",ae:"F:Ctrl+Shift+Z",bl:"F:Ctrl+Shift+Z"}},
+{id:"copy",title:"Копировать",map:{ps:"E:Ctrl+C",ai:null,ae:"C:Ctrl+C",bl:null},note:"В AI базовые копировать/вставить есть, но в текущих данных справочника отдельной карточки нет."},
+{id:"paste",title:"Вставить",map:{ps:"E:Ctrl+V",ai:null,ae:"C:Ctrl+V",bl:null}},
+{id:"pasteinplace",title:"Вставить на место",map:{ps:"E:Ctrl+Shift+V",ai:"E:Ctrl+Shift+V",ae:null,bl:null},note:"Сохраняет исходные координаты (не «в центр»)."},
+{id:"selectall",title:"Выделить всё",map:{ps:"S:Ctrl+A",ai:"S:Ctrl+A",ae:null,bl:"O:A"}},
+{id:"deselect",title:"Снять выделение",map:{ps:"S:Ctrl+D",ai:"S:Ctrl+Shift+A",ae:"O:F2",bl:"O:Alt+A"}},
+{id:"duplicate",title:"Дублировать",map:{ps:"L:Ctrl+J",ai:null,ae:"O:Ctrl+D",bl:"O:Shift+D"},note:"В AI прямого аналога одной командой нет (обычно Alt+перетаскивание или копия/вставка)."},
+{id:"group",title:"Сгруппировать",map:{ps:"L:Ctrl+G",ai:"O:Ctrl+G",ae:null,bl:"O:Ctrl+G"},note:"В AE роль «группы» чаще выполняет прекомпозиция (Ctrl+Shift+C)."},
+{id:"newdoc",title:"Новый документ / проект / композиция",map:{ps:"F:Ctrl+N",ai:"F:Ctrl+N",ae:"F:Ctrl+N",bl:"F:Ctrl+N"},note:"В AE это новая композиция; новый проект — Ctrl+Alt+N."},
+{id:"prefs",title:"Настройки",map:{ps:"F:Ctrl+K",ai:"F:Ctrl+K",ae:"F:Ctrl+K",bl:null},note:"В Blender настройки открываются через Edit → Preferences."},
+{id:"fit",title:"Вписать в экран / показать всё",map:{ps:"V:Ctrl+0",ai:"V:Ctrl+0",ae:null,bl:"V:Home"}},
+{id:"panels",title:"Скрыть/показать панели",map:{ps:"V:Tab",ai:"V:Tab",ae:null,bl:null}},
+{id:"search",title:"Поиск команд / меню",map:{ps:null,ai:null,ae:null,bl:"F:F3"},note:"В Blender F3 открывает поиск команд; в Adobe аналоги реализованы иначе."},
+{id:"zoomin",title:"Увеличить масштаб",map:{ps:"V:Ctrl++",ai:"V:Ctrl++",ae:null,bl:"V:Numpad +"}},
+{id:"zoomout",title:"Уменьшить масштаб",map:{ps:"V:Ctrl+-",ai:"V:Ctrl+-",ae:null,bl:"V:Numpad -"}}
+];
 const COMPARE={"ps":[
 {id:"ps-mask-clip",title:"Маска слоя vs обтравочная маска",items:[{label:"Маска слоя",ids:["K:клик по кнопке маски","K:Alt+клик по кнопке маски"],when:"Скрыть часть слоя кистью/градиентом, мягко поправить край, можно вернуть и дорисовать."},{label:"Обтравочная маска",ids:["L:Ctrl+Alt+G"],when:"Показать верхний слой только внутри формы нижнего (текстура в буквах, фото в фигуре)."}],note:"Маска слоя — чёрно-белая «шторка» на самом слое. Обтравочная — видимость верхнего слоя ограничивает слой под ним (Alt+клик между слоями — то же действие)."},
 {id:"ps-stamp-heal",title:"Штамп (S) vs Восстанавливающая кисть (J)",items:[{label:"Восстанавливающая кисть (J)",ids:["T:J"],when:"Убрать прыщ/пыль/мелкий дефект: инструмент сам подмешивает тон и текстуру окружения."},{label:"Штамп (S)",ids:["T:S"],when:"Скопировать участок 1-в-1 (текстура, деталь, продлить край). Источник задаётся Alt+клик."}],note:"Лечащая «умная» — смешивает с фоном, поэтому на резких границах и узорах может мазать. Штамп копирует буквально, но требует аккуратного источника."},
@@ -3402,7 +3422,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&trSetupOpen){e.preventDefaul
 /* ===== Переключатель «Список / Граф» и вид «Список» ===== */
 const LIST_OK={ps:1,ai:1,ae:1,bl:1};
 let view=HAS_D3?"graph":"list",graphStale=false;
-const lst={q:"",pop:false,open:new Set(),collapsed:new Set(),scale:1,layout:"cards",topics:false,tOpen:new Set(),panic:false,gloss:false,glCollapsed:new Set(),compare:false,cOpen:new Set()};
+const lst={q:"",pop:false,open:new Set(),collapsed:new Set(),scale:1,layout:"cards",topics:false,tOpen:new Set(),panic:false,gloss:false,glCollapsed:new Set(),compare:false,cOpen:new Set(),bridge:false,bOpen:new Set()};
 let pressMode=false;
 function exitPress(){
  pressMode=false;$("#lPress").classList.remove("on");$("#lPress").setAttribute("aria-pressed","false");$("#lPressSt").innerHTML="";
@@ -3434,25 +3454,26 @@ function viewSync(){
  const hasT=!!(TOPICS[cur]&&TOPICS[cur].length);
  const vT=$("#vT"); if(vT){vT.hidden=!hasT;vT.disabled=!ok;vT.title=ok?"Справочник: темы с объяснениями, примерами и упражнениями":"Справочник для этой программы ещё готовится"}
  if(lst.topics&&!hasT)lst.topics=false;
- if(lst.compare&&!(COMPARE[cur]&&COMPARE[cur].length))lst.compare=false;
+ if(lst.compare&&!(COMPARE[cur]&&COMPARE[cur].length))lst.compare=false;lst.bridge=false;
  applyView(view==="list"&&!ok?"graph":view);
 }
 function syncSubbar(){
- const refOn=view==="list"&&(lst.topics||lst.panic||lst.gloss||lst.compare);
+ const refOn=view==="list"&&(lst.topics||lst.panic||lst.gloss||lst.compare||lst.bridge);
  const fb=$("#fbar"),rb=$("#refbar");
  if(fb)fb.hidden=refOn;
  if(rb)rb.hidden=!refOn;
- const rt=$("#rTopics"),rg=$("#rGloss"),rp=$("#rPanic"),rc=$("#rCompare");
+ const rt=$("#rTopics"),rg=$("#rGloss"),rp=$("#rPanic"),rc=$("#rCompare"),rb2=$("#rBridge");
  if(rt){rt.classList.toggle("on",!!lst.topics);rt.setAttribute("aria-pressed",!!lst.topics)}
  if(rc){rc.classList.toggle("on",!!lst.compare);rc.setAttribute("aria-pressed",!!lst.compare)}
+ if(rb2){rb2.classList.toggle("on",!!lst.bridge);rb2.setAttribute("aria-pressed",!!lst.bridge)}
  if(rg){rg.classList.toggle("on",!!lst.gloss);rg.setAttribute("aria-pressed",!!lst.gloss)}
  if(rp){rp.classList.toggle("on",!!lst.panic);rp.setAttribute("aria-pressed",!!lst.panic)}
  const q=$("#lq");
- if(q)q.placeholder=refOn?(lst.topics?"Поиск по темам и приёмам":lst.compare?"Поиск по сравнениям (маска, дублировать...)":lst.gloss?"Поиск по словарю терминов":"Поиск по симптомам"):"Поиск: название, клавиша, описание";
+ if(q)q.placeholder=refOn?(lst.topics?"Поиск по темам и приёмам":lst.compare?"Поиск по сравнениям (маска, дублировать...)":lst.bridge?"Поиск по действиям (сохранить, вставить...)":lst.gloss?"Поиск по словарю терминов":"Поиск по симптомам"):"Поиск: название, клавиша, описание";
 }
 function applyView(v){
  view=v;document.body.classList.toggle("vlist",v==="list");syncPop();syncSubbar();
- const refOn=v==="list"&&(lst.topics||lst.panic||lst.gloss||lst.compare);
+ const refOn=v==="list"&&(lst.topics||lst.panic||lst.gloss||lst.compare||lst.bridge);
  [["#vG",v==="graph"],["#vL",v==="list"&&!refOn],["#vT",refOn]].forEach(([id,on])=>{const b=$(id);if(!b)return;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
  if(v==="list")renderList();
  else if(graphStale){graphStale=false;load(cur)}
@@ -3463,7 +3484,7 @@ function setView(v){
  applyView(v);
 }
 function resetList(){
- lst.q="";syncPop();syncFav();lst.open.clear();lst.collapsed=new Set(Object.keys(C));lst.topics=false;lst.tOpen.clear();lst.panic=false;lst.gloss=false;lst.compare=false;lst.cOpen.clear();{const gg=[...new Set(GLOSS.map(x=>x.g))]; lst.glCollapsed=new Set(gg.slice(1));}
+ lst.q="";syncPop();syncFav();lst.open.clear();lst.collapsed=new Set(Object.keys(C));lst.topics=false;lst.tOpen.clear();lst.panic=false;lst.gloss=false;lst.compare=false;lst.cOpen.clear();lst.bridge=false;lst.bOpen.clear();{const gg=[...new Set(GLOSS.map(x=>x.g))]; lst.glCollapsed=new Set(gg.slice(1));}
  const q=$("#lq");if(q)q.value=""; if(pressMode)exitPress();
 }
 function lKeys(k,q){
@@ -3574,11 +3595,12 @@ function listCols(){
 }
 function renderList(){
   syncCollExp();syncPop();syncFav();syncSubbar();
- $("#lbody").classList.toggle("ltopics",!!(lst.topics||lst.panic||lst.gloss||lst.compare));
+ $("#lbody").classList.toggle("ltopics",!!(lst.topics||lst.panic||lst.gloss||lst.compare||lst.bridge));
  if(lst.topics){renderTopics();return}
  if(lst.panic){renderPanic();return}
  if(lst.gloss){renderGlossList();return}
  if(lst.compare){renderCompare();return}
+ if(lst.bridge){renderBridge();return}
  const out=[];let shown=0;
  const forced=!!(lst.q||popOnly||startOnly||favOnly);   // поиск или фильтр временно раскрывают все группы с совпадениями
  Object.keys(C).forEach(c=>{
@@ -3700,7 +3722,35 @@ function renderGlossList(){
  document.querySelectorAll("[data-lv]").forEach(b=>{b.disabled=true;b.title="Недоступно в словаре"});
  syncCollExp();
 }
-﻿function renderCompare(){
+﻿﻿function renderBridge(){
+  syncCollExp();
+ const q=lst.q;
+ const progs=[{id:"ps",n:"Photoshop"},{id:"ai",n:"Illustrator"},{id:"ae",n:"After Effects"},{id:"bl",n:"Blender"}];
+ const hay=b=>[b.title,b.note||"",...progs.map(p=>(b.map&&b.map[p.id])||"")].join(" ").toLowerCase();
+ const list=(BRIDGE||[]).filter(b=>!q||hay(b).includes(q.toLowerCase()));
+ const col=ink("#e8934c");
+ $("#lbody").innerHTML=list.map(b=>{
+  const o=lst.bOpen.has(b.id)||!!(q&&hay(b).includes(q.toLowerCase()));
+  const body=o?`<div class="lmore"><div class="lg" style="--cc:${col}">`+
+    `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">`+
+    progs.map(p=>{
+      const id=b.map&&b.map[p.id];
+      const key=id?id.split(":").slice(1).join(":"):"";
+      return `<div style="border:1px solid var(--bd);border-radius:8px;padding:8px 10px;background:var(--bg)"><div class="m" style="margin:0 0 6px;font-weight:700;color:var(--fg)">${lEsc(p.n)}</div>`+
+        (id?`<button data-bgo="${lEsc(p.id)}|${lEsc(id)}" title="Открыть в списке">${lEsc(key)}</button>`:`<span class="m">—</span>`)+
+      `</div>`;
+    }).join("")+`</div>`+
+    (b.note?`<p class="sub" style="margin-top:8px">Примечание</p><p>${lMark(b.note,q)}</p>`:"")+
+  `</div></div>`:"";
+  return `<section class="lcat topic${o?"":" coll"}" data-br="${lEsc(b.id)}" style="--c:var(--accent);--ct:${col}"><h3><button class="lch" data-btoggle="${lEsc(b.id)}" aria-expanded="${o}"><span class="lcn">${lMark(b.title,q)}</span><span class="lcc">${progs.filter(p=>b.map&&b.map[p.id]).length}/4</span></button></h3>${body}</section>`;
+ }).join("")||`<p class="lempty">Ничего не нашлось.${q?` <button id="lClr">Сбросить поиск</button>`:""}</p>`;
+ $("#lCnt").textContent=`Действий: ${list.length}`;
+ $("#lColl").disabled=$("#lExp").disabled=true;
+ $("#lColl").title=$("#lExp").title="Недоступно в режиме аналогов";
+ document.querySelectorAll("[data-lv]").forEach(b=>{b.disabled=true;b.title="Недоступно в режиме аналогов"});
+}
+
+function renderCompare(){
   syncCollExp();
  const q=lst.q;
  const hay=c=>[c.title,c.note||"",...(c.items||[]).flatMap(it=>[it.label,it.when||"",...(it.ids||[]).map(id=>{const d=byId.get(id);return d?(d.k+" "+d.n):id;})])].join(" ").toLowerCase();
@@ -3757,19 +3807,19 @@ function setTopics(on){
 }
 function setPanic(on){
  lst.panic=!!on;
- if(lst.panic){lst.topics=false;lst.gloss=false;lst.compare=false; if(pressMode)exitPress();}
+ if(lst.panic){lst.topics=false;lst.gloss=false;lst.compare=false;lst.bridge=false; if(pressMode)exitPress();}
  if(lst.panic && view!=="list") { setView("list"); return; }
  if(view==="list")applyView("list");
 }
 function setRef(mode){
- lst.topics=mode==="topics";lst.gloss=mode==="gloss";lst.panic=mode==="panic";lst.compare=mode==="compare";
+ lst.topics=mode==="topics";lst.gloss=mode==="gloss";lst.panic=mode==="panic";lst.compare=mode==="compare";lst.bridge=mode==="bridge";
  if(pressMode)exitPress();
  if(view!=="list")setView("list");else applyView("list");
 }
 function showTopic(tid){
  lst.q="";$("#lq").value="";lst.tOpen.add(tid);
  if(pressMode)exitPress();
- lst.topics=true;lst.panic=false;lst.gloss=false;lst.compare=false;
+ lst.topics=true;lst.panic=false;lst.gloss=false;lst.compare=false;lst.bridge=false;
  setView("list");
  const el=document.querySelector('.topic[data-topic="'+tid+'"]');
  if(el){
@@ -3780,16 +3830,16 @@ function showTopic(tid){
  }
 }
 function lGoto(id){
- lst.topics=false;lst.panic=false;lst.gloss=false;lst.compare=false;
+ lst.topics=false;lst.panic=false;lst.gloss=false;lst.compare=false;lst.bridge=false;
  lst.q="";$("#lq").value="";popOnly=false;startOnly=false;favOnly=false;syncPop();syncFav();
  active=new Set(Object.keys(C));lst.open.add(id);const d0=byId.get(id);if(d0)lst.collapsed.delete(d0.c);syncChips();
  setView("list");
  const row=[...document.querySelectorAll(".lrow")].find(z=>z.dataset.id===id);
  if(row){const it=row.parentElement;it.scrollIntoView({block:"center"});it.classList.remove("lflash");void it.offsetWidth;it.classList.add("lflash");row.focus({preventScroll:true})}
 }
-$("#vG").onclick=()=>{lst.topics=false;lst.panic=false;lst.gloss=false;lst.compare=false;setView("graph")};
-$("#vL").onclick=()=>{lst.topics=false;lst.panic=false;lst.gloss=false;lst.compare=false;setView("list")};
-$("#vT").onclick=()=>{lst.topics=true;lst.panic=false;lst.gloss=false;lst.compare=false;if(view!=="list")setView("list");else applyView("list")};
+$("#vG").onclick=()=>{lst.topics=false;lst.panic=false;lst.gloss=false;lst.compare=false;lst.bridge=false;setView("graph")};
+$("#vL").onclick=()=>{lst.topics=false;lst.panic=false;lst.gloss=false;lst.compare=false;lst.bridge=false;setView("list")};
+$("#vT").onclick=()=>{lst.topics=true;lst.panic=false;lst.gloss=false;lst.compare=false;lst.bridge=false;if(view!=="list")setView("list");else applyView("list")};
 $("#lq").addEventListener("input",e=>{lst.q=e.target.value.trim().toLowerCase();renderList()});
 $("#lq").addEventListener("keydown",e=>{if(e.key==="Escape"){e.target.value="";lst.q="";renderList();e.target.blur()}});
 
@@ -3877,6 +3927,7 @@ $("#startBtn").onclick=toggleStart;$("#popBtn").onclick=togglePop;
 $("#lFav").onclick=toggleFavOnly;
 $("#rTopics").onclick=()=>setRef("topics");
 $("#rCompare").onclick=()=>setRef("compare");
+$("#rBridge").onclick=()=>setRef("bridge");
 $("#rGloss").onclick=()=>setRef("gloss");
 $("#rPanic").onclick=()=>setRef("panic");
 $("#lPrint").onclick=listPrint;
@@ -3986,6 +4037,7 @@ $("#lbody").addEventListener("click",e=>{
  const tg=e.target.closest("[data-ttoggle]");if(tg){const id=tg.dataset.ttoggle;lst.tOpen.has(id)?lst.tOpen.delete(id):lst.tOpen.add(id);renderList();const nb2=document.querySelector('[data-ttoggle="'+id+'"]');if(nb2)nb2.focus({preventScroll:true});return}
  const tp=e.target.closest("[data-ptoggle]");if(tp){const id=tp.dataset.ptoggle;lst.tOpen.has(id)?lst.tOpen.delete(id):lst.tOpen.add(id);renderList();const nbp=document.querySelector('[data-ptoggle="'+id+'"]');if(nbp)nbp.focus({preventScroll:true});return}
  const ct=e.target.closest("[data-ctoggle]");if(ct){const id=ct.dataset.ctoggle;lst.cOpen.has(id)?lst.cOpen.delete(id):lst.cOpen.add(id);renderList();const nbc=document.querySelector('[data-ctoggle="'+id+'"]');if(nbc)nbc.focus({preventScroll:true});return}
+ const bt=e.target.closest("[data-btoggle]");if(bt){const id=bt.dataset.btoggle;lst.bOpen.has(id)?lst.bOpen.delete(id):lst.bOpen.add(id);renderList();const nbb=document.querySelector('[data-btoggle="'+id+'"]');if(nbb)nbb.focus({preventScroll:true});return}
  const td=e.target.closest("[data-tdone]");if(td){const k=cur+"|"+td.dataset.tdone;TD[k]?delete TD[k]:TD[k]=Date.now();tdSave();renderList();const nb3=document.querySelector('[data-tdone="'+td.dataset.tdone+'"]');if(nb3)nb3.focus({preventScroll:true});return}
  const rt=e.target.closest("[data-rtrain]");
  if(rt){ startRecipeTrainer(rt.dataset.rtrain); return; }
@@ -4001,6 +4053,7 @@ $("#lbody").addEventListener("click",e=>{
  if(fv){const id=fv.dataset.fav;toggleFav(id);syncFav();renderList();const nbf=document.querySelector('[data-fav="'+id+'"]');if(nbf)nbf.focus({preventScroll:true});return}
  const ch=e.target.closest(".lch");if(ch){lToggleCat(ch);return}
  const gr=e.target.closest("[data-graph]");if(gr){showInGraph(gr.dataset.graph);return}
+ const bg=e.target.closest("[data-bgo]");if(bg){const raw=bg.dataset.bgo;const sep=raw.indexOf("|");const prog=raw.slice(0,sep);const id=raw.slice(sep+1); if(prog===cur){lGoto(id);} else {location.hash=prog; load(prog); setTimeout(()=>{ try{ lGoto(id); }catch(e){} },0);} return}
  const g=e.target.closest("[data-go]");if(g){lGoto(g.dataset.go);return}
  const t=e.target.closest("[data-tr]");if(t){startTrainer([byId.get(t.dataset.tr)],null,"recall");return}
  const r=e.target.closest(".lrow");if(!r)return;
@@ -4148,12 +4201,12 @@ function tourShow(i){
  if(i>=TOUR.length){tourEnd(true);return}
  if(i<0)i=0;
  tourIdx=i;const st=TOUR[i];
- const wantTopics=!!st.topics,wantPanic=!!st.panic,wantGloss=!!st.gloss,wantCompare=!!st.compare;
+ const wantTopics=!!st.topics,wantPanic=!!st.panic,wantGloss=!!st.gloss,wantCompare=!!st.compare,wantBridge=!!st.bridge;
  if(st.view==="graph"&&HAS_D3){
-  const changed=lst.topics||lst.panic||lst.gloss||lst.compare; lst.topics=false; lst.panic=false; lst.gloss=false; lst.compare=false;
+  const changed=lst.topics||lst.panic||lst.gloss||lst.compare||lst.bridge; lst.topics=false; lst.panic=false; lst.gloss=false; lst.compare=false; lst.bridge=false;lst.bridge=false;
   if(view!=="graph")setView("graph"); else if(changed)applyView("graph");
  } else if(st.view==="list"){
-  const changed=lst.topics!==wantTopics||lst.panic!==wantPanic||lst.gloss!==wantGloss||lst.compare!==wantCompare; lst.topics=wantTopics; lst.panic=wantPanic; lst.gloss=wantGloss; lst.compare=wantCompare;
+  const changed=lst.topics!==wantTopics||lst.panic!==wantPanic||lst.gloss!==wantGloss||lst.compare!==wantCompare||lst.bridge!==wantBridge; lst.topics=wantTopics; lst.panic=wantPanic; lst.gloss=wantGloss; lst.compare=wantCompare; lst.bridge=wantBridge;
   if(view!=="list")setView("list"); else if(changed)applyView("list");
  }
  tourHide();clearTimeout(tourTimer);
