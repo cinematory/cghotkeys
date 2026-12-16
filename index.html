@@ -207,7 +207,7 @@ text{pointer-events:none;fill:var(--fg)}
 /* Результаты: та же компактная статичная раскладка */
 #tr.res #trD{max-height:24vh;overflow:auto}
 /* скрытые части окна не должны показываться из-за правил выше */
-#tr #trQuiz[hidden],#tr #trGame[hidden],#tr #trSetup[hidden]{display:none}
+#tr #trQuiz[hidden],#tr #trGame[hidden],#tr #trSetup[hidden],#tr #trRecipe[hidden]{display:none}
 /* клавиатура: чуть больше воздуха сверху и снизу в «По памяти» и «Вариантах» */
 #tr:not(.game) #trKbWrap{margin-top:12px;margin-bottom:12px}
 /* в игре клавиатура появляется на столкновении — добавляем воздух сверху и снизу */
@@ -416,6 +416,21 @@ body:not(.vlist) .ltools{display:none}
 .lrecipe .rstep:hover kbd{border-color:var(--accent)}
 .lrecipe .rstep:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 .lrecipe kbd.rfree{margin-right:4px}
+#trRecipe{margin:2px 0 0;text-align:left;width:100%}
+.rplist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.35}
+.rplist li{padding:4px 8px;border-radius:6px;border:1px solid transparent;color:var(--mut);display:flex;gap:8px;align-items:baseline}
+.rplist li.cur{border-color:var(--accent);background:rgba(232,147,76,.1);color:var(--fg)}
+.rplist li.done{color:var(--ok)}
+.rplist li .rn{min-width:18px;font-weight:700}
+.rplist li.cur .rn{color:var(--accent)}
+.rplist li kbd{font-size:11px}
+.rplist li .rt{flex:1}
+#tr.recipe #trD{display:none}
+#tr.recipe #trGame{display:contents}
+#tr.recipe #trGameCv,#tr.recipe #trGameMsg{display:none}
+#tr.recipe #trGameKeys{margin:0}
+#tr.recipe #trOpts{display:none}
+#tr.recipe #trCmp:empty{display:none}
 
 /* ===== Избранное и личные заметки ===== */
 #lFav{white-space:nowrap}
@@ -562,7 +577,7 @@ body:not(.vlist) .ltools{display:none}
 </div>
 <div id="trQuiz">
 <div id="trMeta"><span class="cat" id="trCat"></span><span class="ctx" id="trCtx"></span></div>
-<h3 id="trN"></h3><p class="dsc" id="trD"></p><p class="dsc" id="trBest" hidden></p>
+<h3 id="trN"></h3><p class="dsc" id="trD"></p><div id="trRecipe" hidden></div><p class="dsc" id="trBest" hidden></p>
 <div class="fb" id="trFb" aria-live="polite"></div>
 <div id="trOpts"></div>
 <div id="trGame" hidden>
@@ -1385,6 +1400,7 @@ function updateKB(){
 }
 let trPool=[],trI=0,trSc={c:0,w:0},trQ=null,trWait=0,trMissed=[],trLock=0,trTimer=null,trDone=0,trSkipped=[],trAsk=0;
 let trSetupOpen=false,trainCats=null,trCats=null,trMC=false;   // trainCats — выбор в настройке, trCats — категории текущей сессии (для «Новая тренировка»)
+let trRecipe=false,trRecipeSteps=[],trRecipeTopic=null,trRecipeKeyStep=false;
 const TCATS_KEY="cgh_train_cats_v1";
 function tcLoad(){try{return JSON.parse(localStorage.getItem(TCATS_KEY)||"{}")}catch(e){return{}}}
 function tcGet(){const o=tcLoad(),a=o[cur];return Array.isArray(a)?a.filter(c=>C&&C[c]):[]}
@@ -2538,14 +2554,47 @@ function renderBtns(){
  if(trWait){
   b.innerHTML='<span class="asktxt">Нажми правильное сочетание на клавиатуре, чтобы продолжить</span>';return;
  }
- b.innerHTML='<button class="tb" id="trGive" title="Засчитывается как ошибка, покажет разбор">Не знаю</button>'+(trMC?"":'<button class="tb" id="trHint" title="Подсветит зону клавиатуры">Подсказка</button>')+'<button class="tb" id="trSkip" title="Без оценки, например если нет цифрового блока">Пропустить</button>';
+ if(trRecipe && !trRecipeKeyStep){
+  b.innerHTML='<button class="tb pri" id="trNextStep">Дальше</button>';
+  $("#trNextStep").onclick=()=>{trSc.c++;updScore();setBar(trI+1,trPool.length);trLock=1;trTimer=setTimeout(nextQ,120);};
+  return;
+ }
+ b.innerHTML='<button class="tb" id="trGive" title="Засчитывается как ошибка, покажет разбор">Не знаю</button>'+(trMC?"":'<button class="tb" id="trHint" title="Подсветит зону клавиатуры">Подсказка</button>')+'<button class="tb" id="trSkip" title="Без оценки, например если нет цифрового блока">'+(trRecipe?"Пропустить шаг":"Пропустить")+'</button>';
  $("#trGive").onclick=trGiveUp;if(!trMC)$("#trHint").onclick=trHint;$("#trSkip").onclick=trSkip;
+}
+function recipeStep(s){
+ const cmd=s.ref?byId.get(s.ref):null;
+ const key=cmd?cmd.k:(s.k||"");
+ const cb=key?parseCombo(key):null;
+ return {t:s.t||"",ref:s.ref||"",k:s.k||"",cmd,key,cb,name:cmd?cmd.n:(s.k||""),noKey:!cb};
+}
+function startRecipeTrainer(topicId){
+ const topic=(TOPICS[cur]||[]).find(t=>t.id===topicId);
+ if(!topic||!topic.recipe||!topic.recipe.length) return;
+ const steps=topic.recipe.map(recipeStep);
+ if(!steps.length) return;
+ clearTimeout(trTimer);trTimer=null;trLock=0;trDone=0;trAsk=0;trSkipped=[];
+ trI=-1;trSc={c:0,w:0};trMissed=[];trPool=steps;
+ trMode="recipe";trRecipe=true;trRecipeSteps=steps;trRecipeTopic=topic;trRecipeKeyStep=false;
+ trMC=false;trGame=false;trTask=false;
+ trSetupOpen=false;$("#trSetup").hidden=true;$("#trQuiz").hidden=false;$("#tr").setAttribute("aria-labelledby","trN");
+ $("#tr").classList.remove("game","task","blind","crash","res");
+ $("#tr").classList.add("recipe");
+ $("#trGame").hidden=true;$("#trRecipe").hidden=false;
+ $("#trBest").hidden=true;
+ $("#tr").classList.remove("off");
+ $("#trFb").setAttribute("aria-live","polite");
+ addEventListener("keydown",onTrKey,true);addEventListener("keyup",onTrKey,true);
+ nextQ();
+ trainKbFit();
+ const tc=document.querySelector("#tr .tc");if(tc)tc.focus();
 }
 function startTrainer(poolOverride,catSet,mode,full){
  trMode=mode||trMode||"recall";
  trMC=trMode==="mc";
  trGame=trMode==="game";
  trTask=trMode==="task";
+ trRecipe=false;trRecipeSteps=[];trRecipeTopic=null;trRecipeKeyStep=false;
  trPool=poolOverride||prPool(catSet).all;
  if(trNoNumpad)trPool=trPool.filter(d=>!/^Numpad/.test((parseCombo(d.k)||{}).code||""));
  if(trGame)trPool=trPool.filter(gameSafe);
@@ -2566,8 +2615,9 @@ function startTrainer(poolOverride,catSet,mode,full){
  $("#tr").classList.toggle("game",trGame);
  $("#tr").classList.toggle("task",trTask);
  $("#tr").classList.toggle("blind",!!trBlind && (trMode==="recall"||trMode==="mc"));
- $("#tr").classList.remove("crash","res");
+ $("#tr").classList.remove("crash","res","recipe");
  $("#trGame").hidden=!trGame;
+ $("#trRecipe").hidden=true;
  if(trGame)gameStart();
  $("#trBest").hidden=true;
  $("#tr").classList.remove("off");
@@ -2580,7 +2630,8 @@ function startTrainer(poolOverride,catSet,mode,full){
 function closeTrainer(){
  clearTimeout(trTimer);trTimer=null;trLock=0;trAsk=0;trSetupOpen=false;
  gameStop();
- trGame=false;trTask=false;$("#tr").classList.remove("game","crash","res","task","blind");$("#trGame").hidden=true;
+ trGame=false;trTask=false;trRecipe=false;trRecipeSteps=[];trRecipeTopic=null;trRecipeKeyStep=false;
+ $("#tr").classList.remove("game","crash","res","task","blind","recipe");$("#trGame").hidden=true;$("#trRecipe").hidden=true;
  $("#trFb").setAttribute("aria-live","polite");
  $("#tr").classList.add("off");
  removeEventListener("keydown",onTrKey,true);removeEventListener("keyup",onTrKey,true);
@@ -2618,10 +2669,50 @@ function pickDistractors(correct,n){
  if(out.length<n)tryAdd(pool.filter(d=>d.c!==correct.c));
  return out;
 }
+function renderRecipeList(){
+ const box=$("#trRecipe"); if(!box) return;
+ if(!trRecipe){box.hidden=true;box.innerHTML="";return;}
+ box.hidden=false;
+ box.innerHTML='<ol class="rplist">'+trRecipeSteps.map((st,i)=>{
+  const cls=i<trI?"done":(i===trI?"cur":"");
+  const mark=i<trI?"✓":(i+1);
+  const key=st.key?'<kbd>'+lEsc(st.key)+'</kbd> ':"";
+  return '<li class="'+cls+'"><span class="rn">'+mark+'</span><span class="rt">'+key+lEsc(st.t)+'</span></li>';
+ }).join("")+'</ol>';
+}
 function nextQ(){
  clearTimeout(trTimer);trTimer=null;
  trLock=0;trI++;trWait=0;trAsk=0;
  if(trI>=trPool.length)return endSession();
+ if(trRecipe){
+  const st=trPool[trI];
+  trRecipeKeyStep=!st.noKey;
+  trQ=trRecipeKeyStep?{d:st.cmd||{id:"_r_"+trI,k:st.key,n:st.name||st.t,d:st.t,c:Object.keys(C)[0],ctx:""},cb:st.cb,sc:null,altCbs:null}:null;
+  $("#trProg").textContent=`Шаг ${trI+1}/${trPool.length}`;
+  setBar(trI,trPool.length);updScore();
+  $("#trCat").textContent="Приём";$("#trCat").style.background="var(--accent)";$("#trCat").style.color="#111";
+  $("#trCtx").textContent=trRecipeTopic?trRecipeTopic.name:"";
+  $("#trN").textContent=st.t;$("#trN").style.color="";
+  $("#trD").textContent="";
+  $("#trFb").className="fb";
+  $("#trCmp").innerHTML="";$("#trOpts").innerHTML="";$("#trBest").hidden=true;
+  renderRecipeList();
+  if(trRecipeKeyStep){
+   $("#trGame").hidden=false;
+   $("#trGameKeys").innerHTML=`<span class="mckey">${lEsc(st.key)}</span>`;
+   $("#trFb").innerHTML=st.cb&&(st.cb.ctrl||st.cb.shift||st.cb.alt)?"Нажми сочетание для этого шага":"Нажми клавишу для этого шага";
+   $("#trKbWrap").style.display="";
+   paintKeyboard("#trKbRows",[]);
+  }else{
+   $("#trGame").hidden=true;
+   $("#trGameKeys").innerHTML="";
+   $("#trFb").innerHTML="Шаг без горячей клавиши — выполни действие и нажми «Дальше».";
+   $("#trKbWrap").style.display="none";
+   paintKeyboard("#trKbRows",[]);
+  }
+  renderHeld();renderBtns();
+  return;
+ }
  const qd=trPool[trI],sc=trTask?scGet(qd):null;
  trQ={d:qd,cb:parseCombo(qd.k),sc,altCbs:sc&&sc.accept?sc.accept.map(parseCombo).filter(Boolean):null};
  const col=C[trQ.d.c][1];
@@ -2660,9 +2751,15 @@ function nextQ(){
 }
 function onTrKey(e){
  if(e.type==="keydown"&&e.key==="Escape"){e.preventDefault();e.stopPropagation();requestClose();return}
- if(trDone)return;                         // экран результатов: Tab/Enter работают как обычно
- e.preventDefault();e.stopPropagation();   // сначала гасим действие браузера, потом проверяем блокировку
+ if(trDone)return;                         // после результата: Tab/Enter работает как обычный
+ e.preventDefault();e.stopPropagation();   // гасим ввод браузера, чтобы вопрос не сбрасывался
  if(trGame){onGameKey(e);return}          // у игры свой разбор: модификаторы, стан, исправление
+ if(trRecipe && !trRecipeKeyStep){
+  if(!trLock&&!trAsk && e.type==="keydown" && !e.repeat && (e.code==="Enter"||e.code==="Space"||e.code==="NumpadEnter")){
+   trSc.c++;updScore();setBar(trI+1,trPool.length);trLock=1;trTimer=setTimeout(nextQ,120);
+  }
+  return;
+ }
  if(trLock||trAsk)return;
  renderHeld(e);
  if(e.type!=="keydown"||e.repeat||MODC.has(e.code))return;
@@ -2670,7 +2767,7 @@ function onTrKey(e){
  if(trWait){if(ok)nextQ();return}
  const rk=trRk();
  if(ok){
-  if(!trMC)prRec(trQ.d,true);trSc.c++;trLock=1;updScore();setBar(trI+1,trPool.length);
+  if(!trMC && trQ.d && byId.get(trQ.d.id))prRec(trQ.d,true);trSc.c++;trLock=1;updScore();setBar(trI+1,trPool.length);
   if(trTask){
    const col=C[trQ.d.c][1];
    $("#trCat").textContent=PROG[cur].name+" · "+C[trQ.d.c][0];$("#trCat").style.background=col;$("#trCat").style.color=inkOn(col);
@@ -2693,8 +2790,9 @@ function pressedMeaning(pressed){
 }
 /* Ошибка и разбор. pressed: что нажал пользователь (null, если нажал «Не знаю») */
 function showWrong(pressed){
- if(!trMC)prRec(trQ.d,false);trSc.w++;trMissed.push(trQ.d);trWait=1;updScore();
- if(trTask){
+ if(trQ && trQ.d && byId.get(trQ.d.id) && !trMC) prRec(trQ.d,false);
+ trSc.w++;trMissed.push(trQ?trQ.d:null);trWait=1;updScore();
+ if(trTask && trQ){
   const col=C[trQ.d.c][1];
   $("#trCat").textContent=PROG[cur].name+" · "+C[trQ.d.c][0];$("#trCat").style.background=col;$("#trCat").style.color=inkOn(col);
   $("#trCtx").textContent=trQ.d.ctx?"Где: "+trQ.d.ctx:"";
@@ -2702,16 +2800,16 @@ function showWrong(pressed){
  }
  const rk=trRk();
  paintKeyboard("#trKbRows",pressed?[{rk:pressed,color:BAD},{rk,color:GOOD}]:[{rk,color:GOOD}]);
- const lg=LONG[cur]&&LONG[cur][trQ.d.c]&&LONG[cur][trQ.d.c][trQ.d.k];
+ const lg=trQ && LONG[cur]&&LONG[cur][trQ.d.c]&&LONG[cur][trQ.d.c][trQ.d.k];
  const lgParts=lg?lg.split("\n\n"):null;
  const lgRest=lgParts&&lgParts.length>1?lgParts.slice(1).join("\n\n"):(lgParts?lgParts[0]:null);
- const explain=lgRest?`<div class="lg" style="--cc:${ink(C[trQ.d.c][1])}">${mdh(lgRest)}</div>`:`<p>${lEsc(trQ.d.d)}</p>`;
+ const explain=lgRest?`<div class="lg" style="--cc:${ink(C[trQ.d.c][1])}">${mdh(lgRest)}</div>`:(trQ?`<p>${lEsc(trQ.d.d||"")}</p>`:"");
  const meant=pressedMeaning(pressed);
  const meantHint=meant?` <span style="color:var(--mut);font-size:.9em">— ${lEsc(meant.n)}</span>`:"";
  $("#trFb").innerHTML=`<span class="verdict bad">✕ ${trGame?"Нажми правильное сочетание, чтобы продолжить":(pressed?"Неверно":"Правильный ответ")}</span>`;
  $("#trCmp").innerHTML=trGame?"":`<div class="cmp">${pressed?`<span>Ты нажал <kbd class="k-bad">${comboLabel(pressed)}</kbd>${meantHint}</span>`:""}<span>Правильно <kbd class="k-good">${lEsc(trQ.d.k)}</kbd></span></div><div class="lgwrap">${explain}</div>`;
  if(trGame){                       // кадр столкновения: динозавр на земле, препятствие у его лица, таймер погашен
-  $("#tr").classList.add("crash"); // возвращает подсвеченную клавиатуру (см. CSS #tr.game.crash)
+  $("#tr").classList.add("crash"); // показывает переопределение клавиатуры (см. CSS #tr.game.crash)
   gameState="crash";gameStopTimer();gameCactusX=GAME_HIT_X;gameJumpStart=0;gameDraw();
   $("#trGameMsg").textContent="";
  }
@@ -2724,8 +2822,15 @@ function trHint(){
  paintKeyboard("#trKbRows",[{rk:{keys:hintKeys(trQ.cb.code)},color:HINT}]);
 }
 function trSkip(){
+ if(trRecipe){
+  if(trLock||trDone)return;
+  if(trWait){nextQ();return}
+  trSkipped.push(trQ?trQ.d:null);
+  nextQ();
+  return;
+ }
  if(!trQ||trLock||trDone)return;
- if(/^Numpad/.test(trQ.cb.code)&&!trNoNumpad){ // нет цифрового блока: скрываем Numpad-вопросы и добираем замену
+ if(/^Numpad/.test(trQ.cb.code)&&!trNoNumpad){ // нет цифрового блока: убираем Numpad-вопросы и добираем замену
   trNoNumpad=true;
   const box=$("#trSetupNoNumpad");if(box)box.checked=true;
   const keep=[],drop=[];
@@ -2734,7 +2839,7 @@ function trSkip(){
   const fill=shuffle(trainPool(trCats,trMode,true).filter(d=>!used.has(d.id)));
   for(let i=0;i<drop.length&&i<fill.length;i++)keep.push(fill[i]);
   trPool=keep;
-  say("Numpad-вопросы скрыты в этой сессии");
+  say("Numpad-вопросы убраны из этой сессии");
  }
  if(trWait){nextQ();return}
  trSkipped.push(trQ.d);trPool.splice(trI,1);trI--;nextQ();
@@ -2748,20 +2853,39 @@ function endSession(){
  $("#trFb").setAttribute("aria-live","polite");
  $("#trBest").hidden=true;
  const n=trPool.length;
+ if(trRecipe){
+  $("#trCat").style.background="transparent";$("#trCat").textContent="";$("#trCtx").textContent="";
+  $("#trCmp").innerHTML="";$("#trOpts").innerHTML="";$("#trProg").textContent="Готово";updScore();setBar(n,n);
+  renderHeld(); paintKeyboard("#trKbRows",[]);
+  $("#trGame").hidden=true; $("#trKbWrap").style.display="none";
+  trI=n; renderRecipeList();
+  $("#trN").textContent=n?("Приём завершён: "+trSc.c+"/"+n):"Нет шагов";
+  const missed=trMissed.filter(Boolean);
+  $("#trD").innerHTML=(missed.length?"Ошибки: "+missed.map(d=>d&&d.k?'<kbd>'+lEsc(d.k)+'</kbd> '+lEsc(d.n||""):"").filter(Boolean).join(", "):(n?"Все шаги пройдены.":""))
+    +(trSkipped.length?'<br>Пропущено: '+trSkipped.length:"");
+  $("#trFb").innerHTML='<button id="trRetry">Повторить приём</button><button id="trMiss">К теме</button>';
+  $("#trRetry").onclick=()=>{ const id=trRecipeTopic&&trRecipeTopic.id; if(id) startRecipeTrainer(id); };
+  $("#trMiss").onclick=()=>{ const id=trRecipeTopic&&trRecipeTopic.id; closeTrainer(); if(id) showTopic(id); };
+  renderBtns();
+  say(n?("Приём завершён: "+trSc.c+" из "+n):"Приём завершён");
+  trainKbFit();
+  const rb=$("#trRetry");if(rb&&rb.focus)rb.focus({preventScroll:true});
+  return;
+ }
  if(!trMC&&trSc.c+trSc.w){PR.sess.push({t:Date.now(),p:cur,c:trSc.c,w:trSc.w});PR.sess=PR.sess.slice(-50);prSave()}
  $("#trCat").style.background="transparent";$("#trCat").textContent="";$("#trCtx").textContent="";
  $("#trCmp").innerHTML="";$("#trOpts").innerHTML="";$("#trProg").textContent="Готово";updScore();setBar(n,n);
  renderHeld();
  paintKeyboard("#trKbRows",[]);
- $("#trN").textContent=n?`Результат: ${trSc.c}/${n}`:"Все вопросы пропущены";
- let sayText=n?`Результат: ${trSc.c} из ${n}`:"Все вопросы пропущены";
- if(trGame){                       // рекорд обновляется только здесь: ранний выход его не меняет
+ $("#trN").textContent=n?`Результат: ${trSc.c}/${n}`:"Нет вопросов по фильтрам";
+ let sayText=n?`Результат: ${trSc.c} из ${n}`:"Нет вопросов по фильтрам";
+ if(trGame){                       // рекорд обновляется только после игры, не на этапе
   const rec=trSc.c+trSc.w>0?gbUpdate(trSc.c,n):false;
   $("#trBest").hidden=false;
   $("#trBest").innerHTML=(rec?'<b>Новый рекорд!</b> ':'')+`Лучший результат (${gbLenName(trLen)}): ${gbText()}`;
   if(rec)sayText="Новый рекорд: "+trSc.c+" из "+n;
  }
- $("#trD").innerHTML=(trMissed.length?"Ошибки: "+trMissed.map(d=>`<kbd>${lEsc(d.k)}</kbd> ${lEsc(d.n)}`).join(", "):(n?"Без единой ошибки — отлично.":""))+(trSkipped.length?`<br>Пропущено: ${trSkipped.length}`:"");
+ $("#trD").innerHTML=(trMissed.length?"Ошибки: "+trMissed.map(d=>`<kbd>${lEsc(d.k)}</kbd> ${lEsc(d.n)}`).join(", "):(n?"Все ответы верны — отлично.":""))+(trSkipped.length?`<br>Пропущено: ${trSkipped.length}`:"");
  $("#trFb").innerHTML=`<button id="trRetry">${trGame?"Новая игра":"Новая тренировка"}</button>`+(trMissed.length?`<button id="trMiss">Повторить ошибки (${trMissed.length})</button>`:"");
  $("#trRetry").onclick=()=>startTrainer(null,trCats,trMode);
  if(trMissed.length)$("#trMiss").onclick=()=>startTrainer(trMissed,null,trTask?"task":"recall");
@@ -3556,7 +3680,7 @@ function renderTopics(){
     (ex.length?`<div class="lg" style="--cc:${col}"><p class="sub">Без горячей клавиши (в тренажёр не входит)</p><ul>${ex.map(x=>`<li><b>${lMark(x.n,q)}</b> — ${lMark(x.where,q)}. ${lMark(x.d||"",q)}</li>`).join("")}</ul></div>`:"")+
     (t.example?`<div class="lg" style="--cc:${col}"><p class="sub">Пример из работы</p><p>${lMark(t.example,q)}</p></div>`:"")+
     (rel.length?`<p class="sub">Команды темы (нажми — перейдёшь к строке в списке)</p><div class="lrel" style="--cc:${col}">${rel.map(r=>`<button data-go="${lEsc(r.id)}">${lKeys(r.k,q)} ${lMark(r.n,q)}</button>`).join("")}</div>`:"")+
-    (t.exercise?`<div class="lg lex" style="--cc:${col}"><p class="sub">Упражнение для самопроверки</p><p>${lMark(t.exercise,q)}</p><button data-tdone="${lEsc(t.id)}" aria-pressed="${done}">${done?"✓ Выполнено":"Отметить выполненным"}</button>${tpool.length?` <button data-ttrain="${lEsc(t.id)}" style="background:var(--accent);border-color:var(--accent);color:#111">Потренировать команды темы (${tpool.length})</button>`:""}</div>`:(tpool.length?`<div class="lg lex" style="--cc:${col}"><button data-ttrain="${lEsc(t.id)}" style="background:var(--accent);border-color:var(--accent);color:#111">Потренировать команды темы (${tpool.length})</button></div>`:""))+
+    (t.exercise?`<div class="lg lex" style="--cc:${col}"><p class="sub">Упражнение для самопроверки</p><p>${lMark(t.exercise,q)}</p><button data-tdone="${lEsc(t.id)}" aria-pressed="${done}">${done?"✓ Выполнено":"Отметить выполненным"}</button>${t.recipe&&t.recipe.length?` <button data-rtrain="${lEsc(t.id)}" style="background:var(--accent);border-color:var(--accent);color:#111">Пройти приём (${t.recipe.length})</button>`:""}${tpool.length?` <button data-ttrain="${lEsc(t.id)}">Потренировать команды темы (${tpool.length})</button>`:""}</div>`:(t.recipe&&t.recipe.length||tpool.length?`<div class="lg lex" style="--cc:${col}">${t.recipe&&t.recipe.length?`<button data-rtrain="${lEsc(t.id)}" style="background:var(--accent);border-color:var(--accent);color:#111">Пройти приём (${t.recipe.length})</button>`:""}${tpool.length?` <button data-ttrain="${lEsc(t.id)}"${t.recipe&&t.recipe.length?"":" style=\"background:var(--accent);border-color:var(--accent);color:#111\""}>Потренировать команды темы (${tpool.length})</button>`:""}</div>`:""))+
    `</div>`;
   }
   return `<section class="lcat topic${o?"":" coll"}" data-topic="${lEsc(t.id)}" style="--c:var(--accent);--ct:${col}"><h3><button class="lch" data-ttoggle="${lEsc(t.id)}" aria-expanded="${o}"><span class="lcn">${lMark(t.name,q)}${t.en?`<span class="lcc"> / ${lMark(t.en,q)}</span>`:""}</span><span class="lcc">${done?"✓ ":""}команд: ${rel.length}</span></button></h3>${body}</section>`;
@@ -3801,6 +3925,8 @@ $("#lbody").addEventListener("click",e=>{
  const tg=e.target.closest("[data-ttoggle]");if(tg){const id=tg.dataset.ttoggle;lst.tOpen.has(id)?lst.tOpen.delete(id):lst.tOpen.add(id);renderList();const nb2=document.querySelector('[data-ttoggle="'+id+'"]');if(nb2)nb2.focus({preventScroll:true});return}
  const tp=e.target.closest("[data-ptoggle]");if(tp){const id=tp.dataset.ptoggle;lst.tOpen.has(id)?lst.tOpen.delete(id):lst.tOpen.add(id);renderList();const nbp=document.querySelector('[data-ptoggle="'+id+'"]');if(nbp)nbp.focus({preventScroll:true});return}
  const td=e.target.closest("[data-tdone]");if(td){const k=cur+"|"+td.dataset.tdone;TD[k]?delete TD[k]:TD[k]=Date.now();tdSave();renderList();const nb3=document.querySelector('[data-tdone="'+td.dataset.tdone+'"]');if(nb3)nb3.focus({preventScroll:true});return}
+ const rt=e.target.closest("[data-rtrain]");
+ if(rt){ startRecipeTrainer(rt.dataset.rtrain); return; }
  const tt2=e.target.closest("[data-ttrain]");
  if(tt2){
   const t=(TOPICS[cur]||[]).find(x=>x.id===tt2.dataset.ttrain);
