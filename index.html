@@ -480,7 +480,7 @@ body:not(.vlist) .ltools{display:none}
 <span class="gtools"><input id="gq" type="search" placeholder="Поиск: название, клавиша, описание" aria-label="Поиск по сочетаниям в графе"><button id="gPress" aria-pressed="false" title="Нажми сочетание клавиш: граф приблизит найденные команды">⌨ Нажми</button></span>
 <span class="ltools"><input id="lq" type="search" placeholder="Поиск: название, клавиша, описание" aria-label="Поиск по сочетаниям"><button id="lPress" aria-pressed="false" title="Нажми сочетание клавиш — покажет, что на него назначено">⌨ Нажми</button></span>
 <span class="hg">
-<button id="trainBtn" title="Тренажёр: проверка сочетаний по названиям команд">Тренажёр</button><button id="pgBtn" title="Прогресс: повторение и статистика ответов">Прогресс</button>
+<button id="trainBtn" title="Тренажёр: проверка сочетаний по названиям команд">Тренажёр</button><button id="dueBtn" hidden title="Запустить тренировку по просроченным карточкам">К повтору (0)</button><button id="pgBtn" title="Прогресс: повторение и статистика ответов">Прогресс</button>
 <span class="hg2"><button id="themeBtn" aria-label="Переключить тему"></button></span>
 <span class="dd"><button id="moreBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Ещё: обзор и справка" title="Ещё: обзор и справка">⋯</button>
 <div class="ddmenu right" id="moreMenu" role="menu" aria-label="Ещё" hidden>
@@ -546,6 +546,9 @@ body:not(.vlist) .ltools{display:none}
 <button data-mode="game" aria-pressed="false">Игра</button><button data-mode="mc" aria-pressed="false">Варианты</button><button data-mode="recall" class="on" aria-pressed="true">По памяти</button><button data-mode="task" aria-pressed="false">По задаче</button>
 </span><span class="vseg" id="trLen" role="group" aria-label="Длина тренировки" hidden>
 <button data-len="10" class="on" aria-pressed="true">10</button><button data-len="25" aria-pressed="false">25</button><button data-len="all" aria-pressed="false">Все</button>
+</span></div>
+<div class="row" style="justify-content:center;flex-wrap:wrap;gap:10px"><span class="vseg" id="trFilter" role="group" aria-label="Какие карточки">
+<button data-filter="all" class="on" aria-pressed="true">Все</button><button data-filter="new" aria-pressed="false">Новые</button><button data-filter="due" aria-pressed="false">К повтору</button><button data-filter="unlearned" aria-pressed="false">Не выученные</button>
 </span></div>
 <p class="m" id="trModeHint"></p>
 <div class="row" id="trSetupOpts" style="justify-content:center;flex-wrap:wrap;gap:6px 18px;margin-top:16px">
@@ -959,6 +962,7 @@ function load(key){
  }
  chips();info();refresh();viewSync();
  syncProgUI(key);
+ syncDue();
  if(loadedOnce)say(`${PROG[key].name}: сочетаний ${D.length}`);loadedOnce=true;
 }
 /* Приглушённая связь: так выглядят второстепенные (пунктирные) связи по умолчанию
@@ -990,7 +994,8 @@ function info(){
  else if(d.hub){const l=D.filter(x=>x.c===d.c);P.innerHTML=`<h2 style="color:${ink(C[d.c][1])}">${C[d.c][0]}</h2><p class="m">Сочетаний: ${l.length}</p>`+l.map(btn).join("")}
  else{const r=[...nb.get(d.id)].filter(i=>!i.startsWith("hub:")).map(i=>byId.get(i));
   const cc=C[d.c][1],ct=ink(cc);
-  const pr=parseCombo(d.k)?`<button id="prB" style="background:${cc};border-color:${cc};color:${inkOn(cc)}">Потренировать эту клавишу ►</button>`:`<p class="m">${/^Меню/.test(d.k)?"У этой команды нет горячей клавиши: она вызывается только из меню, поэтому в тренажёр не попадает.":"Тренировка для этого сочетания недоступна (неоднозначно для клавиатуры или перехватывается браузером)."}</p>`;
+  const reason=noTrainReason(d);
+  const pr=!reason?`<button id="prB" style="background:${cc};border-color:${cc};color:${inkOn(cc)}">Потренировать эту клавишу ►</button>`:`<p class="m">В тренажёр не попадает: ${lEsc(reason)}.</p>`;
   const toList=LIST_OK[cur]?`<button id="toListB" class="lgr">Показать в списке</button>`:"";
   const lg=LONG[cur]&&LONG[cur][d.c]&&LONG[cur][d.c][d.k];
    const desc=colorParens(lg?`<div class="lg" style="--cc:${ct}">${mdh(lg)}</div>`:`<p>${lEsc(d.d)}</p>`,ct);
@@ -1153,6 +1158,23 @@ function parseCombo(k){
  if(ctrl&&!alt&&/^Digit[0-9]$/.test(code))return null; // вкладки/зум браузера (Ctrl+0…9)
  if(alt&&!ctrl&&!shift&&(code==="ArrowLeft"||code==="ArrowRight"))return null; // назад/вперёд в браузере
  return {code,ctrl,shift,alt};
+}
+function noTrainReason(d){
+ if(parseCombo(d.k)) return "";
+ const k=d.k;
+ if(/клик|ПКМ|ЛКМ|СКМ|колесо|Wheel/i.test(k)) return "мышь/колесо";
+ if(/\s\/\s/.test(k)) return "несколько сочетаний";
+ if(/…|Цифры|Стрелки/.test(k)) return "диапазон клавиш";
+ if(RESERVED.has(k)||/^F(?:1|5|11|12)$/.test(k)||/^Ctrl\+Shift\+[IJC]$/.test(k)||/^Ctrl\+(?:N|W|T|Tab)$/.test(k)||/^Ctrl\+Shift\+(?:T|N|P)$/.test(k)||k==="Esc") return "занято браузером/системой";
+ if(ctrlDigitOrAltArrow(k)) return "занято браузером";
+ if(/^(\w)\1$/.test(k)) return "повтор клавиши";
+ if(/Меню:|^Двойной клик|^клик/i.test(k)) return "меню/мышь";
+ return "не поддерживается в тренажёре";
+}
+function ctrlDigitOrAltArrow(k){
+ if(/^Ctrl\+\d$/.test(k)) return true;
+ if(/^Alt\+(?:←|→|ArrowLeft|ArrowRight)$/.test(k)) return true;
+ return false;
 }
 function splitCombo(k){let s=k,ctrl=0,shift=0,alt=0;for(;;){if(s.startsWith("Ctrl+")){ctrl=1;s=s.slice(5)}else if(s.startsWith("Shift+")){shift=1;s=s.slice(6)}else if(s.startsWith("Alt+")){alt=1;s=s.slice(4)}else break}return{ctrl,shift,alt,main:s}}
 (function(){let n=0,t=0;Object.keys(PROG).forEach(p=>PROG[p].D.forEach(d=>{t++;if(!parseCombo(d[1]))n++}));const e=document.getElementById("hpExcl");if(e)e.textContent=n+" из "+t})();
@@ -1365,7 +1387,7 @@ function tcLoad(){try{return JSON.parse(localStorage.getItem(TCATS_KEY)||"{}")}c
 function tcGet(){const o=tcLoad(),a=o[cur];return Array.isArray(a)?a.filter(c=>C&&C[c]):[]}
 function tcSet(set){const o=tcLoad();o[cur]=[...set];try{localStorage.setItem(TCATS_KEY,JSON.stringify(o))}catch(e){}}
 /* Режимы тренажёра: recall (по памяти) | task (по задаче) | mc (варианты) | game (игра). trMode живёт до перезагрузки страницы */
-let trMode="game",trGame=false,trTask=false,trNoNumpad=false,trBlind=false,trLen=10;
+let trMode="game",trGame=false,trTask=false,trNoNumpad=false,trBlind=false,trLen=10,trFilter="all";
 const MODE_HINT={
  recall:"Вспомни сочетание по названию команды. Подсказка подсветит зону клавиатуры.",
  task:"Дана рабочая ситуация без названия команды — вспомни и нажми нужное сочетание.",
@@ -2046,6 +2068,9 @@ function gameSafe(d){
 function trainPool(catSet,mode,noNumpad){
  const cats=catSet||active;
  let list=D.filter(d=>cats.has(d.c)&&parseCombo(d.k));
+ if(trFilter==="new") list=list.filter(d=>!prGet(d));
+ else if(trFilter==="due"){ const now=Date.now(); list=list.filter(d=>{const s=prGet(d); return s&&s.due<=now}); }
+ else if(trFilter==="unlearned") list=list.filter(d=>{const s=prGet(d); return !s||s.box<4;});
  if(noNumpad)list=list.filter(d=>!/^Numpad/.test((parseCombo(d.k)||{}).code||""));
  if(mode==="game")list=list.filter(gameSafe);
  if(mode==="task")list=list.filter(scGet);
@@ -2758,13 +2783,15 @@ function renderTrSetup(){
   +Object.entries(C).map(([c,[n,col]])=>`<button class="chip${trainCats.has(c)?" sel":""}" data-c="${c}" aria-pressed="${trainCats.has(c)}"><i style="background:${col}"></i>${lEsc(n)}</button>`).join("");
  const cnt=trainPool(trainCats,trMode,trNoNumpad).length;
  const hasSc=!!(SCENARIOS[cur]&&SCENARIOS[cur].length);
- $("#trSetupCnt").textContent=!trainCats.size?"Выбери категории для тренировки":cnt?(trMode==="game"?`Доступно гейтов: ${cnt}`:(trMode==="task"?`Доступно задач: ${cnt}`:`Доступно вопросов: ${cnt}`)):(trMode==="game"?"Нет сочетаний для игры в выбранных категориях":(trMode==="task"?(hasSc?"Нет задач в выбранных категориях":"Сценарии для этой программы ещё готовятся"):"Нет сочетаний для тренировки в выбранных категориях"));
+ const fNote=trFilter==="new"?" · новые":trFilter==="due"?" · к повтору":trFilter==="unlearned"?" · не выученные":"";
+ $("#trSetupCnt").textContent=!trainCats.size?"Выбери категории для тренировки":cnt?(trMode==="game"?`Доступно гейтов: ${cnt}${fNote}`:(trMode==="task"?`Доступно задач: ${cnt}${fNote}`:`Доступно вопросов: ${cnt}${fNote}`)):(trFilter!=="all"?"Нет карточек под этот фильтр. Попробуй «Все» или другие категории.":(trMode==="game"?"Нет сочетаний для игры в выбранных категориях":(trMode==="task"?(hasSc?"Нет задач в выбранных категориях":"Сценарии для этой программы ещё готовятся"):"Нет сочетаний для тренировки в выбранных категориях")));
  $("#trSetupStart").disabled=!cnt;
  const favCnt=favTrainPool().length;
  const fb=$("#trSetupFav");if(fb){fb.disabled=!favCnt;fb.textContent=`Избранное (${favCnt})`;fb.title=favCnt?"Тренировать только избранные сочетания текущей программы":"В избранном нет сочетаний для тренировки"}
  $("#trMode").querySelectorAll("button").forEach(b=>{const on=b.dataset.mode===trMode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false")});
  $("#trLen").hidden=false;
  $("#trLen").querySelectorAll("button").forEach(b=>{const on=b.dataset.len===(trLen==="all"?"all":String(trLen));b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false")});
+ $("#trFilter").querySelectorAll("button").forEach(b=>{const on=b.dataset.filter===trFilter;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false")});
  $("#trModeHint").textContent=MODE_HINT[trMode];
  const blindOn=(trMode==="recall"||trMode==="mc");
  const br=$("#trBlindRow"); if(br){br.hidden=!blindOn;br.style.display=blindOn?"":"none";}
@@ -2813,6 +2840,11 @@ $("#trMode").addEventListener("click",e=>{
 $("#trLen").addEventListener("click",e=>{
  const b=e.target.closest("button[data-len]");if(!b)return;
  trLen=b.dataset.len==="all"?"all":Number(b.dataset.len);
+ renderTrSetup();
+});
+$("#trFilter").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-filter]");if(!b)return;
+ trFilter=b.dataset.filter;
  renderTrSetup();
 });
 $("#trSetupNoNumpad").addEventListener("change",e=>{
@@ -2916,44 +2948,44 @@ const GLOSS=[
  {g:"Клавиши и мышь",t:"ЛКМ, ПКМ, СКМ",en:"LMB, RMB, MMB",d:"Левая, правая и средняя (колесо) кнопки мыши. «Клик» без уточнения — это ЛКМ."},
  {g:"Клавиши и мышь",t:"Колесо мыши",en:"Mouse wheel",d:"Прокрутка колеса. В сочетаниях с Shift, Ctrl или Alt меняет параметры инструментов: размер кисти, масштаб, шаг поворота."},
  {g:"Клавиши и мышь",t:"Контекстное меню",en:"Context menu",d:"Меню по правому клику. Часто дублирует команды из панелей и строки меню."},
- {g:"Основы графики",t:"Слой",en:"Layer",d:"Отдельный уровень изображения или сцены. Слои накладываются друг на друга; у каждого своя прозрачность, режим наложения и маска."},
- {g:"Основы графики",t:"Группа",en:"Group",d:"Контейнер, объединяющий слои или объекты. Позволяет двигать, скрывать и применять эффекты ко всей группе сразу."},
+ {g:"Основы графики",t:"Слой",en:"Layer",d:"Отдельный уровень изображения или сцены. Слои накладываются друг на друга; у каждого своя прозрачность, режим наложения и маска.",links:[{"p":"ps","topic":"layers","label":"PS: Слои"},{"p":"ae","topic":"layers","label":"AE: Слои"}]},
+ {g:"Основы графики",t:"Группа",en:"Group",d:"Контейнер, объединяющий слои или объекты. Позволяет двигать, скрывать и применять эффекты ко всей группе сразу.",links:[{"p":"ai","topic":"groups","label":"AI: Группы и изоляция"},{"p":"ps","topic":"layers","label":"PS: Слои и группы"}]},
  {g:"Основы графики",t:"Непрозрачность",en:"Opacity",d:"Сила, с которой слой или объект пропускает фон: 100 % — полностью виден, 0 % — исчезает."},
- {g:"Основы графики",t:"Режим наложения",en:"Blend mode",d:"Способ смешивания цвета слоя с тем, что под ним. Например, Multiply затемняет, Screen осветляет, Overlay усиливает контраст."},
- {g:"Основы графики",t:"Маска",en:"Mask",d:"Чёрно-белая карта видимости: белое показывает слой, чёрное скрывает, серое делает полупрозрачным. В отличие от ластика ничего не удаляет."},
- {g:"Основы графики",t:"Альфа-канал",en:"Alpha channel",d:"Дополнительный канал прозрачности изображения. Ноль — полностью прозрачно, максимум — непрозрачно."},
- {g:"Основы графики",t:"Обтравочная маска",en:"Clipping mask",d:"Приём, при котором верхний слой или группа видны только внутри контура нижнего объекта."},
- {g:"Основы графики",t:"Смарт-объект",en:"Smart Object",d:"Обёртка вокруг содержимого, которая позволяет масштабировать, поворачивать и фильтровать его без потери качества. В Photoshop — слой, в Illustrator — связанный файл или встроенный объект."},
- {g:"Основы графики",t:"Корректирующий слой",en:"Adjustment layer",d:"Слой без пикселей, который меняет цвет и тон всего, что лежит ниже. Его можно выключить или ослабить непрозрачностью в любой момент."},
+ {g:"Основы графики",t:"Режим наложения",en:"Blend mode",d:"Способ смешивания цвета слоя с тем, что под ним. Например, Multiply затемняет, Screen осветляет, Overlay усиливает контраст.",links:[{"p":"ps","topic":"blend","label":"PS: Режимы наложения"}]},
+ {g:"Основы графики",t:"Маска",en:"Mask",d:"Чёрно-белая карта видимости: белое показывает слой, чёрное скрывает, серое делает полупрозрачным. В отличие от ластика ничего не удаляет.",links:[{"p":"ps","topic":"mask","label":"PS: Маска слоя"},{"p":"ae","topic":"masks","label":"AE: Маски и фигуры"}]},
+ {g:"Основы графики",t:"Альфа-канал",en:"Alpha channel",d:"Дополнительный канал прозрачности изображения. Ноль — полностью прозрачно, максимум — непрозрачно.",links:[{"p":"ps","topic":"mask","label":"PS: Маска слоя"}]},
+ {g:"Основы графики",t:"Обтравочная маска",en:"Clipping mask",d:"Приём, при котором верхний слой или группа видны только внутри контура нижнего объекта.",links:[{"p":"ai","topic":"clipmask","label":"AI: Обтравка и составной контур"},{"p":"ps","topic":"mask","label":"PS: Маска слоя"}]},
+ {g:"Основы графики",t:"Смарт-объект",en:"Smart Object",d:"Обёртка вокруг содержимого, которая позволяет масштабировать, поворачивать и фильтровать его без потери качества. В Photoshop — слой, в Illustrator — связанный файл или встроенный объект.",links:[{"p":"ps","topic":"layers","label":"PS: Слои"}]},
+ {g:"Основы графики",t:"Корректирующий слой",en:"Adjustment layer",d:"Слой без пикселей, который меняет цвет и тон всего, что лежит ниже. Его можно выключить или ослабить непрозрачностью в любой момент.",links:[{"p":"ps","topic":"color","label":"PS: Цвет и коррекция"}]},
  {g:"Основы графики",t:"Разрешение",en:"Resolution",d:"Количество пикселей изображения или пикселей на дюйм при печати. Чем больше разрешение, тем мельче детали можно сохранить."},
  {g:"Основы графики",t:"Битность",en:"Bit depth",d:"Число уровней на один цветовой канал. 8 бит — 256 уровней, 16 бит — 65 536; больше уровней — плавнее градиенты."},
  {g:"Основы графики",t:"Цветовое пространство",en:"Color space",d:"Набор цветов, в котором работает документ. RGB — для экранов, CMYK — для печати."},
- {g:"Основы графики",t:"Градиент",en:"Gradient",d:"Плавный переход между двумя или несколькими цветами. Может идти по прямой, по кругу или по форме объекта."},
- {g:"Основы графики",t:"Кривая Безье",en:"Bezier curve",d:"Гладкая линия, заданная опорными точками и направляющими (ручками). Основа векторной графики и перьевых инструментов."},
- {g:"Основы графики",t:"Опорная точка",en:"Anchor point",d:"Точка на контуре или объекте, через которую проходит форма. У векторов от неё отходят направляющие, у анимации она задаёт центр поворота и масштаба."},
+ {g:"Основы графики",t:"Градиент",en:"Gradient",d:"Плавный переход между двумя или несколькими цветами. Может идти по прямой, по кругу или по форме объекта.",links:[{"p":"ai","topic":"color","label":"AI: Цвет, заливка и обводка"}]},
+ {g:"Основы графики",t:"Кривая Безье",en:"Bezier curve",d:"Гладкая линия, заданная опорными точками и направляющими (ручками). Основа векторной графики и перьевых инструментов.",links:[{"p":"ai","topic":"pen","label":"AI: Перо"}]},
+ {g:"Основы графики",t:"Опорная точка",en:"Anchor point",d:"Точка на контуре или объекте, через которую проходит форма. У векторов от неё отходят направляющие, у анимации она задаёт центр поворота и масштаба.",links:[{"p":"ps","topic":"transform","label":"PS: Свободная трансформация"},{"p":"ai","topic":"pattern","label":"AI: Трансформация и повтор"}]},
  {g:"Основы графики",t:"Интерполяция",en:"Interpolation",d:"Автоматический расчёт промежуточных значений между двумя ключевыми кадрами или узлами."},
  {g:"Основы графики",t:"История",en:"History",d:"Список последних действий, которые можно отменить. В разных программах хранит разное число шагов."},
  {g:"Photoshop",t:"Рабочий контур",en:"Path",d:"Временная векторная линия, которую можно превратить в выделение, маску или фигуру."},
- {g:"Photoshop",t:"Быстрая маска",en:"Quick Mask",d:"Режим, где выделение рисуется кистью: красная заливка защищает область от выделения."},
+ {g:"Photoshop",t:"Быстрая маска",en:"Quick Mask",d:"Режим, где выделение рисуется кистью: красная заливка защищает область от выделения.",links:[{"p":"ps","topic":"select","label":"PS: Выделение и вырез"}]},
  {g:"Photoshop",t:"Смарт-фильтр",en:"Smart Filter",d:"Фильтр, применённый к смарт-объекту. Его параметры можно менять позже, а сам фильтр — скрывать и удалять."},
  {g:"Photoshop",t:"Заливка с учётом содержимого",en:"Content-Aware Fill",d:"Автоматическое заполнение выделенной области пикселями окружения. Удобно для удаления мелких объектов с фона."},
- {g:"Illustrator",t:"Артборд",en:"Artboard",d:"Рабочая область листа внутри документа. В одном файле может быть несколько артбордов — например, для страниц или иконок."},
- {g:"Illustrator",t:"Заливка",en:"Fill",d:"Цвет, узор или градиент внутри объекта. В отличие от обводки не зависит от толщины контура."},
- {g:"Illustrator",t:"Обводка",en:"Stroke",d:"Линия по краю объекта с заданной толщиной, цветом и типом. Может быть сплошной, пунктирной или кистью."},
- {g:"Illustrator",t:"Составной контур",en:"Compound path",d:"Несколько отдельных контуров, ведущих себя как один объект. Типичный пример — буква «О» или кольцо с отверстием."},
+ {g:"Illustrator",t:"Артборд",en:"Artboard",d:"Рабочая область листа внутри документа. В одном файле может быть несколько артбордов — например, для страниц или иконок.",links:[{"p":"ai","topic":"nav","label":"AI: Навигация по документу"}]},
+ {g:"Illustrator",t:"Заливка",en:"Fill",d:"Цвет, узор или градиент внутри объекта. В отличие от обводки не зависит от толщины контура.",links:[{"p":"ai","topic":"color","label":"AI: Цвет, заливка и обводка"}]},
+ {g:"Illustrator",t:"Обводка",en:"Stroke",d:"Линия по краю объекта с заданной толщиной, цветом и типом. Может быть сплошной, пунктирной или кистью.",links:[{"p":"ai","topic":"color","label":"AI: Цвет, заливка и обводка"}]},
+ {g:"Illustrator",t:"Составной контур",en:"Compound path",d:"Несколько отдельных контуров, ведущих себя как один объект. Типичный пример — буква «О» или кольцо с отверстием.",links:[{"p":"ai","topic":"clipmask","label":"AI: Обтравка и составной контур"}]},
  {g:"Illustrator",t:"Оболочка",en:"Envelope",d:"Деформация объекта или текста за счёт сетки или другого контура. Исходная форма сохраняется внутри оболочки."},
  {g:"Illustrator",t:"Pathfinder",en:"Обработка контуров",d:"Панель логических операций с фигурами: объединить, вычесть, пересечь, разделить. Позволяет собирать сложные формы из простых."},
  {g:"Illustrator",t:"Shape Builder",en:"Построение фигур",d:"Инструмент, который объединяет или вырезает части перекрывающихся фигур простым протягиванием по ним."},
  {g:"Illustrator",t:"Изоляция",en:"Isolation Mode",d:"Временная работа внутри выбранной группы или символа: остальные объекты гаснут и не мешают."},
  {g:"Illustrator",t:"Символ",en:"Symbol",d:"Переиспользуемый объект: изменение исходного символа обновляет все его копии в документе."},
- {g:"After Effects",t:"Композиция",en:"Composition",d:"Сцена с собственным размером кадра, длительностью и набором слоёв. Всё, что видно в итоговом ролике, собирается в композиции."},
- {g:"After Effects",t:"Прекомпоз",en:"Pre-composition",d:"Композиция внутри другой композиции. Позволяет сгруппировать слои и работать с ними как с одним элементом."},
+ {g:"After Effects",t:"Композиция",en:"Composition",d:"Сцена с собственным размером кадра, длительностью и набором слоёв. Всё, что видно в итоговом ролике, собирается в композиции.",links:[{"p":"ae","topic":"view","label":"AE: Вид и навигация"}]},
+ {g:"After Effects",t:"Прекомпоз",en:"Pre-composition",d:"Композиция внутри другой композиции. Позволяет сгруппировать слои и работать с ними как с одним элементом.",links:[{"p":"ae","topic":"precomp","label":"AE: Прекомпоз и дублирование"}]},
  {g:"After Effects",t:"Таймлайн",en:"Timeline",d:"Панель со слоями и временной шкалой. Здесь меняют свойства, ставят ключевые кадры и режут слои."},
  {g:"After Effects",t:"Плейхед",en:"Playhead",d:"Вертикальная линия текущего времени на таймлайне. От неё зависят вставка ключей, обрезка и переход по кадрам."},
- {g:"After Effects",t:"Ключевой кадр",en:"Keyframe",d:"Сохранённое значение свойства в конкретный момент времени. Между ключами программа плавно вычисляет промежуточные значения."},
+ {g:"After Effects",t:"Ключевой кадр",en:"Keyframe",d:"Сохранённое значение свойства в конкретный момент времени. Между ключами программа плавно вычисляет промежуточные значения.",links:[{"p":"ae","topic":"keys","label":"AE: Ключи и сглаживание"}]},
  {g:"After Effects",t:"Сглаживание",en:"Easy Ease",d:"Тип интерполяции ключей с плавным разгоном и торможением. Движение выглядит естественнее, чем при линейном ходе."},
  {g:"After Effects",t:"Граф-редактор",en:"Graph Editor",d:"Режим таймлайна, где анимация показана кривыми. На кривых видны скорость и ускорение движения."},
- {g:"After Effects",t:"Шейп-слой",en:"Shape layer",d:"Векторный слой из фигур и контуров с заливкой и обводкой. Его форму и параметры можно анимировать."},
+ {g:"After Effects",t:"Шейп-слой",en:"Shape layer",d:"Векторный слой из фигур и контуров с заливкой и обводкой. Его форму и параметры можно анимировать.",links:[{"p":"ae","topic":"tools","label":"AE: Инструменты (фигуры/перо)"}]},
  {g:"After Effects",t:"Трек-мат",en:"Track matte",d:"Слой-шаблон, который задаёт прозрачность другому слою. В новых версиях часть его функций перенесена в свойства самого слоя."},
  {g:"After Effects",t:"Футаж",en:"Footage",d:"Импортированный исходник: видео, изображение, аудио или последовательность кадров."},
  {g:"After Effects",t:"Roto Brush",en:"Rotobrush",d:"Полуавтоматическое выделение объекта по нескольким кадрам. Нужно провести мазки по объекту, а программа продолжит границу."},
@@ -3031,7 +3063,7 @@ function mdh(s){
 const PK="cgh_progress_v1",DAY=864e5,IV=[0,1,3,7,14,30];
 let PR={items:{},sess:[]};
 function prLoad(){try{const o=JSON.parse(localStorage.getItem(PK)||"null");if(o&&typeof o.items==="object"){PR.items=o.items||{};PR.sess=Array.isArray(o.sess)?o.sess:[]}}catch(e){}}
-function prSave(){try{localStorage.setItem(PK,JSON.stringify({v:1,items:PR.items,sess:PR.sess}))}catch(e){}}
+function prSave(){try{localStorage.setItem(PK,JSON.stringify({v:1,items:PR.items,sess:PR.sess}))}catch(e){} if(typeof syncDue==="function")syncDue();}
 const prId=d=>cur+"|"+d.id,prGet=d=>PR.items[prId(d)];
 function prRec(d,ok){
  const id=prId(d),now=Date.now(),it=PR.items[id]||(PR.items[id]={n:0,w:0,box:0,due:0,last:0});
@@ -3109,6 +3141,24 @@ function pgRender(){
 }
 function pgOpen(){pgRender();$("#pg").classList.remove("off");const t=document.querySelector("#pg .tc");if(t)t.focus()}
 function pgClose(){$("#pg").classList.add("off");const b=$("#pgBtn");if(b)b.focus()}
+function dueCount(){
+ const now=Date.now();
+ return D.filter(d=>{ if(!parseCombo(d.k)) return false; const s=prGet(d); return s&&s.due<=now; }).length;
+}
+function syncDue(){
+ const b=$("#dueBtn"); if(!b||typeof D==="undefined"||!D) return;
+ const n=dueCount();
+ b.hidden=!n;
+ b.textContent=`К повтору (${n})`;
+ b.title=`Повторить просроченные карточки (${n})`;
+}
+function dueStart(){
+ const now=Date.now();
+ const p=D.filter(d=>{ if(!parseCombo(d.k)) return false; const s=prGet(d); return s&&s.due<=now; }).sort((a,b)=>prGet(a).due-prGet(b).due);
+ if(!p.length){alert("Сейчас нечего повторять.");return}
+ startTrainer(p,null,"recall");
+}
+$("#dueBtn").onclick=dueStart;
 function weakStart(){const p=prPool().due;if(!p.length){alert("Сейчас нечего повторять. Пройди обычную тренировку или вернись позже.");return}startTrainer(p,null,"recall")}
 function mistakesStart(){const p=D.filter(d=>{const s=prGet(d);return s&&s.w>0&&parseCombo(d.k)}).sort((a,b)=>prGet(b).w/prGet(b).n-prGet(a).w/prGet(a).n||prGet(b).w-prGet(a).w);if(!p.length){alert("Ошибок пока нет.");return}startTrainer(p,null,"recall")}
 function prExport(){
@@ -3356,17 +3406,20 @@ function renderList(){
     const lg=LONG[cur]&&LONG[cur][x.c]&&LONG[cur][x.c][x.k];
     const rel=[...(nb.get(x.id)||[])].filter(i=>!i.startsWith("hub:")).map(i=>byId.get(i)).filter(Boolean);
     const noteBox=`<div class="lnote"><button class="lfavbtn${fav?" on":""}" data-fav="${lEsc(x.id)}" aria-pressed="${fav}">${fav?"★ В избранном":"☆ В избранное"}</button><textarea data-note="${lEsc(x.id)}" rows="2" placeholder="Личная заметка к этому сочетанию" aria-label="Личная заметка">${lEsc(noteTxt)}</textarea></div>`;
+    const reason=noTrainReason(x);
     more=`<div class="lmore">${lg?`<div class="lg" style="--cc:${ink(C[x.c][1])}">${mdh(lg)}</div>`:""}${noteBox}`+
      ((parseCombo(x.k)||HAS_D3)?`<div class="lact">`+(parseCombo(x.k)?`<button class="ltr" data-tr="${lEsc(x.id)}" style="background:${C[x.c][1]};border-color:${C[x.c][1]};color:${inkOn(C[x.c][1])}">Потренировать эту клавишу ►</button>`:"")+(HAS_D3?`<button class="lgr" data-graph="${lEsc(x.id)}">Показать в графе</button>`:"")+`</div>`:"")+
+     (!parseCombo(x.k)&&reason?`<p class="m" style="margin:6px 0 0">В тренажёр не попадает: ${lEsc(reason)}.</p>`:"")+
      (rel.length?`<div class="lrel">Связано: ${rel.map(y=>`<button data-go="${lEsc(y.id)}">${lEsc(y.n)} <kbd>${lEsc(y.k)}</kbd></button>`).join("")}</div>`:"")+(topicsOf(x.id).length?`<div class="lrel">Входит в тему: ${topicsOf(x.id).map(t=>`<button data-totopic="${lEsc(t.id)}">${lEsc(t.name)} →</button>`).join("")}</div>`:"")+`</div>`;
    }
    const star=(x.pop?'<span class="lpop" title="Популярное">★</span>':"")+(fav?'<span class="lfav" title="В избранном">♥</span>':"")+(noteTxt?'<span class="lnoteic" title="Есть личная заметка">✎</span>':""),L=lst.layout;
    const mn=lMark(x.n,lst.q),men=lMark(en,lst.q),mclue=lMark(clue,lst.q),mctx=lMark(x.ctx||"",lst.q);
    let inner,tt="";
    const mk=lKeys(x.k,lst.q);
-   if(L==="table")inner=`<span class="lkeys">${mk}</span><span class="lnm">${mn}${star}</span><span class="len">${men}</span><span class="lwh">${mctx}</span>`;
-   else if(L==="compact"){inner=`<span class="l1"><span class="lkeys">${mk}</span><span class="lnm">${mn}${star}</span></span>`;const t=[x.ctx,en,clue].filter(Boolean).join(" · ");if(t)tt=` title="${lEsc(t)}"`}
-   else inner=`<span class="l1"><span class="lnm">${mn}${star}</span><span class="lkeys">${mk}</span></span>${(en||clue||x.ctx)?`<span class="lds">${[mctx,men,mclue].filter(Boolean).join(" · ")}</span>`:""}`;
+    const reasonShort=!parseCombo(x.k)?noTrainReason(x):"";
+    if(L==="table")inner=`<span class="lkeys">${mk}</span><span class="lnm">${mn}${star}</span><span class="len">${men}</span><span class="lwh">${mctx}</span>`;
+    else if(L==="compact"){inner=`<span class="l1"><span class="lkeys">${mk}</span><span class="lnm">${mn}${star}</span></span>`;const t=[x.ctx,en,clue,reasonShort?("не в тренажёре: "+reasonShort):""].filter(Boolean).join(" · ");if(t)tt=` title="${lEsc(t)}"`}
+    else inner=`<span class="l1"><span class="lnm">${mn}${star}</span><span class="lkeys">${mk}</span></span>${(en||clue||x.ctx||reasonShort)?`<span class="lds">${[mctx,men,mclue].filter(Boolean).join(" · ")}${reasonShort?`${(en||clue||x.ctx)?" · ":""}<span style="opacity:.72">не в тренажёре: ${lEsc(reasonShort)}</span>`:""}</span>`:""}`;
    return `<div class="lit${o?" open":""}"><button class="lrow" data-id="${lEsc(x.id)}" aria-expanded="${o}"${tt}>${inner}</button>${more}</div>`;
   }).join("")+`</section>`);
  });
@@ -3438,10 +3491,11 @@ function renderGlossList(){
  const items=GLOSS.filter(x=>!q||(x.g+" "+x.t+" "+x.en+" "+x.d).toLowerCase().includes(q));
  const mark=s=>q.length>1?lMark(s,q):lEsc(s);
  let html="",lastG="";
- items.forEach(x=>{
-  if(x.g!==lastG){html+=`<p class="glsec">${lEsc(x.g)}</p>`;lastG=x.g}
-  html+=`<div class="glitem"><h4>${mark(x.t)}<span class="en">${mark(x.en)}</span></h4><p>${mark(x.d)}</p></div>`;
- });
+  items.forEach(x=>{
+   if(x.g!==lastG){html+=`<p class="glsec">${lEsc(x.g)}</p>`;lastG=x.g}
+   const links=(x.links||[]).map(l=>{ if(l.topic) return `<button class="r" data-glink="${lEsc(l.p)}|${lEsc(l.topic)}|topic">${lEsc(l.label)}</button>`; if(l.cmd) return `<button class="r" data-glink="${lEsc(l.p)}|${lEsc(l.cmd)}|cmd">${lEsc(l.label)}</button>`; return ""; }).filter(Boolean).join(" ");
+   html+=`<div class="glitem"><h4>${mark(x.t)}<span class="en">${mark(x.en)}</span></h4><p>${mark(x.d)}</p>${links?`<div class="lrel" style="margin-top:8px">${links}</div>`:""}</div>`;
+  });
  $("#lbody").innerHTML=`<div class="glpage"><p class="glinfo">Короткие объяснения слов, которые встречаются в темах и справках. Поиск идёт по термину, английскому названию и описанию.</p>`+(html||`<p class="lempty" style="padding:16px 0">Ничего не нашлось.${q?` <button id="lClr">Сбросить поиск</button>`:""}</p>`)+`</div>`;
  $("#lCnt").textContent=q?`Найдено: ${items.length} из ${GLOSS.length}`:`Терминов: ${GLOSS.length}`;
  $("#lColl").disabled=$("#lExp").disabled=true;
@@ -3668,6 +3722,14 @@ $("#lbody").addEventListener("click",e=>{
   if(pr){const id=pr.dataset.id;exitPress();lGoto(id)}
   return;
  }
+  const gl=e.target.closest("[data-glink]");
+  if(gl){
+   const parts=(gl.dataset.glink||"").split("|");
+   const p2=parts[0], id=parts[1], kind=parts[2];
+   if(p2 && p2!==cur) load(p2);
+   if(kind==="topic") showTopic(id); else if(kind==="cmd") lGoto(id);
+   return;
+  }
  const tt=e.target.closest("[data-totopic]");if(tt){showTopic(tt.dataset.totopic);return}
  const tg=e.target.closest("[data-ttoggle]");if(tg){const id=tg.dataset.ttoggle;lst.tOpen.has(id)?lst.tOpen.delete(id):lst.tOpen.add(id);renderList();const nb2=document.querySelector('[data-ttoggle="'+id+'"]');if(nb2)nb2.focus({preventScroll:true});return}
  const tp=e.target.closest("[data-ptoggle]");if(tp){const id=tp.dataset.ptoggle;lst.tOpen.has(id)?lst.tOpen.delete(id):lst.tOpen.add(id);renderList();const nbp=document.querySelector('[data-ptoggle="'+id+'"]');if(nbp)nbp.focus({preventScroll:true});return}
