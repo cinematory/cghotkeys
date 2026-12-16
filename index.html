@@ -319,7 +319,8 @@ body.vlist #gwrap,body.vlist #resizer,body.vlist aside{display:none}
 @keyframes lfl{from{background:rgba(255,200,0,.28)}to{background:transparent}}
 .lempty{padding:40px 18px;color:var(--mut)}
 @media(max-width:700px){#lwrap{--lpad:10px}#lbody{padding-top:12px}}
-@media print{.lcat.coll .lit{display:block!important}.lch::before{display:none}header,footer,.lbar,.lmore{display:none!important}html,body{height:auto}body.vlist #lwrap{overflow:visible}#lbody{display:block;columns:3 220px;padding:0}.lcol{display:contents}.lcat{border-color:#999}}
+#lPrintHead{display:none}
+@media print{.lcat.coll .lit{display:block!important}.glcat.coll .glitems{display:block!important}.lch::before{display:none}header,footer,.lbar,.lmore{display:none!important}html,body{height:auto}body.vlist #lwrap{overflow:visible}#lbody{display:block;columns:3 220px;padding:0}.lcol{display:contents}.lcat{border-color:#999}#lPrintHead{display:block!important;margin:0 0 10px;font-size:18px;font-weight:700;color:#111}#lPrintHead small{display:block;font-size:12px;font-weight:400;color:#444;margin-top:2px}}
 
 /* ===== Раскладки списка: Карточки / Компактно / Таблица ===== */
 #lwrap{--tcols:minmax(0,.9fr) minmax(0,1.4fr) minmax(0,1.1fr) minmax(0,.9fr)}
@@ -436,6 +437,8 @@ body:not(.vlist) .ltools{display:none}
 .glpage{max-width:900px;margin:0 auto;background:var(--pn);border:1px solid var(--bd);border-top:4px solid var(--accent);border-radius:10px;padding:14px 22px 18px;box-sizing:border-box}
 .glpage .glinfo{color:var(--mut);font-size:.9em;margin:0}
 .glsec{margin:18px 0 4px;font-size:14px;color:var(--accent);font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.glcat .glitems{padding:0 14px 4px}
+.glcat.coll .glitems{display:none}
 .glitem{padding:9px 0;border-top:1px solid var(--bd)}
 .glitem h4{margin:0 0 3px;font-size:17px;color:var(--fg)}
 .glitem .en{color:var(--mut);font-weight:400;font-size:.82em;margin-left:6px}
@@ -503,7 +506,7 @@ body:not(.vlist) .ltools{display:none}
 </div>
 </header>
 <div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
-<main><div id="lwrap" class="lv-cards"><div id="d3warn" role="status" hidden>Граф недоступен: не загрузилась библиотека d3 (обычно из-за сети). Список и тренажёр работают. <button id="d3retry">Обновить страницу</button></div><div class="lbar"><span class="vseg" id="lCollExp" role="group" aria-label="Свернуть или развернуть все группы"><button id="lColl" class="on" aria-pressed="true">Свернуть все</button><button id="lExp" aria-pressed="false">Развернуть все</button></span><button id="lPrint" title="Печать текущего списка (можно сохранить в PDF)">Печать</button><span id="lCnt" aria-live="polite"></span><span class="vseg" role="group" aria-label="Раскладка списка"><button data-lv="cards" class="on" aria-pressed="true">Карточки</button><button data-lv="compact" aria-pressed="false">Компактно</button><button data-lv="table" aria-pressed="false">Таблица</button></span><span class="lsz"><button id="lMinus" aria-label="Мельче">A−</button><button id="lPlus" aria-label="Крупнее">A+</button></span></div><div id="lPressSt" aria-live="polite"></div><div id="lbody"></div><button id="lTop" hidden aria-label="Наверх">↑ Наверх</button></div><div id="gwrap"><svg id="g" role="group" aria-label="Граф сочетаний" aria-describedby="gHint"></svg><span id="gHint" class="sr">Tab входит в граф. Стрелки перебирают узлы, PageUp и PageDown переходят между категориями, Home и End к первому и последнему, Enter выбирает узел, I переходит к описанию, Esc снимает выбор.</span><div id="scaleBar">
+<main><div id="lwrap" class="lv-cards"><div id="d3warn" role="status" hidden>Граф недоступен: не загрузилась библиотека d3 (обычно из-за сети). Список и тренажёр работают. <button id="d3retry">Обновить страницу</button></div><div class="lbar"><span class="vseg" id="lCollExp" role="group" aria-label="Свернуть или развернуть все группы"><button id="lColl" class="on" aria-pressed="true">Свернуть все</button><button id="lExp" aria-pressed="false">Развернуть все</button></span><button id="lPrint" title="Печать текущего списка (можно сохранить в PDF)">Печать</button><span id="lCnt" aria-live="polite"></span><span class="vseg" role="group" aria-label="Раскладка списка"><button data-lv="cards" class="on" aria-pressed="true">Карточки</button><button data-lv="compact" aria-pressed="false">Компактно</button><button data-lv="table" aria-pressed="false">Таблица</button></span><span class="lsz"><button id="lMinus" aria-label="Мельче">A−</button><button id="lPlus" aria-label="Крупнее">A+</button></span></div><div id="lPressSt" aria-live="polite"></div><div id="lPrintHead" aria-hidden="true"></div><div id="lbody"></div><button id="lTop" hidden aria-label="Наверх">↑ Наверх</button></div><div id="gwrap"><svg id="g" role="group" aria-label="Граф сочетаний" aria-describedby="gHint"></svg><span id="gHint" class="sr">Tab входит в граф. Стрелки перебирают узлы, PageUp и PageDown переходят между категориями, Home и End к первому и последнему, Enter выбирает узел, I переходит к описанию, Esc снимает выбор.</span><div id="scaleBar">
 <span>Размер подписей</span><input id="scaleR" type="range" min="60" max="220" value="60" step="10">
 <span>Расстояние</span><input id="distR" type="range" min="40" max="220" value="130" step="10">
 <span>Разброс</span><input id="jitR" type="range" min="0" max="100" value="100" step="10">
@@ -3125,7 +3128,7 @@ function pgRender(){
  <p class="dsc">Выучено: сочетание введено верно 4 раза подряд (коробка 4–5 из 5). Одна ошибка возвращает его в начало. Данные хранятся только в этом браузере; для переноса на другое устройство используй экспорт.</p>
  ${weak.length?`<p class="dsc">Чаще всего ошибки:</p><ul class="wl">${weak.map(d=>`<li><kbd class="k-bad">${lEsc(d.k)}</kbd> ${lEsc(d.n)} — <span class="bad">ошибок ${prGet(d).w} из ${prGet(d).n}</span></li>`).join("")}</ul>`:`<p class="dsc">Ошибок пока нет.</p>`}
  ${wc.length?`<p class="dsc">Слабые категории (по доле ошибок):</p><div class="pgcats">${wc.map(([c,v])=>{const acc=Math.round((v.n-v.w)/v.n*100);return `<div class="prow"><span class="pnm" style="color:${ink(C[c][1])}">${lEsc(C[c][0])}</span><span class="pst">ошибок ${v.w} из ${v.n} · точность ${acc}%</span><button class="tb" data-pgcat="${c}">Потренировать</button></div>`}).join("")}</div>`:""}
- <div class="tbtns"><button class="tb pri" id="pgWeak" ${due?"":"disabled"}>Повторить к сроку (${due})</button><button class="tb" id="pgMist" ${weak.length?"":"disabled"}>Работа над ошибками (${weak.length})</button><button class="tb" id="pgExp">Экспорт JSON</button><button class="tb" id="pgImp">Импорт JSON</button><button class="tb" id="pgRes">Сбросить всё</button><input type="file" id="pgFile" accept="application/json,.json" hidden></div>`;
+ <div class="tbtns"><button class="tb pri" id="pgWeak" ${due?"":"disabled"}>Повторить к сроку (${due})</button><button class="tb" id="pgMist" ${weak.length?"":"disabled"}>Работа над ошибками (${weak.length})</button><button class="tb" id="pgExp">Экспорт JSON</button><button class="tb" id="pgCsv">Экспорт CSV</button><button class="tb" id="pgImp">Импорт JSON</button><button class="tb" id="pgRes">Сбросить всё</button><input type="file" id="pgFile" accept="application/json,.json" hidden></div>`;
  $("#pgWeak").onclick=()=>{pgClose();weakStart()};
  $("#pgMist").onclick=()=>{pgClose();mistakesStart()};
  $("#pgB").querySelectorAll("[data-pgcat]").forEach(b=>b.onclick=()=>{
@@ -3134,6 +3137,7 @@ function pgRender(){
   pgClose();startTrainer(pool,new Set([c]),"recall",true);
  });
  $("#pgExp").onclick=prExport;
+ $("#pgCsv").onclick=prExportCSV;
  $("#pgImp").onclick=()=>$("#pgFile").click();
  $("#pgFile").onchange=e=>{const f=e.target.files[0];if(f)prImport(f);e.target.value=""};
  $("#pgRes").onclick=()=>{if(confirm("Удалить всю историю и рекорд игры по всем программам? Это нельзя отменить.")){PR={items:{},sess:[]};prSave();GB={v:1,items:{}};gbSave();pgRender()}};
@@ -3164,6 +3168,24 @@ function mistakesStart(){const p=D.filter(d=>{const s=prGet(d);return s&&s.w>0&&
 function prExport(){
  const blob=new Blob([JSON.stringify({app:"cg-hotkeys",v:1,exported:new Date().toISOString(),items:PR.items,sess:PR.sess,fav:FV,notes:NT,topics:TD},null,1)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="cg-hotkeys-progress-"+new Date().toISOString().slice(0,10)+".json";
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function prExportCSV(){
+ const esc=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+ const rows=[["program","category","key","name","english","seen","wrong","accuracy_pct","box","due","last"]];
+ Object.keys(PROG).forEach(p=>{
+  const P=PROG[p];
+  P.D.forEach(([c,k,n])=>{
+   const id=c+":"+k; const s=PR.items[p+"|"+id];
+   const en=(EN[p]&&EN[p][c]&&EN[p][c][k])||"";
+   const seen=s?s.n:0, wrong=s?s.w:0, box=s?(s.box??""):"", due=s&&s.due?new Date(s.due).toISOString():"", last=s&&s.last?new Date(s.last).toISOString():"";
+   const acc=seen?Math.round((seen-wrong)/seen*100):"";
+   rows.push([P.name,(P.C[c]&&P.C[c][0])||c,k,n,en,seen,wrong,acc,box,due,last]);
+  });
+ });
+ const csv="\uFEFF"+rows.map(r=>r.map(esc).join(";")).join("\r\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="cg-hotkeys-progress-"+new Date().toISOString().slice(0,10)+".csv";
  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function prImport(file){
@@ -3223,7 +3245,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&trSetupOpen){e.preventDefaul
 /* ===== Переключатель «Список / Граф» и вид «Список» ===== */
 const LIST_OK={ps:1,ai:1,ae:1,bl:1};
 let view=HAS_D3?"graph":"list",graphStale=false;
-const lst={q:"",pop:false,open:new Set(),collapsed:new Set(),scale:1,layout:"cards",topics:false,tOpen:new Set(),panic:false,gloss:false};
+const lst={q:"",pop:false,open:new Set(),collapsed:new Set(),scale:1,layout:"cards",topics:false,tOpen:new Set(),panic:false,gloss:false,glCollapsed:new Set()};
 let pressMode=false;
 function exitPress(){
  pressMode=false;$("#lPress").classList.remove("on");$("#lPress").setAttribute("aria-pressed","false");$("#lPressSt").innerHTML="";
@@ -3282,7 +3304,7 @@ function setView(v){
  applyView(v);
 }
 function resetList(){
- lst.q="";syncPop();syncFav();lst.open.clear();lst.collapsed=new Set(Object.keys(C));lst.topics=false;lst.tOpen.clear();lst.panic=false;lst.gloss=false;
+ lst.q="";syncPop();syncFav();lst.open.clear();lst.collapsed=new Set(Object.keys(C));lst.topics=false;lst.tOpen.clear();lst.panic=false;lst.gloss=false;{const gg=[...new Set(GLOSS.map(x=>x.g))]; lst.glCollapsed=new Set(gg.slice(1));}
  const q=$("#lq");if(q)q.value=""; if(pressMode)exitPress();
 }
 function lKeys(k,q){
@@ -3369,7 +3391,13 @@ function lMatch(d){
 }
 function syncCollExp(){                     // переключатель «Свернуть все / Развернуть все»: активный сегмент = текущее состояние
   const c=$("#lColl"),e=$("#lExp");if(!c||!e)return;
-  const total=Object.keys(C).length,n=lst.collapsed.size;
+  let total,n;
+  if(lst.gloss){
+   const groups=[...new Set(GLOSS.map(x=>x.g))];
+   total=groups.length; n=lst.glCollapsed.size;
+  }else{
+   total=Object.keys(C).length; n=lst.collapsed.size;
+  }
   const coll=n>=total,exp=n===0;
   c.classList.toggle("on",coll);c.setAttribute("aria-pressed",coll);
   e.classList.toggle("on",exp);e.setAttribute("aria-pressed",exp);
@@ -3486,21 +3514,31 @@ function renderPanic(){
  document.querySelectorAll("[data-lv]").forEach(b=>{b.disabled=true;b.title="Недоступно в режиме симптомов"});
 }
 function renderGlossList(){
- syncCollExp();
  const q=lst.q||"";
  const items=GLOSS.filter(x=>!q||(x.g+" "+x.t+" "+x.en+" "+x.d).toLowerCase().includes(q));
  const mark=s=>q.length>1?lMark(s,q):lEsc(s);
- let html="",lastG="";
-  items.forEach(x=>{
-   if(x.g!==lastG){html+=`<p class="glsec">${lEsc(x.g)}</p>`;lastG=x.g}
-   const links=(x.links||[]).map(l=>{ if(l.topic) return `<button class="r" data-glink="${lEsc(l.p)}|${lEsc(l.topic)}|topic">${lEsc(l.label)}</button>`; if(l.cmd) return `<button class="r" data-glink="${lEsc(l.p)}|${lEsc(l.cmd)}|cmd">${lEsc(l.label)}</button>`; return ""; }).filter(Boolean).join(" ");
-   html+=`<div class="glitem"><h4>${mark(x.t)}<span class="en">${mark(x.en)}</span></h4><p>${mark(x.d)}</p>${links?`<div class="lrel" style="margin-top:8px">${links}</div>`:""}</div>`;
-  });
- $("#lbody").innerHTML=`<div class="glpage"><p class="glinfo">Короткие объяснения слов, которые встречаются в темах и справках. Поиск идёт по термину, английскому названию и описанию.</p>`+(html||`<p class="lempty" style="padding:16px 0">Ничего не нашлось.${q?` <button id="lClr">Сбросить поиск</button>`:""}</p>`)+`</div>`;
+ const groups=[];
+ items.forEach(x=>{ let g=groups.find(z=>z.g===x.g); if(!g){g={g:x.g,items:[]}; groups.push(g);} g.items.push(x); });
+ const forceOpen=!!q; // при поиске раскрываем совпавшие группы
+ const col=ink("#e8934c");
+ let html=`<p class="dsc" style="max-width:900px;margin:0 auto 14px">Короткие объяснения слов, которые встречаются в темах и справках. Поиск идёт по термину, английскому названию и описанию.</p>`;
+ groups.forEach(gr=>{
+  const collapsed=!forceOpen && lst.glCollapsed.has(gr.g);
+  html+=`<section class="lcat topic glcat${collapsed?" coll":""}" data-glg="${lEsc(gr.g)}" style="--c:var(--accent);--ct:${col}">`+
+   `<h3><button class="lch" data-glsec="${lEsc(gr.g)}" aria-expanded="${!collapsed}"${forceOpen?' aria-disabled="true"':""}>`+
+   `<span class="lcn">${lEsc(gr.g)}</span><span class="lcc">терминов: ${gr.items.length}</span></button></h3>`+
+   `<div class="glitems">${gr.items.map(x=>{
+     const links=(x.links||[]).map(l=>{ if(l.topic) return `<button class="r" data-glink="${lEsc(l.p)}|${lEsc(l.topic)}|topic">${lEsc(l.label)}</button>`; if(l.cmd) return `<button class="r" data-glink="${lEsc(l.p)}|${lEsc(l.cmd)}|cmd">${lEsc(l.label)}</button>`; return ""; }).filter(Boolean).join(" ");
+     return `<div class="glitem"><h4>${mark(x.t)}<span class="en">${mark(x.en)}</span></h4><p>${mark(x.d)}</p>${links?`<div class="lrel" style="margin-top:8px">${links}</div>`:""}</div>`;
+    }).join("")}</div></section>`;
+ });
+ if(!groups.length) html+=`<p class="lempty">Ничего не нашлось.${q?` <button id="lClr">Сбросить поиск</button>`:""}</p>`;
+ $("#lbody").innerHTML=html;
  $("#lCnt").textContent=q?`Найдено: ${items.length} из ${GLOSS.length}`:`Терминов: ${GLOSS.length}`;
- $("#lColl").disabled=$("#lExp").disabled=true;
- $("#lColl").title=$("#lExp").title="Недоступно в словаре";
+ $("#lColl").disabled=$("#lExp").disabled=!!forceOpen;
+ $("#lColl").title=$("#lExp").title=forceOpen?"Недоступно во время поиска":"";
  document.querySelectorAll("[data-lv]").forEach(b=>{b.disabled=true;b.title="Недоступно в словаре"});
+ syncCollExp();
 }
 function renderTopics(){
   syncCollExp();
@@ -3591,6 +3629,20 @@ function setNote(id,v){
  noteSave();say(t?"Заметка сохранена":"Заметка удалена");
 }
 function listPrint(){
+ const ph=$("#lPrintHead");
+ if(ph){
+  const parts=[PROG[cur]?PROG[cur].name:"CG Hotkeys"];
+  if(lst.topics) parts.push("Темы");
+  else if(lst.panic) parts.push("Что сломалось?");
+  else if(lst.gloss) parts.push("Словарь");
+  else {
+   if(popOnly) parts.push("популярные");
+   if(startOnly) parts.push("стартовый набор");
+   if(favOnly) parts.push("избранное");
+   if(lst.q) parts.push("поиск: "+lst.q);
+  }
+  ph.innerHTML=lEsc(parts[0])+" — шпаргалка <small>"+lEsc(parts.slice(1).join(" · ") || (new Date().toLocaleDateString("ru-RU")))+"</small>";
+ }
  let pt=null;
  if(view==="list"){
   if(lst.topics){pt=new Set(lst.tOpen);(TOPICS[cur]||[]).forEach(t=>lst.tOpen.add(t.id));renderList()}
@@ -3712,8 +3764,14 @@ function lToggleCat(btn){
  btn.closest(".lcat").classList.toggle("coll",on);btn.setAttribute("aria-expanded",!on);
   syncCollExp();
 }
-$("#lColl").onclick=()=>{lst.collapsed=new Set(Object.keys(C));renderList()};
-$("#lExp").onclick=()=>{lst.collapsed.clear();renderList()};
+$("#lColl").onclick=()=>{
+ if(lst.gloss){ lst.glCollapsed=new Set(GLOSS.map(x=>x.g)); renderList(); return; }
+ lst.collapsed=new Set(Object.keys(C));renderList();
+};
+$("#lExp").onclick=()=>{
+ if(lst.gloss){ lst.glCollapsed.clear(); renderList(); return; }
+ lst.collapsed.clear();renderList();
+};
 $("#lbody").addEventListener("click",e=>{
  const clr=e.target.closest("#lClr");
  if(clr){lst.q="";const q=$("#lq");if(q)q.value="";renderList();if(q)q.focus();return}
@@ -3722,6 +3780,15 @@ $("#lbody").addEventListener("click",e=>{
   if(pr){const id=pr.dataset.id;exitPress();lGoto(id)}
   return;
  }
+  const gs=e.target.closest("[data-glsec]");
+  if(gs){
+   if(gs.getAttribute("aria-disabled")==="true") return;
+   const g=gs.dataset.glsec;
+   if(lst.glCollapsed.has(g)) lst.glCollapsed.delete(g); else lst.glCollapsed.add(g);
+   renderList();
+   const nb=document.querySelector('[data-glsec="'+CSS.escape(g)+'"]'); if(nb) nb.focus({preventScroll:true});
+   return;
+  }
   const gl=e.target.closest("[data-glink]");
   if(gl){
    const parts=(gl.dataset.glink||"").split("|");
