@@ -508,9 +508,9 @@ body:not(.vlist) .ltools{display:none}
 </span>
 <div class="subbar" id="chips">
 <div class="fbar" id="fbar">
-<button id="startBtn" class="popchip" aria-pressed="false" title="Стартовый набор: 13–15 самых нужных команд программы"><span class="popstar">★</span> Старт</button>
 <button id="popBtn" class="popchip" aria-pressed="false" title="Только популярные команды: в списке остаются они, в графе остальные приглушаются"><span class="popstar">★</span> Популярные</button>
 <button id="lFav" class="popchip" aria-pressed="false" title="Показать только избранные сочетания">♡ Избранное</button>
+<div class="dd" id="setDD" style="position:relative"><button id="setBtn" class="popchip" aria-pressed="false" title="Рабочие наборы команд по ролям">Наборы ▾</button><div class="ddmenu" id="setMenu" hidden style="position:fixed;min-width:220px;z-index:9999"></div></div>
 <span class="chsep" aria-hidden="true"></span>
 <button id="catReset" class="catreset" hidden title="Показать все категории">Все</button>
 <div class="catwrap" id="catWrap"><div class="catscroll" id="catChips" role="group" aria-label="Категории"></div></div>
@@ -646,7 +646,7 @@ const EN={"ps":{"T":{"V":"Move","M":"Rectangular Marquee","L":"Lasso","W":"Quick
 const CTX={"ps":{"T":{"_":"","Space":"Окно документа · любой инструмент","D":"Окно документа · на маске слоя те же цвета","X":"Окно документа · на маске слоя те же цвета"},"B":{"_":"Кисть и другие инструменты на основе кисти","Alt+Backspace":"Слой или выделение","Ctrl+Backspace":"Слой или выделение","Alt+Shift+Backspace":"Слой или выделение","Shift+F5":"Слой или выделение","Shift++":"Перемещение или инструмент на основе кисти","Shift+-":"Перемещение или инструмент на основе кисти"},"S":{"_":"","Ctrl+клик по миниатюре":"Панель Layers · миниатюра слоя или маски","Shift+F6":"Есть активное выделение","Ctrl+Shift+I":"Есть активное выделение","Shift (выделяя)":"Инструменты выделения · во время протяжки","Alt (выделяя)":"Инструменты выделения · во время протяжки","Space (выделяя)":"Инструменты выделения · во время протяжки","Shift+F7":"Есть активное выделение"},"L":{"_":"","Ctrl+Shift+J":"Окно документа · есть выделение (не режим правки текста)","Alt+клик по глазу":"Панель Layers · значок глаза","Ctrl+Alt+G":"Панель Layers · слой выше другого слоя","Alt+]":"Панель Layers","Alt+[":"Панель Layers","Двойной клик по строке слоя":"Панель Layers · свободная область строки, не миниатюра и не имя","Двойной клик по миниатюре смарт-объекта":"Панель Layers · миниатюра слоя со значком смарт-объекта в углу"},"M":{"_":"Режим Free Transform (после вызова трансформации)","Enter":"Free Transform или Crop","Esc":"Free Transform или Crop"},"N":{"_":"Текстовый слой · режим правки текста","Ctrl+Enter":"Текстовый слой · режим правки"},"E":{"_":"","Ctrl+Shift+F":"Сразу после фильтра, коррекции или мазка","Ctrl+Shift+C":"Окно документа · не режим правки текста","Ctrl+Alt+Shift+V":"Есть выделение и содержимое в буфере","Ctrl+Alt+Shift+C":"Слой, не «Задний план»","Ctrl+Alt+T":"Активный слой"},"V":{"_":"","Ctrl+Tab":"Открыто несколько документов"},"C":{"_":"","Ctrl+I":"Окно документа · выбран слой/изображение (не маска)","Ctrl+Shift+U":"Окно документа · не режим правки текста","Ctrl+Shift+L":"Окно документа · не режим правки текста","Ctrl+2 / 3 / 4 / 5":"Панель Channels · документ RGB"},"F":{"_":"","F12":"Документ сохранён хотя бы раз"},"K":{"_":"Панель Layers · миниатюра маски слоя","клик по кнопке маски":"Панель Layers · кнопка «Добавить маску», выделения нет","Alt+клик по кнопке маски":"Панель Layers · кнопка «Добавить маску», выделения нет","клик по кнопке маски (с выделением)":"Панель Layers · кнопка «Добавить маску», есть активное выделение","Alt+клик по кнопке маски (с выделением)":"Панель Layers · кнопка «Добавить маску», есть активное выделение","Меню: From Transparency":"Меню Layer → Layer Mask · слой с прозрачными областями","клик по цепочке":"Панель Layers · значок цепочки между миниатюрами слоя и маски","\\":"Выбрана маска слоя, окно документа","Ctrl+I":"Панель Layers · выбрана миниатюра маски","Alt (перетаскивая маску)":"Панель Layers · перетаскивание миниатюры маски на другой слой","клик по кнопке маски (контур активен)":"Активен рабочий контур (Work Path) или инструмент Перо/Фигура в режиме Path","Меню: Rasterize Vector Mask":"Layer → Rasterize → Vector Mask · у слоя есть векторная маска"},"O":{"_":"Активный инструмент на основе кисти или Перемещение · фокус не в поле ввода режима наложения","Shift+Alt+Q":"Инструмент на основе кисти · слой с разрешённой прозрачностью, не «Задний план»","Shift+Alt+R":"Инструмент на основе кисти · слой с разрешённой прозрачностью, не «Задний план»"}},"ai":{"P":{"_":"Инструмент «Перо»","+ / -":"Контур на холсте","Ctrl+J":"Выделены концы открытых контуров","Ctrl+Alt+J":"Выделены опорные точки","Ctrl+Alt+Shift+J":"Выделены концевые точки открытых контуров"},"C":{"_":"","[ / ]":"Кисть, Клякса, Ластик","/":"Активный атрибут: заливка или обводка",",":"Выделен объект · активна заливка или обводка",".":"Выделен объект · активна заливка или обводка"},"O":{"_":"","Ctrl+7":"Выделены маскирующий объект и содержимое","Ctrl+8":"Выделены два и больше контура","Ctrl+Alt+B":"Выделены два и больше объекта","Двойной клик по группе":"Окно документа · группа","Esc":"Режим изоляции","Ctrl+Alt+7":"Выделена обтравочная группа","Ctrl+Alt+8":"Выделен составной контур","Ctrl+Alt+Shift+B":"Выделен переход (Blend)"},"E":{"_":"","Ctrl+F":"Объект в буфере обмена","Ctrl+B":"Объект в буфере обмена","Ctrl+Shift+V":"Объект в буфере обмена","Ctrl+Alt+Shift+V":"Объект в буфере обмена, несколько артбордов"},"V":{"_":"","Space":"Окно документа · любой инструмент, кроме ввода текста","Ctrl+Space":"Окно документа · любой инструмент","Alt+колесо":"Окно документа","Ctrl+5":"Выделен объект","Ctrl+Alt+5":"Выбраны направляющие · они не закреплены","Ctrl+Alt+;":"Окно документа","Ctrl+Shift+'":"Окно документа","Ctrl+Alt+'":"Окно документа","Ctrl+H":"Выделен объект","Ctrl+Shift+B":"Выделен объект"},"X":{"_":"Выделенный текст или текстовый курсор","Ctrl+T":"","Ctrl+Alt+T":"","Ctrl+Shift+O":"Выделен текстовый объект","Ctrl+Alt+I":"Документ с текстом"},"A":{"_":"Во время перетаскивания объекта","Alt+клик":"Инструменты «Поворот», «Масштаб», «Отражение»","Стрелки":"Выделен объект","Space (рисуя)":"Во время рисования фигуры","Ctrl+D":"После трансформации объекта"},"Q":{"_":"","Ctrl+Shift+E":"Выделен объект · в сессии уже применялся эффект","Ctrl+Alt+Shift+E":"Выделен объект · в сессии уже применялся эффект","Ctrl+Alt+Shift+W":"Выделен объект","Ctrl+Alt+M":"Выделен объект","Ctrl+Alt+C":"Выделены объект и верхняя фигура-оболочка"},"F":{"_":"","F12":"Документ сохранён хотя бы раз"},"W":{"_":""},"S":{"Ctrl+Alt+A":"Монтажные области","Ctrl+6":"После выделения по признаку (Select → Same)","Shift+клик":"Инструмент «Выделение»","Ctrl+Alt+]":"Выделен объект","Ctrl+Alt+[":"Выделен объект"},"L":{"Alt+клик по глазу":"Панель Layers · значок глаза","Ctrl+клик по глазу":"Панель Layers · значок глаза","Alt+клик по названию слоя":"Панель Layers · название слоя"}},"ae":{"T":{"_":"","Space (удерж.)":"Окно Composition · любой инструмент","G":"Окно Composition · обычный или Shape-слой","Q":"Окно Composition · Shape-слой","C":"Окно Composition · 3D-слой","Alt+W":"Окно Composition · слой с видео","Ctrl+P":"Окно Composition · выделен слой","Ctrl+B":"Окно Composition · выделен слой"},"S":{"_":"Timeline · выделен слой"},"K":{"_":"Timeline · выделен слой","F9":"Timeline · выделены ключи","Shift+F9":"Timeline · выделены ключи","Ctrl+Shift+F9":"Timeline · выделены ключи","Ctrl+Alt+K":"Timeline · выделены ключи","J":"Timeline · свойство с ключами","K":"Timeline · свойство с ключами","Shift+F3":"Timeline","Alt+клик по секундомеру":"Timeline · свойство слоя"},"O":{"_":"Timeline · выделен слой","Ctrl+Y":"Окно Composition или Timeline","Ctrl+Alt+Y":"Окно Composition или Timeline","Ctrl+Alt+Shift+Y":"Окно Composition или Timeline","Ctrl+Alt+Shift+C":"Окно Composition или Timeline","Ctrl+Alt+Shift+T":"Окно Composition или Timeline","F2":"Timeline"},"M":{"_":"Timeline · выделена маска","Ctrl+G":"Timeline · Shape-слой","Ctrl+Shift+G":"Timeline · Shape-слой","Двойной клик по инструменту":"Панель инструментов · выделен слой"},"W":{"_":"Timeline или Composition","I":"Timeline · выделен слой","O":"Timeline · выделен слой",";":"Timeline","+ / -":"Timeline"},"V":{"_":"Окно Composition","~":"Панель под курсором","Caps Lock":""},"F":{"_":"","Ctrl+/":"Панель Project · выделен элемент"},"E":{"_":"","F3":"Timeline · выделен слой","Ctrl+Shift+E":"Timeline · выделен слой"},"P":{"F4":"Timeline"}},"bl":{"V":{"_":"3D Viewport","Shift+Numpad 7":"3D Viewport · Edit Mode, есть активная грань","Shift+Numpad 1":"3D Viewport · Edit Mode, есть активная грань","Shift+Numpad 3":"3D Viewport · Edit Mode, есть активная грань"},"F":{"_":"Любой редактор","F4":"Outliner или File Browser"},"O":{"_":"3D Viewport · Object Mode","Tab":"3D Viewport","Ctrl+Tab":"3D Viewport"},"M":{"_":"3D Viewport · Edit Mode","I, I":"3D Viewport · Edit Mode, во время Inset"},"T":{"_":"3D Viewport","G, G":"3D Viewport · Edit Mode","Shift+Alt+S":"3D Viewport · Edit Mode","R, R":"3D Viewport · во время поворота (R)","B":"3D Viewport · во время перемещения, привязка включена","Alt+O":"3D Viewport · Edit Mode","Shift+O":"3D Viewport · Edit Mode"},"U":{"_":"UV Editor","U":"3D Viewport · Edit Mode","Ctrl+E":"3D Viewport · Edit Mode","Alt+N":"Image Editor","Alt+O":"Image Editor","Alt+S":"Image Editor","Shift+Alt+S":"Image Editor"},"S":{"_":"Node Editor (Shader Editor)","Alt+СКМ":"Compositor · включён Backdrop","Alt+V":"Compositor · включён Backdrop","V":"Compositor · включён Backdrop"},"A":{"_":"Timeline / 3D Viewport","G / S":"Dope Sheet","Shift+D":"Dope Sheet","I":"3D Viewport","K":"3D Viewport","Alt+I":"3D Viewport","Ctrl+T":"Timeline / Dope Sheet","Ctrl+M":"Timeline / Dope Sheet","P":"Timeline / Dope Sheet","Alt+P":"Timeline / Dope Sheet","L":"Timeline / Dope Sheet","Ctrl+G":"Timeline / Dope Sheet","M":"Timeline / Dope Sheet","F2":"Timeline / Dope Sheet","Ctrl+F":"Timeline / Dope Sheet","Ctrl+D":"Любой редактор · курсор над полем свойства","Ctrl+Alt+D":"Любой редактор · курсор над полем свойства"},"R":{"_":"Graph Editor"},"P":{"_":"3D Viewport · Texture Paint"},"N":{"_":"NLA Editor"},"W":{"_":"Outliner","C":"Outliner · Scene Collection","Shift+M":"3D Viewport или Outliner","Shift (перетаскивая)":"Outliner","Alt+← / →":"File Browser","Alt+↑":"File Browser"}}};
 const zoom=HAS_D3?d3.zoom().scaleExtent([.2,4]).on("zoom",e=>{root.attr("transform",e.transform);wiggle(e.transform.k)}):null;
 if(HAS_D3){svg.call(zoom);svg.on("click",()=>{if(sel)say("Выбор снят");gClear();sel=null;info();refresh();autoView()})}
-let popOnly=false,startOnly=false,favOnly=false;
+let popOnly=false,favOnly=false,activeSet=null;
 let cur,C,D,nodes,byId,nb,links,sim,link,node,lab,lblbg,frr,active=new Set(),sel=null,hov=null,W=0,H=0,labelScale=.6,distMult=1.3,jitterMult=1,kbSel=null;
 const labelDim=new Map(),LBLPADX=7,LBLPADY=4,SEPGAP=14;
 const nr=d=>d.hub?20:(d.pop?7:5);   // радиус кружка: у команд он лежит внутри прямоугольника
@@ -991,18 +991,19 @@ function refresh(){
  const f=hov||(sel&&sel.id);let fs=f?new Set([f,...nb.get(f)]):null;
  const hs=kbHits&&kbHits.size?kbHits:(gHits&&gHits.size?gHits:null);
  if(!f&&hs){fs=new Set(hs);hs.forEach(i=>fs.add("hub:"+byId.get(i).c))}
- const startCats=startOnly?new Set(D.filter(d=>d.start).map(d=>d.c)):null;
  const popCats=popOnly?new Set(D.filter(d=>d.pop).map(d=>d.c)):null;
  const favCats=favOnly?new Set(D.filter(d=>isFav(d.id)).map(d=>d.c)):null;
- const startOk=n=>n.hub?startCats.has(n.c):!!n.start;
+ const _setG=(activeSet?SETS.find(x=>x.id===activeSet&&x.prog===cur):null);
+ const setCats=_setG?new Set(_setG.ids.map(id=>byId.get(id)).filter(Boolean).map(d=>d.c)):null;
  const popOk=n=>n.hub?popCats.has(n.c):!!n.pop;
  const favOk=n=>n.hub?favCats.has(n.c):isFav(n.id);
- node.style("opacity",d=>{let o=active.has(d.c)?1:(d.hub?.25:.08);if(fs&&!fs.has(d.id))o=Math.min(o,.12);if(startOnly&&!f&&!startOk(d))o=Math.min(o,d.hub?.08:.1);if(popOnly&&!f&&!popOk(d))o=Math.min(o,d.hub?.08:.1);if(favOnly&&!f&&!favOk(d))o=Math.min(o,d.hub?.08:.1);return o});
- link.style("opacity",d=>{if(startOnly&&!f&&(!startOk(d.source)||!startOk(d.target)))return .03;if(popOnly&&!f&&(!popOk(d.source)||!popOk(d.target)))return .03;if(favOnly&&!f&&(!favOk(d.source)||!favOk(d.target)))return .03;if(fs){if(f)return(d.source.id===f||d.target.id===f)?.9:LNK_DIM;return(fs.has(d.source.id)&&fs.has(d.target.id))?.6:LNK_DIM}return d.t==="b"?LNK_DIM:.3});
+ const setOk=n=>n.hub?setCats.has(n.c):!!(_setG&&_setG.ids.includes(n.id));
+ node.style("opacity",d=>{let o=active.has(d.c)?1:(d.hub?.25:.08);if(fs&&!fs.has(d.id))o=Math.min(o,.12);if(popOnly&&!f&&!popOk(d))o=Math.min(o,d.hub?.08:.1);if(favOnly&&!f&&!favOk(d))o=Math.min(o,d.hub?.08:.1);if(_setG&&!f&&!setOk(d))o=Math.min(o,d.hub?.08:.1);return o});
+ link.style("opacity",d=>{if(popOnly&&!f&&(!popOk(d.source)||!popOk(d.target)))return .03;if(favOnly&&!f&&(!favOk(d.source)||!favOk(d.target)))return .03;if(_setG&&!f&&(!setOk(d.source)||!setOk(d.target)))return .03;if(fs){if(f)return(d.source.id===f||d.target.id===f)?.9:LNK_DIM;return(fs.has(d.source.id)&&fs.has(d.target.id))?.6:LNK_DIM}return d.t==="b"?LNK_DIM:.3});
  node.select("circle.dot").attr("stroke",d=>d.hub?(sel&&sel.id===d.id?"var(--fg)":"var(--ns)"):"none").attr("stroke-width",d=>sel&&sel.id===d.id?3:1.5);
  lblbg.style("stroke",d=>sel&&sel.id===d.id?"var(--fg)":null).style("stroke-width",d=>sel&&sel.id===d.id?(d.hub?3:2.5)+"px":null);
  if(!byId.get(rov)||!navList().some(x=>x.id===rov)){const l=navList();rov=l.length?l[0].id:null}
- node.attr("tabindex",d=>d.id===rov?0:-1).attr("aria-pressed",d=>sel&&sel.id===d.id?"true":"false").attr("aria-hidden",d=>active.has(d.c)&&(!startOnly||startOk(d))&&(!popOnly||popOk(d))&&(!favOnly||favOk(d))?null:"true");
+ node.attr("tabindex",d=>d.id===rov?0:-1).attr("aria-pressed",d=>sel&&sel.id===d.id?"true":"false").attr("aria-hidden",d=>active.has(d.c)&&(!popOnly||popOk(d))&&(!favOnly||favOk(d))?null:"true");
 }
 const btn=x=>`<button class="r" data-i="${x.id}"><kbd>${lEsc(x.k)}</kbd> ${colorParens(lEsc(x.n),ink(C[x.c][1]))}</button>`;
 function info(){
@@ -2589,13 +2590,14 @@ function startRecipeTrainer(topicId){
  trainKbFit();
  const tc=document.querySelector("#tr .tc");if(tc)tc.focus();
 }
-function startTrainer(poolOverride,catSet,mode,full){
+function startTrainer(poolOverride,catSet,mode,full,noShuffle){
  trMode=mode||trMode||"recall";
  trMC=trMode==="mc";
  trGame=trMode==="game";
  trTask=trMode==="task";
  trRecipe=false;trRecipeSteps=[];trRecipeTopic=null;trRecipeKeyStep=false;
- trPool=poolOverride||prPool(catSet).all;
+ const _set=(!poolOverride&&activeSet)?SETS.find(x=>x.id===activeSet&&x.prog===cur):null;
+ trPool=poolOverride||(_set?_set.ids.map(id=>byId.get(id)).filter(Boolean):prPool(catSet).all);
  if(trNoNumpad)trPool=trPool.filter(d=>!/^Numpad/.test((parseCombo(d.k)||{}).code||""));
  if(trGame)trPool=trPool.filter(gameSafe);
  if(trTask)trPool=trPool.filter(scGet);
@@ -2608,7 +2610,7 @@ function startTrainer(poolOverride,catSet,mode,full){
     берём текущий фильтр чипов; снимок нужен кнопке «Новая тренировка», чтобы повтор не зависел от настроек. */
  trCats=new Set(catSet||active);
  const lim=poolOverride?(full===true?Infinity:(typeof full==="number"?full:10)):(trLen==="all"?Infinity:trLen);
- trPool=shuffle(trPool).slice(0,lim);
+ trPool=(noShuffle?trPool.slice():shuffle(trPool)).slice(0,lim);
  clearTimeout(trTimer);trTimer=null;trLock=0;trDone=0;trAsk=0;trSkipped=[];
  trI=-1;trSc={c:0,w:0};trMissed=[];
  trSetupOpen=false;$("#trSetup").hidden=true;$("#trQuiz").hidden=false;$("#tr").setAttribute("aria-labelledby","trN");
@@ -2908,10 +2910,12 @@ function renderTrSetup(){
  box.innerHTML=`<button class="popchip" id="trAllChips" aria-pressed="${all}" title="Выбрать все категории"><span class="popstar">★</span> Выбрать все</button>`
   +`<span class="chsep" aria-hidden="true"></span>`
   +Object.entries(C).map(([c,[n,col]])=>`<button class="chip${trainCats.has(c)?" sel":""}" data-c="${c}" aria-pressed="${trainCats.has(c)}"><i style="background:${col}"></i>${lEsc(n)}</button>`).join("");
- const cnt=trainPool(trainCats,trMode,trNoNumpad).length;
+ const _setS=(activeSet?SETS.find(x=>x.id===activeSet&&x.prog===cur):null);
+ const cnt=_setS ? _setS.ids.map(id=>byId.get(id)).filter(d=>d && (!trNoNumpad||!/^Numpad/.test((parseCombo(d.k)||{}).code||"")) && (trMode!=="game"||gameSafe(d)) && (trMode!=="task"||scGet(d))).length : trainPool(trainCats,trMode,trNoNumpad).length;
  const hasSc=!!(SCENARIOS[cur]&&SCENARIOS[cur].length);
  const fNote=trFilter==="new"?" · новые":trFilter==="due"?" · к повтору":trFilter==="unlearned"?" · не выученные":"";
- $("#trSetupCnt").textContent=!trainCats.size?"Выбери категории для тренировки":cnt?(trMode==="game"?`Доступно гейтов: ${cnt}${fNote}`:(trMode==="task"?`Доступно задач: ${cnt}${fNote}`:`Доступно вопросов: ${cnt}${fNote}`)):(trFilter!=="all"?"Нет карточек под этот фильтр. Попробуй «Все» или другие категории.":(trMode==="game"?"Нет сочетаний для игры в выбранных категориях":(trMode==="task"?(hasSc?"Нет задач в выбранных категориях":"Сценарии для этой программы ещё готовятся"):"Нет сочетаний для тренировки в выбранных категориях")));
+ const sNote=_setS?(" · набор: "+_setS.name):"";
+ $("#trSetupCnt").textContent=!trainCats.size?"Выбери категории для тренировки":cnt?(trMode==="game"?`Доступно гейтов: ${cnt}${fNote}${sNote}`:(trMode==="task"?`Доступно задач: ${cnt}${fNote}${sNote}`:`Доступно вопросов: ${cnt}${fNote}${sNote}`)):(trFilter!=="all"?"Нет карточек под этот фильтр. Попробуй «Все» или другие категории.":(trMode==="game"?"Нет сочетаний для игры в выбранных категориях":(trMode==="task"?(hasSc?"Нет задач в выбранных категориях":"Сценарии для этой программы ещё готовятся"):"Нет сочетаний для тренировки в выбранных категориях")));
  $("#trSetupStart").disabled=!cnt;
  const favCnt=favTrainPool().length;
  const fb=$("#trSetupFav");if(fb){fb.disabled=!favCnt;fb.textContent=`Избранное (${favCnt})`;fb.title=favCnt?"Тренировать только избранные сочетания текущей программы":"В избранном нет сочетаний для тренировки"}
@@ -3145,6 +3149,24 @@ const GLOSS=[
  {g:"Blender",t:"Grease Pencil",en:"Grease Pencil",d:"Инструмент 2D-рисования внутри 3D-сцены. Штрихи живут на слоях и могут использоваться для мультипликации."},
  {g:"Blender",t:"Geometry Nodes",en:"Геометрические ноды",d:"Граф для процедурного создания и изменения геометрии. Ноды задают правила, по которым строится объект или его копии."},
  {g:"Blender",t:"Скульптинг",en:"Sculpt Mode",d:"Режим лепки, где кистями меняют форму плотной сетки. Похож на работу со скульптурой из глины."}
+];
+const SETS=[
+{id:'ps-retouch',prog:'ps',name:'Ретушь PS',ids:['T:J','T:S','T:Y','B:[','B:]','B:Shift+[','B:Shift+]','L:Ctrl+J','K:клик по кнопке маски','K:Alt+клик по кнопке маски','S:Ctrl+Alt+R','E:Ctrl+T','F:Ctrl+Z','F:Ctrl+S','V:Ctrl+0','V:Ctrl++']},
+{id:'ps-layers',prog:'ps',name:'Слои и маски PS',ids:['L:Ctrl+J','L:Ctrl+Shift+J','L:Ctrl+G','L:Ctrl+E','L:Ctrl+Shift+E','L:Ctrl+Alt+Shift+E','L:Ctrl+Alt+G','K:клик по кнопке маски','K:Ctrl+I','K:Shift+клик по маске','K:Alt+клик по маске','S:Ctrl+A','S:Ctrl+D','F:Ctrl+S','F:Ctrl+Z']},
+{id:'ps-text',prog:'ps',name:'Текст PS',ids:['N:Ctrl+Enter','N:Ctrl+Shift+L','N:Ctrl+Shift+C','N:Ctrl+Shift+R','N:Ctrl+Shift+J','N:Ctrl+Shift+F','N:Ctrl+Shift+>','N:Ctrl+Shift+H','N:Ctrl+Shift+K','N:Ctrl+Shift+U','N:Ctrl+Shift+/','N:Ctrl+Shift++','T:D','T:X','F:Ctrl+S']},
+{id:'ps-color',prog:'ps',name:'Цвет и коррекция PS',ids:['C:Ctrl+L','C:Ctrl+M','C:Ctrl+U','C:Ctrl+B','C:Ctrl+Shift+U','C:Ctrl+Shift+L','C:Ctrl+I','C:Ctrl+Alt+Shift+B','T:D','T:X','F:Ctrl+S','F:Ctrl+Z']},
+{id:'ai-vector',prog:'ai',name:'Вектор и контур AI',ids:['T:P','T:A','T:V','O:Ctrl+G','O:Ctrl+Shift+G','O:Ctrl+7','E:Ctrl+F','E:Ctrl+B','E:Ctrl+Shift+V','V:Ctrl+Y','V:Ctrl+0','S:Ctrl+A','S:Ctrl+Shift+A','F:Ctrl+S','E:Ctrl+Z']},
+{id:'ai-text',prog:'ai',name:'Текст AI',ids:['X:Ctrl+T','X:Ctrl+Alt+T','X:Ctrl+Shift+O','X:Ctrl+Shift+>','X:Ctrl+Shift+J','X:Ctrl+Shift+F','X:Ctrl+Alt+Shift+H','X:Ctrl+Alt+Q','T:A','F:Ctrl+S','E:Ctrl+Z']},
+{id:'ai-color',prog:'ai',name:'Цвет и обводка AI',ids:['C:D','C:X','C:Shift+X','C:Shift+D','C:/','C:[ / ]','C:,','C:.','O:Ctrl+G','F:Ctrl+S','E:Ctrl+Z']},
+{id:'ae-motion',prog:'ae',name:'Монтаж и Motion AE',ids:['O:Ctrl+D','O:Ctrl+Shift+D','O:Ctrl+Shift+C','O:Alt+[','O:Alt+]','S:P','S:S','S:R','S:T','S:U','S:UU','V:Tab','F:Ctrl+S','F:Ctrl+Z']},
+{id:'ae-keys',prog:'ae',name:'Ключи и график AE',ids:['K:F9','K:Shift+F9','K:Ctrl+Shift+F9','K:J','K:K','K:Shift+F3','K:Ctrl+Alt+K','K:Ctrl+Alt+R','K:Ctrl+Alt+T','K:Ctrl+Alt+F','S:U','S:UU','F:Ctrl+S']},
+{id:'ae-masks',prog:'ae',name:'Маски и фигуры AE',ids:['M:M','M:MM','M:F','M:Ctrl+Shift+I','M:Ctrl+G','M:Ctrl+Shift+G','O:Ctrl+D','F:Ctrl+S','F:Ctrl+Z']},
+{id:'bl-model',prog:'bl',name:'Моделирование Blender',ids:['T:G','T:R','T:S','O:Ctrl+J','O:Ctrl+P','O:Shift+D','O:Alt+D','O:H','O:Alt+H','O:Shift+H','V:Numpad .','V:Home','F:Ctrl+S','F:Ctrl+Z','F:F3']},
+{id:'bl-uv',prog:'bl',name:'UV и вид Blender',ids:['V:Numpad 1','V:Numpad 3','V:Numpad 7','V:Numpad .','V:Home','V:Numpad /','V:Z','V:Alt+Z','O:Shift+D','F:Ctrl+S','F:Ctrl+Z','V:Shift+~','V:Ctrl+Alt+Q','V:Numpad 5']},
+{id:'bl-shading',prog:'bl',name:'Шейдинг и ноды BL',ids:['S:Shift+A','S:Shift+D','S:X','S:Ctrl+X','S:Shift+X','S:Ctrl+G','S:Tab','S:Ctrl+J','S:M','S:Ctrl+ПКМ','F:Ctrl+S','F:Ctrl+Z']},
+{id:'bl-anim',prog:'bl',name:'Анимация BL',ids:['A:Space','A:I','A:Alt+I','A:Shift+← / →','A:← / →','A:↑ / ↓','A:K','A:Shift+D','A:Ctrl+T','A:Ctrl+M','A:P','F:Ctrl+S','F:Ctrl+Z']},
+{id:'bl-graph',prog:'bl',name:'Граф-редактор BL',ids:['R:Home','R:T','R:V','R:Shift+E','R:Ctrl+ПКМ','R:Shift+D','R:X','R:H','R:Ctrl+E','R:Ctrl+Shift+M','F:Ctrl+S','F:Ctrl+Z']}
+
 ];
 const BRIDGE=[
 {id:"save",title:"Сохранить",map:{ps:"F:Ctrl+S",ai:"F:Ctrl+S",ae:"F:Ctrl+S",bl:"F:Ctrl+S"}},
@@ -3484,7 +3506,7 @@ function setView(v){
  applyView(v);
 }
 function resetList(){
- lst.q="";syncPop();syncFav();lst.open.clear();lst.collapsed=new Set(Object.keys(C));lst.topics=false;lst.tOpen.clear();lst.panic=false;lst.gloss=false;lst.compare=false;lst.cOpen.clear();lst.bridge=false;lst.bOpen.clear();{const gg=[...new Set(GLOSS.map(x=>x.g))]; lst.glCollapsed=new Set(gg.slice(1));}
+ lst.q="";syncPop();syncFav();lst.open.clear();lst.collapsed=new Set(Object.keys(C));lst.topics=false;lst.tOpen.clear();lst.panic=false;lst.gloss=false;lst.compare=false;lst.cOpen.clear();lst.bridge=false;lst.bOpen.clear();activeSet=null;syncSetBtn();{const gg=[...new Set(GLOSS.map(x=>x.g))]; lst.glCollapsed=new Set(gg.slice(1));}
  const q=$("#lq");if(q)q.value=""; if(pressMode)exitPress();
 }
 function lKeys(k,q){
@@ -3549,8 +3571,8 @@ function synMatch(hay,q){
 function lMatch(d){
  if(!active.has(d.c))return false;
  if(popOnly&&!d.pop)return false;
- if(startOnly&&!d.start)return false;
  if(favOnly&&!isFav(d.id))return false;
+ if(activeSet){const _s=SETS.find(x=>x.id===activeSet); if(!_s||_s.prog!==cur||!_s.ids.includes(d.id))return false;}
  if(!lst.q)return true;
  const q=lst.q;
  /* Один символ: фильтр по самой клавише, а не полнотекстовый поиск.
@@ -3602,7 +3624,7 @@ function renderList(){
  if(lst.compare){renderCompare();return}
  if(lst.bridge){renderBridge();return}
  const out=[];let shown=0;
- const forced=!!(lst.q||popOnly||startOnly||favOnly);   // поиск или фильтр временно раскрывают все группы с совпадениями
+ const forced=!!(lst.q||popOnly||favOnly||activeSet);   // поиск или фильтр временно раскрывают все группы с совпадениями
  Object.keys(C).forEach(c=>{
   const its=D.filter(x=>x.c===c&&lMatch(x));if(!its.length)return;shown+=its.length;
   const coll=lst.collapsed.has(c)&&!forced;
@@ -3635,7 +3657,7 @@ function renderList(){
  });
  if(lst.layout==="table"&&out.length)out.unshift('<div class="lthead" aria-hidden="true"><span>Клавиша</span><span>Команда</span><span>English</span><span>Где</span></div>');
  let body;
- if(!out.length)body=lst.q?'<div class="lempty">Ничего не найдено. Сбрось поиск или выбери все категории.</div>':favOnly?'<div class="lempty">В избранном пока пусто. Открой сочетание в списке или в панели графа и нажми «☆ В избранное».</div>':startOnly?'<div class="lempty">В выбранных категориях нет команд стартового набора. Включи все категории или выбери другой фильтр.</div>':popOnly?'<div class="lempty">В выбранных категориях нет популярных команд. Включи все категории или выбери другой фильтр.</div>':'<div class="lempty">Ничего не найдено. Сбрось поиск или выбери все категории.</div>';
+ if(!out.length)body=lst.q?'<div class="lempty">Ничего не найдено. Сбрось поиск или выбери все категории.</div>':favOnly?'<div class="lempty">В избранном пока пусто. Открой сочетание в списке или в панели графа и нажми «☆ В избранное».</div>':popOnly?'<div class="lempty">В выбранных категориях нет популярных команд. Включи все категории или выбери другой фильтр.</div>':'<div class="lempty">Ничего не найдено. Сбрось поиск или выбери все категории.</div>';
  else if(lst.layout==="table")body=out.join("");
  else{
   const k=Math.min(listCols(),out.length),per=Math.ceil(out.length/k),cols=[];
@@ -3831,7 +3853,7 @@ function showTopic(tid){
 }
 function lGoto(id){
  lst.topics=false;lst.panic=false;lst.gloss=false;lst.compare=false;lst.bridge=false;
- lst.q="";$("#lq").value="";popOnly=false;startOnly=false;favOnly=false;syncPop();syncFav();
+ lst.q="";$("#lq").value="";popOnly=false;favOnly=false;activeSet=null;syncPop();syncFav();syncSetBtn();
  active=new Set(Object.keys(C));lst.open.add(id);const d0=byId.get(id);if(d0)lst.collapsed.delete(d0.c);syncChips();
  setView("list");
  const row=[...document.querySelectorAll(".lrow")].find(z=>z.dataset.id===id);
@@ -3871,7 +3893,6 @@ function listPrint(){
   else if(lst.gloss) parts.push("Словарь");
   else {
    if(popOnly) parts.push("популярные");
-   if(startOnly) parts.push("стартовый набор");
    if(favOnly) parts.push("избранное");
    if(lst.q) parts.push("поиск: "+lst.q);
   }
@@ -3893,22 +3914,49 @@ function listPrint(){
  setTimeout(restore,1000);                    // запасной вариант, если браузер не прислал afterprint
  window.print();
 }
+function syncSetBtn(){
+ const b=$("#setBtn"); if(!b) return;
+ const s=activeSet?SETS.find(x=>x.id===activeSet):null;
+ b.setAttribute("aria-pressed",!!(s&&s.prog===cur));
+ b.textContent=s&&s.prog===cur?"Набор: "+s.name+" ▾":"Наборы ▾";
+ b.title=s&&s.prog===cur?"Активен набор: "+s.name+". Нажмите, чтобы выбрать другой или сбросить.":"Рабочие наборы команд по ролям";
+}
+function renderSetMenu(){
+ const m=$("#setMenu"); if(!m) return;
+ const items=SETS.filter(x=>x.prog===cur);
+ m.innerHTML = items.map(x=>'<button class="dditem'+(activeSet===x.id?' on':'')+'" data-set="'+lEsc(x.id)+'" style="display:block;width:100%;text-align:left;padding:8px 10px;border:0;background:none;color:inherit;cursor:pointer">'+(activeSet===x.id?'✓ ':'')+lEsc(x.name)+' <span class="m" style="opacity:.7">('+x.ids.length+')</span></button>').join('')
+  + '<div style="border-top:1px solid var(--bd);margin-top:4px;padding-top:4px"><button class="dditem" data-set="" style="display:block;width:100%;text-align:left;padding:8px 10px;border:0;background:none;color:inherit;cursor:pointer">Сбросить набор</button></div>';
+}
+function toggleSetMenu(force){
+ const m=$("#setMenu"); if(!m) return;
+ const open=typeof force==="boolean"?force:m.hidden;
+ if(open){
+  renderSetMenu();
+  const b=$("#setBtn");
+  if(b){ const r=b.getBoundingClientRect(); m.style.left=Math.min(r.left, window.innerWidth-240)+"px"; m.style.top=(r.bottom+6)+"px"; }
+ }
+ m.hidden=!open;
+}
+function applySet(id){
+ const next=id||null;
+ activeSet=(activeSet===next)?null:next;
+ if(activeSet){popOnly=false;favOnly=false;}
+ syncPop();syncFav();syncSetBtn();toggleSetMenu(false);
+ if(view==="list")renderList(); else {refresh();autoView();}
+ const s=activeSet?SETS.find(x=>x.id===activeSet):null;
+ say(s?"Набор: "+s.name:"Набор сброшен");
+}
+
 function syncPop(){
- const sb=$("#startBtn"),b=$("#popBtn");
- if(sb){sb.setAttribute("aria-pressed",startOnly);sb.title="Стартовый набор: 13–15 самых нужных команд программы"}
+ const b=$("#popBtn");
  if(b){b.setAttribute("aria-pressed",popOnly);b.title="Только популярные команды: в списке остаются они, в графе остальные приглушаются"}
+ syncSetBtn();
 }
 function togglePop(){
- popOnly=!popOnly;if(popOnly)startOnly=false;syncPop();
+ popOnly=!popOnly;if(popOnly){activeSet=null;}syncPop();syncSetBtn();
  if(view==="list")renderList();
  else{refresh();autoView()}
  say(popOnly?"Только популярные":"Показаны все команды");
-}
-function toggleStart(){
- startOnly=!startOnly;if(startOnly)popOnly=false;syncPop();
- if(view==="list")renderList();
- else{refresh();autoView()}
- say(startOnly?"Стартовый набор":"Показаны все команды");
 }
 function syncFav(){
  const b=$("#lFav");if(!b)return;
@@ -3918,13 +3966,16 @@ function syncFav(){
  b.title=favOnly?"Показать все команды":"Показать только избранные сочетания";
 }
 function toggleFavOnly(){
- favOnly=!favOnly;syncFav();
+ favOnly=!favOnly;if(favOnly)activeSet=null;syncFav();syncSetBtn();
  if(view==="list")renderList();
  else{refresh();autoView()}
  say(favOnly?"Только избранные":"Показаны все команды");
 }
-$("#startBtn").onclick=toggleStart;$("#popBtn").onclick=togglePop;
+$("#popBtn").onclick=togglePop;
 $("#lFav").onclick=toggleFavOnly;
+$("#setBtn").onclick=(e)=>{e.stopPropagation(); toggleSetMenu();};
+$("#setMenu").onclick=(e)=>{const b=e.target.closest("[data-set]"); if(!b) return; applySet(b.dataset.set);};
+document.addEventListener("click",(e)=>{ const m=$("#setMenu"); const btn=$("#setBtn"); if(!m||m.hidden) return; if(m.contains(e.target)|| (btn&&btn.contains(e.target))) return; toggleSetMenu(false); });
 $("#rTopics").onclick=()=>setRef("topics");
 $("#rCompare").onclick=()=>setRef("compare");
 $("#rBridge").onclick=()=>setRef("bridge");
