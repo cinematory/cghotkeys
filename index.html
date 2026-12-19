@@ -527,9 +527,9 @@ body:not(.vlist) .ltools{display:none}
 </header>
 <div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
 <main><div id="lwrap" class="lv-cards"><div id="d3warn" role="status" hidden>Граф недоступен: не загрузилась библиотека d3 (обычно из-за сети). Список и тренажёр работают. <button id="d3retry">Обновить страницу</button></div><div class="lbar"><span class="vseg" id="lCollExp" role="group" aria-label="Свернуть или развернуть все группы"><button id="lColl" class="on" aria-pressed="true">Свернуть все</button><button id="lExp" aria-pressed="false">Развернуть все</button></span><button id="lPrint" title="Печать текущего списка (можно сохранить в PDF)">Печать</button><span id="lCnt" aria-live="polite"></span><span class="vseg" role="group" aria-label="Раскладка списка"><button data-lv="cards" class="on" aria-pressed="true">Карточки</button><button data-lv="compact" aria-pressed="false">Компактно</button><button data-lv="table" aria-pressed="false">Таблица</button></span><span class="lsz"><button id="lMinus" aria-label="Мельче">A−</button><button id="lPlus" aria-label="Крупнее">A+</button></span></div><div id="lPressSt" aria-live="polite"></div><div id="lPrintHead" aria-hidden="true"></div><div id="lbody"></div><button id="lTop" hidden aria-label="Наверх">↑ Наверх</button></div><div id="gwrap"><svg id="g" role="group" aria-label="Граф сочетаний" aria-describedby="gHint"></svg><span id="gHint" class="sr">Tab входит в граф. Стрелки перебирают узлы, PageUp и PageDown переходят между категориями, Home и End к первому и последнему, Enter выбирает узел, I переходит к описанию, Esc снимает выбор.</span><div id="scaleBar">
-<span>Размер подписей</span><input id="scaleR" type="range" min="60" max="220" value="60" step="10">
+<span>Размер подписей</span><input id="scaleR" type="range" min="20" max="100" value="60" step="10">
 <span>Расстояние</span><input id="distR" type="range" min="40" max="220" value="130" step="10">
-<span>Разброс</span><input id="jitR" type="range" min="0" max="100" value="100" step="10">
+<span>Разброс</span><input id="jitR" type="range" min="0" max="200" value="100" step="10">
 <span>Клавиатура+мышь</span><input id="kbSizeR" type="range" min="50" max="180" value="100" step="10">
 <button id="kbToggle" class="on" title="Показать или скрыть клавиатуру"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:5px"><rect x="1" y="3.5" width="14" height="9" rx="1.5"/><path d="M3.5 6.3h1M6.2 6.3h1M8.9 6.3h1M11.6 6.3h1M3.5 8.4h1M6.2 8.4h1M8.9 8.4h1M11.6 8.4h1M5 10.5h6"/></svg>Клавиатура</button>
 <button id="fit" title="Вписать граф в окно">Вписать</button>
@@ -710,10 +710,21 @@ function navKey(e,d){
 }
 function fsz(d){return(d.hub?15:(d.pop?13:12))*labelScale}
 function linkDist(d){const base=(d.t==="h"?150:230)*distMult;return Math.max(24,base+d.jit*jitterMult*90)}
-function applyForces(){if(!sim)return;sim.force("link").distance(linkDist);sim.alpha(.4).restart()}
+function applyForces(){if(!sim)return;sim.force("link").distance(linkDist);sim.alpha(.2).restart()}
 
 function size(){const r=$("#g").getBoundingClientRect();W=r.width;H=r.height}
-function ticked(){link.attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y);node.attr("transform",d=>`translate(${d.x},${d.y})`)}
+function recenterGraph(){
+ if(!nodes||!nodes.length||!W||!H) return;
+ // во время перетаскивания не центрируем, чтобы не дёргать граф
+ if(nodes.some(d=>d.fx!=null)) return;
+ let sx=0,sy=0,n=0;
+ nodes.forEach(d=>{sx+=d.x;sy+=d.y;n++;});
+ if(!n) return;
+ const dx=W/2 - sx/n, dy=H/2 - sy/n;
+ if(Math.abs(dx)<0.01 && Math.abs(dy)<0.01) return;
+ nodes.forEach(d=>{d.x+=dx; d.y+=dy; if(d.ax!=null){d.ax+=dx;} if(d.ay!=null){d.ay+=dy;}});
+}
+function ticked(){recenterGraph(); link.attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y);node.attr("transform",d=>`translate(${d.x},${d.y})`)}
 /* ---- Клавиатура: не вылезает на правую панель, при нехватке места уменьшается ---- */
 function kbFit(){
  const w=$("#kbWrap"),gw=$("#gwrap"),rows=$("#kbRows"),mouse=$("#kbMouse");
@@ -912,11 +923,11 @@ function packHubs(){
  items.forEach(it=>{
   const h=byId.get("hub:"+it.c),tx=it.x-(it.ox+it.w/2),ty=it.y-(it.oy+it.h/2);
   const dx=tx-h.x,dy=ty-h.y;
-  h.x=h.fx=h.ax=tx;h.y=h.fy=h.ay=ty;
+  h.x=h.ax=tx;h.y=h.ay=ty; h.fx=h.fy=null;
   D.forEach(d=>{if(d.c===it.c){d.x+=dx;d.y+=dy}});
  });
 }
-function relayout(){if(!sim)return;for(let i=0;i<40;i++)sepForce();ticked();sim.alpha(.3).restart()}
+function relayout(){if(!sim)return;for(let i=0;i<40;i++)sepForce();ticked();sim.alpha(.15).restart()}
 function load(key){
  if(!PROG[key])key="ps";
  if(sim)sim.stop();
@@ -940,15 +951,15 @@ function load(key){
     Радиус кольца подогнан под текущие «Расстояние»/«Разброс», чтобы соседние группы не касались друг друга даже на максимуме их лучей */
  const maxCatR=Math.max(24,150*distMult+90*jitterMult),desiredChord=maxCatR*2.3;
  const R=ringN>=2?Math.max(Math.min(W,H)*.45,desiredChord/(2*Math.sin(Math.PI/ringN))):Math.min(W,H)*.45;
- const centerHub=byId.get("hub:"+centerKey);centerHub.x=centerHub.fx=centerHub.ax=W/2;centerHub.y=centerHub.fy=centerHub.ay=H/2;
- ringKeys.forEach((c,i)=>{const a=i/ringN*6.2832,h=byId.get("hub:"+c),x=W/2+Math.cos(a)*R,y=H/2+Math.sin(a)*R;h.x=h.fx=h.ax=x;h.y=h.fy=h.ay=y});
+ const centerHub=byId.get("hub:"+centerKey);centerHub.x=centerHub.ax=W/2;centerHub.y=centerHub.ay=H/2;
+ ringKeys.forEach((c,i)=>{const a=i/ringN*6.2832,h=byId.get("hub:"+c),x=W/2+Math.cos(a)*R,y=H/2+Math.sin(a)*R;h.x=h.ax=x;h.y=h.ay=y;});
  /* Хабы зафиксированы (fx/fy): ни стартовое кольцо, ни упакованный блок не «сползают» под нагрузкой разных по размеру категорий.
     hubMaxR считается по стартовым расстояниям и задаёт размер звезды; packHubs() его не трогает, поэтому лучи не схлопываются */
  const hubList=[centerHub,...ringKeys.map(c=>byId.get("hub:"+c))];
  hubMaxR=new Map();
  hubList.forEach(h=>{let near=Infinity;hubList.forEach(o=>{if(o===h)return;const dd=Math.hypot(o.x-h.x,o.y-h.y);if(dd<near)near=dd});hubMaxR.set(h.c,Math.max(60,(near-70)*.5))});
  const byCat=new Map();D.forEach(d=>{(byCat.get(d.c)||byCat.set(d.c,[]).get(d.c)).push(d)});
- byCat.forEach(items=>items.forEach((d,i)=>{d.ray=i/items.length*6.2832}));
+ byCat.forEach(items=>items.forEach((d,i)=>{const off = items.length===4 ? Math.PI/4 : 0; d.ray=off + i/items.length*6.2832}));
  D.forEach(d=>{const h=byId.get("hub:"+d.c),cap=hubMaxR.get(d.c),base=linkDist({t:"h",jit:0}),r0=cap?Math.min(base,cap):base;d.x=h.x+Math.cos(d.ray)*r0;d.y=h.y+Math.sin(d.ray)*r0});
  if(HAS_D3){
  link=root.append("g").selectAll("line").data(links).join("line").attr("stroke","var(--mut)").attr("stroke-dasharray",d=>d.t==="b"?"3 3":null);
@@ -975,11 +986,11 @@ function load(key){
  updateLabelBoxes();
  sim=d3.forceSimulation(nodes)
   .force("link",d3.forceLink(links).id(d=>d.id).distance(linkDist).strength(d=>d.t==="h"?.8:.012))
-  .force("charge",d3.forceManyBody().strength(d=>d.hub?-1100:-160)).force("sep",sepForce).force("ray",rayForce).force("cap",capForce)
-  .force("collide",d3.forceCollide(d=>d.hub?36:(d.pop?18:16)))
-  .force("x",d3.forceX(W/2).strength(.03)).force("y",d3.forceY(H/2).strength(.03))
+  .force("charge",d3.forceManyBody().strength(d=>d.hub?-1800:-160)).force("sep",sepForce).force("ray",rayForce).force("cap",capForce)
+  .force("collide",d3.forceCollide(d=>d.hub?40:(d.pop?18:16)))
+  .force("x",d3.forceX(W/2).strength(d=>d.hub?0.05:0.02)).force("y",d3.forceY(H/2).strength(d=>d.hub?0.05:0.02))
   .on("tick",ticked);
- node.call(d3.drag().on("start",(e,d)=>{if(!e.active)sim.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y}).on("drag",(e,d)=>{d.fx=e.x;d.fy=e.y}).on("end",(e,d)=>{if(!e.active)sim.alphaTarget(0);if(d.hub&&d.ax!=null){d.fx=d.ax;d.fy=d.ay}else{d.fx=d.fy=null}}));
+ node.call(d3.drag().on("start",(e,d)=>{if(!e.active)sim.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y}).on("drag",(e,d)=>{d.fx=e.x;d.fy=e.y}).on("end",(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=d.fy=null;}));
  sim.stop();for(let i=0;i<400;i++)sim.tick();for(let i=0;i<120;i++)sepForce();
  packHubs();updateLabelBoxes();
  ticked();fitView();requestAnimationFrame(()=>{if(cur===key)fitView()});sim.alpha(.05).restart();
